@@ -2,6 +2,8 @@
 
 Spark is a custom shadcn/ui component registry for building web apps.
 
+See the [studio UI brief](docs/studio-ui.md) for the planned mock editor, shared controls and npm distribution.
+
 ## Usage
 
 Start from a project that has already been initialized with shadcn. If it has not been initialized yet, run:
