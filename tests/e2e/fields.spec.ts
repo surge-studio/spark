@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { touchInput } from './touch';
+
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 const number = (page: Page, name: string) =>
@@ -484,19 +486,6 @@ test('filled and compact sliders share the material value, cancellation and sing
   await expect(undo).toBeDisabled();
 });
 
-async function touchInput(page: Page) {
-  const session = await page.context().newCDPSession(page);
-  return (
-    type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
-    x?: number,
-    y?: number
-  ) =>
-    session.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: x === undefined || y === undefined ? [] : [{ x, y }],
-    });
-}
-
 test.describe('touch input', () => {
   test.use({
     isMobile: true,
@@ -508,7 +497,7 @@ test.describe('touch input', () => {
   test('a tap focuses the input, a horizontal drag edits and a vertical swipe scrolls', async ({
     page,
   }) => {
-    const touch = await touchInput(page);
+    const { touch } = await touchInput(page);
     const grip = label(page, 'Roughness');
     const input = number(page, 'Roughness');
     const undo = button(page, 'Undo');
@@ -538,11 +527,8 @@ test.describe('touch input', () => {
     const inspector = page.getByRole('complementary', { name: 'Inspector' });
     const before = await inspector.evaluate((node) => node.scrollTop);
     await expect(grip).toHaveCSS('touch-action', 'pan-y');
-    // Give Chromium several frames to start scrolling before touchEnd.
-    async function moveFinger(dx: number, dy: number) {
-      await touch('touchMove', x + dx, y - dy);
-      await page.evaluate(() => new Promise(requestAnimationFrame));
-    }
+    const moveFinger = (dx: number, dy: number) =>
+      touch('touchMove', x + dx, y - dy);
     await touch('touchStart', x, y);
     await moveFinger(2, 16);
     await moveFinger(4, 38);
@@ -560,7 +546,7 @@ test.describe('touch input', () => {
     test(`${slot} cancels cleanly and commits once on release`, async ({
       page,
     }) => {
-      const touch = await touchInput(page);
+      const { touch } = await touchInput(page);
       const undo = button(page, 'Undo');
       await open(page).tap();
       const control = picker(page).locator(`[data-slot="${slot}"]`);
@@ -601,7 +587,7 @@ test.describe('touch input', () => {
   test('compact slider accepts touch across the bar and rolls back on scroll or cancellation', async ({
     page,
   }) => {
-    const touch = await touchInput(page);
+    const { touch, drag } = await touchInput(page);
     await chooseStyle(page, 'Compact');
     const group = page.getByRole('group', { name: 'Roughness', exact: true });
     const thumb = group.getByRole('slider');
@@ -615,8 +601,8 @@ test.describe('touch input', () => {
     await touch('touchCancel');
     await expect(thumb).toHaveValue('38');
     await expect(undo).toBeDisabled();
-    await touch('touchStart', x(0.08), y);
-    await touch('touchMove', x(0.81), y);
+    await drag(x(0.08), x(0.81), y);
+    await expect(thumb).toHaveValue('81');
     await expect(undo).toBeDisabled();
     await touch('touchEnd');
     await expect(thumb).toHaveValue('81');
@@ -628,7 +614,9 @@ test.describe('touch input', () => {
     const inspector = page.getByRole('complementary', { name: 'Inspector' });
     const previous = await inspector.evaluate((n) => n.scrollTop);
     await touch('touchStart', x(0.8), y);
-    await touch('touchMove', x(0.8), y - 32);
+    await touch('touchMove', x(0.8), y - 16);
+    await touch('touchMove', x(0.8), y - 38);
+    await touch('touchMove', x(0.8), y - 68);
     await touch('touchMove', x(0.8), y - 92);
     await touch('touchEnd');
     await expect

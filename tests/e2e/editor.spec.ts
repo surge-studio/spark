@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { touchInput } from './touch';
+
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 const field = (page: Page, name: string) =>
@@ -397,7 +399,7 @@ test('a touch gesture commits once and cancellation restores the starting value'
   try {
     const page = await context.newPage();
     await ready(page);
-    const protocol = await context.newCDPSession(page);
+    const { touch, drag } = await touchInput(page);
     const roughness = field(page, 'Roughness');
     const control = slider(page, 'Roughness');
     const box = await bounds(control);
@@ -407,24 +409,16 @@ test('a touch gesture commits once and cancellation restores the starting value'
         .locator('[data-slot=slider-track]')
     );
     const y = box.y + box.height / 2;
-    const touch = (
-      type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
-      x?: number
-    ) =>
-      protocol.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: x === undefined ? [] : [{ x, y }],
-      });
-    await touch('touchStart', box.x + box.width / 2);
-    await touch('touchMove', track.x + track.width * 0.8);
+    const start = box.x + box.width / 2;
+    await touch('touchStart', start, y);
+    await touch('touchMove', track.x + track.width * 0.8, y);
     await expect(roughness).toHaveValue('80');
     await touch('touchCancel');
     await expect(roughness).toHaveValue('38');
     await expect(button(page, 'Undo')).toBeDisabled();
-    await touch('touchStart', box.x + box.width / 2);
-    await touch('touchMove', track.x + track.width * 0.6);
-    await touch('touchMove', track.x + track.width * 0.9);
+    await drag(start, track.x + track.width * 0.9, y);
     await expect(roughness).toHaveValue('90');
+    await expect(button(page, 'Undo')).toBeDisabled();
     await touch('touchEnd');
     const undo = button(page, 'Undo');
     await expect(undo).toBeEnabled();
