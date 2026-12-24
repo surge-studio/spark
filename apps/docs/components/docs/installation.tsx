@@ -30,8 +30,8 @@ export function ExampleCode({ code, label }: { code: string; label?: string }) {
   return (
     <div className="bg-muted/40 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 rounded-lg border">
       <pre className="py-3 ps-3 font-mono text-xs leading-6 text-pretty wrap-anywhere whitespace-pre-wrap sm:ps-4 sm:text-[0.8125rem]">
-        {code.split(/(?<quoted>'[^'\n]+';?)/u).map((part, index) =>
-          part.startsWith("'") ? (
+        {code.match(/\S+|\s+/gu)?.map((part, index) =>
+          part.includes('/') ? (
             <span key={index} className="inline-block max-w-full align-top">
               {part}
             </span>

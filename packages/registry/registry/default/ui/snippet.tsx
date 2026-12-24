@@ -66,7 +66,7 @@ export function Snippet({ cmd }: SnippetProps) {
     <div className="border-border bg-muted flex w-full min-w-0 flex-wrap items-start gap-2 rounded-[6px] border px-3 py-2 font-mono text-xs leading-5 sm:text-sm">
       <span className="text-muted-foreground select-none">$</span>
       <code className="text-foreground/80 min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap">
-        {cmd.split(/(?<space>\s+)/u).map((part, index) =>
+        {cmd.match(/\S+|\s+/gu)?.map((part, index) =>
           part.trim() ? (
             <span key={index} className="inline-block max-w-full align-top">
               {part}
