@@ -57,8 +57,11 @@ jobs:
         if: failure()
         with:
           retention-days: 3
-          name: spark-browser-results-${{ github.run_id }}
-          path: qa-artifacts/playwright-results/
+          name: spark-browser-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            qa-artifacts/playwright-results/
+            qa-artifacts/npm-*.png
+            qa-artifacts/registry-*.png
           if-no-files-found: ignore
 
   release-pr:

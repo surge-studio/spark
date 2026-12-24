@@ -528,16 +528,19 @@ async function exercise(browser, theme, { kind, url }) {
     );
     await panel.getByText('RGB channels').click();
     await page.mouse.move(0, 0);
-    // Opening RGB resizes the sheet. Capture after all three sliders are painted.
+    // Opening RGB can move a slider thumb under the pointer.
+    // Wait for its hover transition to finish before comparing the sheets.
     await expect(
       panel.getByRole('spinbutton', { name: 'Blue' })
     ).toBeInViewport({ ratio: 1 });
-    await page.evaluate(
-      () =>
-        new Promise((painted) =>
-          requestAnimationFrame(() => requestAnimationFrame(painted))
-        )
-    );
+    await page.evaluate(async () => {
+      await Promise.allSettled(
+        document.getAnimations().map((animation) => animation.finished)
+      );
+      await new Promise((painted) =>
+        requestAnimationFrame(() => requestAnimationFrame(painted))
+      );
+    });
     const picker = await page.screenshot({
       animations: 'disabled',
       path: join(workspace, 'qa-artifacts', `${kind}-color-${theme}.png`),
@@ -655,7 +658,9 @@ try {
       `${name} declarations match in npm and the Base UI Vega registry install.`
     );
   }
-  const browser = await chromium.launch();
+  // A partial raster can dither the same gradient differently across tiles.
+  // Repaint whole tiles for a byte-for-byte comparison of both installs.
+  const browser = await chromium.launch({ args: ['--disable-partial-raster'] });
   try {
     await Promise.all(
       ['dark', 'light'].map(async (theme) => {

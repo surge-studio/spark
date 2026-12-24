@@ -531,6 +531,8 @@ test.describe('touch input', () => {
     await expect(undo).toBeDisabled();
     await touch('touchEnd');
     await expect(input).not.toBeFocused();
+    await expect(undo).toBeEnabled();
+    await expect(undo).toHaveCSS('opacity', '1');
     await undo.tap();
     await expect(input).toHaveValue('38');
     const inspector = page.getByRole('complementary', { name: 'Inspector' });
@@ -588,6 +590,8 @@ test.describe('touch input', () => {
       await touch('touchEnd');
       await close(page).tap();
       await expect(color(page)).toHaveValue(latest);
+      await expect(undo).toBeEnabled();
+      await expect(undo).toHaveCSS('opacity', '1');
       await undo.tap();
       await expect(color(page)).toHaveValue('#38968B');
       await expect(undo).toBeDisabled();
@@ -616,6 +620,8 @@ test.describe('touch input', () => {
     await expect(undo).toBeDisabled();
     await touch('touchEnd');
     await expect(thumb).toHaveValue('81');
+    await expect(undo).toBeEnabled();
+    await expect(undo).toHaveCSS('opacity', '1');
     await undo.tap();
     await expect(thumb).toHaveValue('38');
     await expect(undo).toBeDisabled();

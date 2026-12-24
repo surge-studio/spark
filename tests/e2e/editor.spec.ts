@@ -426,7 +426,10 @@ test('a touch gesture commits once and cancellation restores the starting value'
     await touch('touchMove', track.x + track.width * 0.9);
     await expect(roughness).toHaveValue('90');
     await touch('touchEnd');
-    await button(page, 'Undo').tap();
+    const undo = button(page, 'Undo');
+    await expect(undo).toBeEnabled();
+    await expect(undo).toHaveCSS('opacity', '1');
+    await undo.tap();
     await expect(roughness).toHaveValue('38');
     await expect(button(page, 'Undo')).toBeDisabled();
   } finally {
