@@ -28,17 +28,22 @@ export function ExampleCode({ code, label }: { code: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
   return (
-    <div className="bg-muted/40 relative rounded-lg border">
-      <pre
-        className="min-w-0 overflow-x-auto p-4 pe-14 font-mono text-[0.8125rem] leading-6"
-        tabIndex={0}
-      >
-        {code}
+    <div className="bg-muted/40 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 rounded-lg border">
+      <pre className="py-3 ps-3 font-mono text-xs leading-6 text-pretty wrap-anywhere whitespace-pre-wrap sm:ps-4 sm:text-[0.8125rem]">
+        {code.split(/(?<quoted>'[^'\n]+';?)/u).map((part, index) =>
+          part.startsWith("'") ? (
+            <span key={index} className="inline-block max-w-full align-top">
+              {part}
+            </span>
+          ) : (
+            part
+          )
+        )}
       </pre>
       <Button
         variant="ghost"
         size="icon-sm"
-        className="absolute end-2 top-2"
+        className="me-2 mt-2"
         aria-label={copied ? 'Example copied' : (label ?? 'Copy example')}
         type="button"
         onClick={async () => {
@@ -55,7 +60,10 @@ export function ExampleCode({ code, label }: { code: string; label?: string }) {
         {copied ? <Check /> : <Copy />}
       </Button>
       {manual && (
-        <p role="status" className="text-muted-foreground px-4 pb-3 text-sm">
+        <p
+          role="status"
+          className="text-muted-foreground col-span-2 px-4 pb-3 text-sm"
+        >
           Clipboard unavailable. Select the example to copy it.
         </p>
       )}
@@ -118,13 +126,15 @@ export function Installation({ component }: { component: ComponentEntry }) {
                   : { registryItem: component.slug })}
               />
               {packaged && (
-                <p className="text-muted-foreground text-sm leading-6">
-                  After your Tailwind CSS v4 import, add{' '}
-                  <span className="text-foreground font-mono break-all">
-                    @import &apos;@surge-studio/spark/tailwind.css&apos;;
-                  </span>{' '}
-                  to your stylesheet.
-                </p>
+                <div className="space-y-2">
+                  <p className="text-muted-foreground text-sm leading-6">
+                    Add this after your Tailwind CSS v4 import.
+                  </p>
+                  <ExampleCode
+                    label="Copy stylesheet import"
+                    code="@import '@surge-studio/spark/tailwind.css';"
+                  />
+                </div>
               )}
             </div>
             {component.usage && (

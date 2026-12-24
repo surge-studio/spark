@@ -163,7 +163,7 @@ test('the catalogue filters working previews and links both install methods to t
   );
   await page.getByRole('tab', { name: 'npm package' }).click();
   const packagePanel = page.getByRole('tabpanel', { name: 'npm package' });
-  const example = packagePanel.locator('pre');
+  const example = packagePanel.locator('section pre');
   const release = `${spark.name}@${spark.version}`;
   async function checkInstall(manager: string) {
     await packagePanel
@@ -186,6 +186,12 @@ test('the catalogue filters working previews and links both install methods to t
     'href',
     `https://www.npmjs.com/package/${spark.name}/v/${spark.version}`
   );
+  await packagePanel
+    .getByRole('button', { name: 'Copy stylesheet import' })
+    .click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe("@import '@surge-studio/spark/tailwind.css';");
   await expect(example).toContainText("from '@surge-studio/spark'");
   await packagePanel.getByRole('button', { name: 'Copy example' }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -197,6 +203,43 @@ test('the catalogue filters working previews and links both install methods to t
   ).toBeVisible();
   await page.getByRole('button', { name: 'Verdigris', exact: true }).click();
   await expect(page.getByRole('slider', { name: 'Roughness' })).toBeVisible();
+});
+
+test('phone installation examples leave space for copying without horizontal scroll', async ({
+  page,
+}) => {
+  await page.goto('/components/surge-menu');
+  await page.getByRole('tab', { name: 'npm package' }).click();
+  const panel = page.getByRole('tabpanel', { name: 'npm package' });
+  await panel.getByRole('button', { name: 'npm', exact: true }).click();
+  await page.evaluate(() => document.fonts.ready);
+  async function checkLayout(width: number) {
+    await page.setViewportSize({ width, height: 844 });
+    const results = await panel.locator('code, pre').evaluateAll((blocks) =>
+      blocks.map((block) => {
+        const button = block.parentElement!.querySelector('button')!;
+        return (
+          block.scrollWidth <= block.clientWidth + 1 &&
+          block.getBoundingClientRect().right <
+            button.getBoundingClientRect().left
+        );
+      })
+    );
+    expect(results).toEqual([true, true, true]);
+    const pkg = panel
+      .locator('code span')
+      .filter({ hasText: '@surge-studio/spark' });
+    await expect(pkg).toHaveText(`${spark.name}@${spark.version}`);
+    expect(
+      await pkg.evaluate(
+        (span) =>
+          span.getBoundingClientRect().height <=
+          parseFloat(getComputedStyle(span).lineHeight) + 1
+      )
+    ).toBe(true);
+  }
+  await checkLayout(320);
+  await checkLayout(390);
 });
 
 test('the preset guide uses one selection across grid and list', async ({
