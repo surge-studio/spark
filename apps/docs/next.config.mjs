@@ -1,7 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@spark/content', '@spark/registry', '@spark/ui'],
+  devIndicators: false,
+  transpilePackages: ['@spark/content', '@spark/registry'],
   async redirects() {
     return [
       {

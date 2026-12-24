@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
-interface LogoPreviewCardProps {
+export interface LogoPreviewCardProps {
   readonly children: ReactNode;
   readonly label: string;
 }

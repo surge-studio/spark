@@ -23,7 +23,7 @@ export function PixelLoaderPreview() {
   const [gridSize, setGridSize] = useState(6);
   const [bloom, setBloom] = useState(false);
 
-  const updateVariant = (nextVariant: string) => {
+  const updateVariant = ([nextVariant]: string[]) => {
     if (!nextVariant) {
       return;
     }
@@ -49,8 +49,7 @@ export function PixelLoaderPreview() {
             Variant
           </span>
           <ToggleGroup
-            type="single"
-            value={variant}
+            value={[variant]}
             onValueChange={updateVariant}
             variant="outline"
             size="sm"
@@ -126,14 +125,8 @@ function SliderControl({
           min={min}
           max={max}
           step={1}
-          value={[value]}
-          onValueChange={([nextValue]) => {
-            if (nextValue === undefined) {
-              return;
-            }
-
-            onValueChange(nextValue);
-          }}
+          value={value}
+          onValueChange={onValueChange}
           className="min-w-24 flex-1"
         />
         <span className="text-muted-foreground w-6 text-right font-mono text-sm">

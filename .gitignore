@@ -48,3 +48,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/packages/ui/dist/
+/packages/ui/.build-*/
+/packages/registry/registry/default/surge-menu/

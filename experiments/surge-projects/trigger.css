@@ -1,0 +1,72 @@
+/* Keep the host button's footprint fixed across resting, hover and open states. */
+[data-surge-trigger] > svg,
+[data-surge-caret] {
+  flex: none;
+}
+[data-surge-caret]:not([hidden]) {
+  display: grid;
+  place-items: center;
+  opacity: 0.82;
+}
+[data-surge-caret] > svg {
+  grid-area: 1 / 1;
+  display: block;
+}
+button[aria-expanded='true'] [data-surge-caret] .lucide-chevron-down {
+  transform: rotate(180deg);
+}
+
+/* Reveal keeps the arrow visible on touch screens. */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:hover, :focus-visible, [aria-expanded='true'])
+    [data-surge-trigger]
+    > .symbol:has(+ [data-surge-caret='reveal']:not([hidden])) {
+    transform: translateX(11px);
+  }
+  button:not(:hover, :focus-visible, [aria-expanded='true'])
+    [data-surge-caret='reveal'] {
+    opacity: 0;
+    transform: translateX(-5px);
+  }
+}
+
+/* Three points line up with the ends and centre of the chevron. */
+[data-surge-caret='dots'] .lucide-chevron-down {
+  opacity: 0;
+}
+button:is(:hover, :focus-visible, [aria-expanded='true'])
+  [data-surge-caret='dots']
+  .lucide-chevron-down {
+  opacity: 1;
+}
+button:is(:hover, :focus-visible, [aria-expanded='true'])
+  [data-surge-caret='dots']
+  circle {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+button:is(:hover, :focus-visible, [aria-expanded='true'])
+  [data-surge-caret='dots']
+  circle[cx='12'] {
+  transform: translateY(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-surge-trigger] > .symbol,
+  [data-surge-caret],
+  [data-surge-caret] .lucide-chevron-down {
+    transition:
+      transform 190ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 140ms ease;
+  }
+  [data-surge-caret='dots'] circle {
+    transition:
+      transform 155ms ease,
+      opacity 110ms ease 45ms;
+  }
+  button:is(:hover, :focus-visible, [aria-expanded='true'])
+    [data-surge-caret='dots']
+    .lucide-chevron-down {
+    transition-delay: 0s, 75ms;
+  }
+}

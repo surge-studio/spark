@@ -3,15 +3,40 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "public/r/**"]
+      "env": ["VERCEL_ENV"],
+      "outputs": [".next/**", "public/r/**", "dist/**"]
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": ["PORT", "NEXT_TELEMETRY_DISABLED"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],
       "outputs": []
+    },
+    "@spark/registry#typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": ["registry/default/surge-menu/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/experiments/surge-projects/**",
+        "!$TURBO_ROOT$/experiments/surge-projects/generated/**"
+      ]
+    },
+    "@spark/registry#build": {
+      "dependsOn": ["^build"],
+      "outputs": [
+        ".next/**",
+        "public/r/**",
+        "dist/**",
+        "registry/default/surge-menu/**"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/experiments/surge-projects/**",
+        "!$TURBO_ROOT$/experiments/surge-projects/generated/**"
+      ]
     }
   }
 }

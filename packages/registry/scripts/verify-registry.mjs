@@ -79,6 +79,11 @@ const verifyItemFiles = ({
       sourceFile.type,
       `Registry file type mismatch for ${sourceFile.path}`
     );
+    assertEqual(
+      publicFile.target,
+      sourceFile.target,
+      `Registry install target mismatch for ${sourceFile.path}`
+    );
 
     const sourceContent = readFileSync(
       join(registryPackageDirectoryPath, sourceFile.path),

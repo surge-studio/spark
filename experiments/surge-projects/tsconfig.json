@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "rootDir": ".",
+    "outDir": "../../qa-artifacts/surge-switcher/menu",
+    "noEmit": false,
+    "declaration": true,
+    "noEmitOnError": true,
+    "paths": {
+      "react": ["../../apps/docs/node_modules/@types/react/index.d.ts"],
+      "react/*": ["../../apps/docs/node_modules/@types/react/*"]
+    }
+  },
+  "include": ["*.ts", "*.tsx"]
+}

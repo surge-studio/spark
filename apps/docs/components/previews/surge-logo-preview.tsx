@@ -1,5 +1,5 @@
+import { LogoPreviewCard } from '@spark/registry/logo-preview-card';
 import { SurgeLogo } from '@spark/registry/surge-logo';
-import { LogoPreviewCard } from '@spark/ui/logo-preview-card';
 
 export function SurgeLogoPreview() {
   return (

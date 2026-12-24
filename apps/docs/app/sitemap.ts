@@ -4,7 +4,7 @@ import type { MetadataRoute } from 'next';
 const siteUrl = 'https://spark.surge.studio';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ['/', '/docs', '/components'];
+  const staticRoutes = ['/', '/docs', '/components', '/editor'];
   const componentRoutes = componentCatalog.map(
     (component) => `/components/${component.slug}`
   );

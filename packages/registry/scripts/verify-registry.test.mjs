@@ -47,9 +47,24 @@ test('accepts registry artifacts that match their source', () => {
   const fixtureDirectoryPath = createRegistryFixture();
 
   try {
+    const manifestPath = join(fixtureDirectoryPath, 'registry.json');
+    const registry = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    const names = registry.items.map((item) => item.name);
+    for (const name of [
+      'surge-logo',
+      'pixel-loader',
+      'flow-background',
+      'surge-menu',
+      'slider-field',
+    ]) {
+      assert.ok(
+        names.includes(name),
+        `Missing existing registry URL for ${name}`
+      );
+    }
     assert.equal(
       verifyRegistry({ registryPackageDirectoryPath: fixtureDirectoryPath }),
-      2
+      names.length
     );
   } finally {
     rmSync(fixtureDirectoryPath, { force: true, recursive: true });
@@ -110,7 +125,10 @@ test('published component payloads type-check in a consumer fixture', () => {
       );
 
       for (const file of publicItem.files) {
-        const destinationPath = join(fixtureDirectoryPath, file.path);
+        const destinationPath = join(
+          fixtureDirectoryPath,
+          file.target?.replace(/^@/u, '') ?? file.path
+        );
         mkdirSync(dirname(destinationPath), { recursive: true });
         writeFileSync(destinationPath, file.content);
       }
@@ -136,7 +154,7 @@ test('published component payloads type-check in a consumer fixture', () => {
             ],
             types: ['react'],
           },
-          include: ['lib/**/*.ts', 'registry/**/*.tsx'],
+          include: ['lib/**/*.ts', 'lib/**/*.tsx', 'registry/**/*.tsx'],
         },
         null,
         2

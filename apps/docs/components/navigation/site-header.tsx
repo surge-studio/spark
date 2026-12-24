@@ -1,8 +1,10 @@
-import { firstComponentHref } from '@spark/content/components';
-import { SurgeLogo } from '@spark/registry/surge-logo';
+'use client';
+
 import { MenuIcon } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
+import { SparkBrand } from '@/components/navigation/spark-brand';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 
 const links = [
@@ -11,9 +13,10 @@ const links = [
     label: 'Docs',
   },
   {
-    href: firstComponentHref,
+    href: '/components',
     label: 'Components',
   },
+  { href: '/editor', label: 'Editor' },
 ] as const;
 
 const githubHref = 'https://github.com/surge-studio/spark';
@@ -35,85 +38,79 @@ function GithubBadge() {
 }
 
 export function SiteHeader() {
+  const pathname = usePathname();
+  function current(href: string) {
+    if (pathname === href) {
+      return 'page';
+    }
+    return pathname.startsWith(`${href}/`) ? 'location' : undefined;
+  }
+
   return (
-    <header className="border-border bg-background/95 supports-[backdrop-filter]:bg-background/80 relative z-40 border-b backdrop-blur">
-      <div className="mx-auto flex w-full max-w-[1480px] items-center justify-between gap-6 px-4 py-3 sm:px-6">
-        <div className="hidden items-center gap-8 md:flex">
-          <Link
-            href="/"
-            className="text-foreground inline-flex items-center gap-3 text-sm font-semibold tracking-tight"
-          >
-            <SurgeLogo variant="symbol" className="w-5" />
-            <span>Spark</span>
-          </Link>
+    <header className="border-border bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-40 border-b backdrop-blur">
+      <div className="mx-auto flex h-15 w-full max-w-[1360px] items-center justify-between gap-2 px-4 sm:gap-6 sm:px-7">
+        <div className="flex items-center gap-8">
+          <SparkBrand />
           <nav
-            className="text-muted-foreground flex items-center gap-4 text-sm"
+            className="text-muted-foreground hidden items-center gap-5 text-sm md:flex"
             aria-label="Primary navigation"
           >
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="hover:text-foreground transition"
+                aria-current={current(link.href)}
+                className="hover:text-foreground aria-[current]:text-foreground transition"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
         </div>
-        <Link
-          href="/"
-          className="text-foreground inline-flex items-center gap-3 text-sm font-semibold tracking-tight md:hidden"
-        >
-          <SurgeLogo variant="symbol" className="w-5" />
-          <span>Spark</span>
-        </Link>
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="flex items-center gap-2 md:gap-3">
           <Link
             href={githubHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center transition hover:opacity-85"
+            className="hidden items-center justify-center transition hover:opacity-85 md:inline-flex"
             aria-label="GitHub"
           >
             <GithubBadge />
           </Link>
           <ThemeSwitcher />
-        </div>
-        <details className="group relative md:hidden">
-          <summary className="border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground flex h-9 list-none items-center justify-center rounded border px-2.5 transition">
-            <MenuIcon className="h-4 w-4" />
-            <span className="sr-only">Open navigation</span>
-          </summary>
-          <div className="border-border bg-popover absolute top-full right-0 z-[70] mt-3 w-64 rounded-[10px] border p-1.5 shadow-lg">
-            <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-              {links.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="text-muted-foreground hover:bg-muted hover:text-foreground block rounded px-2.5 py-1.5 text-sm transition"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <Link
-                href={githubHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex items-center gap-2 rounded px-2.5 py-1.5 text-sm transition"
+          <details key={pathname} className="group relative md:hidden">
+            <summary className="border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground flex h-9 list-none items-center justify-center rounded border px-2.5 transition">
+              <MenuIcon className="h-4 w-4" />
+              <span className="sr-only">Open navigation</span>
+            </summary>
+            <div className="border-border bg-popover absolute top-full right-0 z-[70] mt-3 w-64 rounded-[10px] border p-1.5 shadow-lg">
+              <nav
+                className="flex flex-col gap-1"
+                aria-label="Mobile navigation"
               >
-                <GithubBadge />
-                <span>GitHub</span>
-              </Link>
-            </nav>
-            <div className="border-border mt-1.5 flex items-center justify-between border-t pt-1.5">
-              <span className="text-muted-foreground px-2.5 text-sm">
-                Theme
-              </span>
-              <ThemeSwitcher />
+                {links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={current(link.href)}
+                    className="text-muted-foreground hover:bg-muted hover:text-foreground aria-[current]:bg-muted aria-[current]:text-foreground block rounded px-2.5 py-1.5 text-sm transition"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+                <Link
+                  href={githubHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex items-center gap-2 rounded px-2.5 py-1.5 text-sm transition"
+                >
+                  <GithubBadge />
+                  <span>GitHub</span>
+                </Link>
+              </nav>
             </div>
-          </div>
-        </details>
+          </details>
+        </div>
       </div>
     </header>
   );

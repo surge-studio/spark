@@ -1,11 +1,12 @@
 'use client';
 
-import type {
-  PackageManager,
-  PackageManagerCommands,
+import {
+  getInstallCommands,
+  type PackageManager,
+  type PackageManagerCommands,
 } from '@spark/content/components';
-import { Snippet } from '@spark/ui/snippet';
-import { useState } from 'react';
+import { Snippet } from '@spark/registry/snippet';
+import { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -16,14 +17,19 @@ const packageManagers: readonly PackageManager[] = [
   'bun',
 ];
 
-interface PackageManagerCommandProps {
-  readonly commands: PackageManagerCommands;
-}
+type PackageManagerCommandProps =
+  | { readonly commands: PackageManagerCommands }
+  | { readonly registryItem: string };
 
-export function PackageManagerCommand({
-  commands,
-}: PackageManagerCommandProps) {
+export function PackageManagerCommand(props: PackageManagerCommandProps) {
   const [packageManager, setPackageManager] = useState<PackageManager>('pnpm');
+
+  const [origin, setOrigin] = useState<string>();
+  useEffect(() => setOrigin(globalThis.location.origin), []);
+  const commands =
+    'registryItem' in props
+      ? getInstallCommands(props.registryItem, origin)
+      : props.commands;
 
   return (
     <div className="space-y-2">
@@ -51,7 +57,7 @@ export function PackageManagerCommand({
           );
         })}
       </div>
-      <Snippet cmd={commands[packageManager]} />
+      <Snippet key={commands[packageManager]} cmd={commands[packageManager]} />
     </div>
   );
 }

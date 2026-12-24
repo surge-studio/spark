@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-interface SnippetProps {
+export interface SnippetProps {
   readonly cmd: string;
 }
 
@@ -39,6 +39,7 @@ const CheckIcon = () => (
 
 export function Snippet({ cmd }: SnippetProps) {
   const [copied, setCopied] = useState(false);
+  const [manual, setManual] = useState(false);
   const resetTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(
@@ -49,14 +50,20 @@ export function Snippet({ cmd }: SnippetProps) {
   );
 
   const copyCommand = async () => {
-    await navigator.clipboard.writeText(cmd);
+    try {
+      await navigator.clipboard.writeText(cmd);
+    } catch {
+      setManual(true);
+      return;
+    }
+    setManual(false);
     setCopied(true);
     clearTimeout(resetTimeout.current);
     resetTimeout.current = setTimeout(() => setCopied(false), 1600);
   };
 
   return (
-    <div className="border-border bg-muted flex w-full max-w-3xl items-start gap-2 rounded-[6px] border px-3 py-2 font-mono text-sm">
+    <div className="border-border bg-muted flex w-full min-w-0 flex-wrap items-start gap-2 rounded-[6px] border px-3 py-2 font-mono text-sm">
       <span className="text-muted-foreground select-none">$</span>
       <code className="text-foreground/80 min-w-0 flex-1 break-all whitespace-pre-wrap">
         {cmd}
@@ -69,6 +76,11 @@ export function Snippet({ cmd }: SnippetProps) {
       >
         {copied ? <CheckIcon /> : <CopyIcon />}
       </button>
+      {manual && (
+        <span className="w-full font-sans text-xs" role="status">
+          Clipboard unavailable. Select the command to copy it.
+        </span>
+      )}
     </div>
   );
 }

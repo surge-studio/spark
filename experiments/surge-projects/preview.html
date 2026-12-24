@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SurgeMenu · Local preview</title>
+    <style id="font">
+      /* font */
+    </style>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        color-scheme: dark;
+        background: #080c16;
+        color: #f4f6ff;
+        margin: 0;
+        font:
+          480 13px/1.4 InterVariable,
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.015em;
+        -webkit-font-smoothing: antialiased;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        height: 100dvh;
+      }
+      main {
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        isolation: isolate;
+        background: #171c29;
+      }
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: 1850px;
+        max-height: max(640px, 66.17vw);
+        border: none;
+      }
+      footer,
+      .group,
+      button,
+      .title {
+        display: flex;
+        align-items: center;
+      }
+      footer {
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 21px;
+        border-top: 1px solid #ffffff1c;
+      }
+      .title {
+        gap: 10px;
+        color: #ebedf8;
+        font-size: 14px;
+        font-weight: 580;
+      }
+      .title svg {
+        width: 17px;
+        height: 22px;
+      }
+      .group {
+        gap: 2px;
+      }
+      button,
+      select {
+        font: inherit;
+        letter-spacing: inherit;
+        color: #bec5da;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        border-radius: 7px;
+      }
+      button {
+        min-height: 34px;
+        gap: 7px;
+        justify-content: center;
+        padding: 0 11px;
+      }
+      button:hover {
+        color: #fff;
+        background: #ffffff0d;
+      }
+      button[aria-pressed='true'] {
+        color: #fff;
+        background: #c8dcff24;
+      }
+      :focus-visible {
+        outline: 2px solid #9fbafc;
+        outline-offset: 2px;
+      }
+      select {
+        display: none;
+        padding: 10px;
+        color: white;
+        background: #1c2332;
+      }
+      .variants,
+      .device {
+        border-radius: 10px;
+        background: #ffffff09;
+        padding: 3px;
+      }
+      .device button {
+        width: 36px;
+        padding: 0;
+      }
+      .device svg {
+        width: 17px;
+        height: 17px;
+      }
+      @media (min-width: 761px) {
+        body.phone iframe {
+          width: 390px;
+          height: min(844px, calc(100dvh - 114px));
+          max-height: none;
+          border-radius: 26px;
+          box-shadow:
+            0 0 0 6px #070a11,
+            0 0 0 7px #ffffff2b;
+        }
+      }
+      @media (max-width: 1410px) {
+        .sites {
+          display: none;
+        }
+        select[name='site'] {
+          display: block;
+          min-width: 167px;
+        }
+      }
+      @media (max-width: 1000px) {
+        .title {
+          display: none;
+        }
+      }
+      @media (max-width: 940px) {
+        .variants {
+          display: none;
+        }
+        select[name='trigger'] {
+          display: block;
+        }
+      }
+      @media (max-width: 760px) {
+        iframe {
+          max-width: 450px;
+          max-height: none;
+        }
+        .device {
+          display: none;
+        }
+        footer {
+          justify-content: center;
+          padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+          gap: 8px;
+        }
+        select[name] {
+          min-width: 0;
+          flex: 1;
+          font-size: 15px;
+          max-width: 220px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <iframe title="SurgeMenu on a project screenshot"></iframe>
+    </main>
+    <footer aria-label="Preview controls">
+      <div class="title"><!-- icon:Surge -->SurgeMenu</div>
+      <div class="group sites" role="group" aria-label="Preview site"></div>
+      <select aria-label="Preview site" name="site"></select>
+      <div class="group variants" role="group" aria-label="Trigger"></div>
+      <select aria-label="Trigger" name="trigger"></select>
+      <div class="group device" role="group" aria-label="Viewport">
+        <button
+          type="button"
+          data-device="desktop"
+          aria-label="Desktop"
+          aria-pressed="true"
+        >
+          <!-- icon:Monitor -->
+        </button>
+        <button
+          type="button"
+          data-device="phone"
+          aria-label="Phone"
+          aria-pressed="false"
+        >
+          <!-- icon:Smartphone -->
+        </button>
+      </div>
+    </footer>
+    <template id="scene">
+      <style>
+        body {
+          margin: 0;
+          overflow: hidden;
+          background: white;
+          color: #0c0f1b;
+          font:
+            500 14px InterVariable,
+            sans-serif;
+        }
+        .scene {
+          position: relative;
+        }
+        img {
+          width: 100%;
+          display: block;
+          aspect-ratio: 1360 / 900;
+        }
+        .slot {
+          position: absolute;
+          display: flex;
+          align-items: center;
+        }
+        button {
+          cursor: pointer;
+          color: inherit;
+          border: none;
+          background: none;
+          padding: 0;
+          font: inherit;
+          display: inline-flex;
+          gap: 8px;
+          min-width: 44px;
+          min-height: 44px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 8px;
+        }
+        button:hover {
+          background: rgb(127 135 155 / 10%);
+        }
+        button:focus-visible {
+          outline: 2px solid #889aec;
+          outline-offset: 1px;
+        }
+        body.spark,
+        body.surge,
+        body.ev {
+          background: #09090b;
+          color: #f6f7ff;
+        }
+        body.surge {
+          background: #080d17;
+        }
+        body.jellybeans {
+          background: #f7f7fb;
+        }
+        .header .slot {
+          left: 2.35%;
+          top: max(22px, 2.65vw);
+          translate: 0 -50%;
+        }
+        .header .slot::after {
+          content: '';
+          height: 1.85vw;
+          width: 1px;
+          margin-left: 1.05vw;
+          background: currentColor;
+          opacity: 0.18;
+        }
+        .header button {
+          width: 3.25vw;
+          min-width: 0;
+        }
+        .header button [data-surge-trigger] {
+          scale: var(--symbol-scale, 1);
+          flex: none;
+        }
+        .header.assets .slot {
+          left: 1.03%;
+          top: 6.47vw;
+        }
+        .header.spark .slot {
+          left: 1.76%;
+          top: max(22px, 2.21vw);
+        }
+        .header.ev .slot {
+          top: max(22px, 2.94vw);
+        }
+        .header.surge .slot::after {
+          display: none;
+        }
+        .header.surge .slot {
+          top: max(36px, 3.3vw);
+        }
+        .footer .scene {
+          position: absolute;
+          inset: auto 0 0;
+        }
+        .footer .slot {
+          bottom: 3.6vw;
+          left: 50%;
+          translate: -50% 50%;
+        }
+        .footer.assets .slot {
+          bottom: 4.1vw;
+        }
+        .footer.spark .slot {
+          bottom: 5.59vw;
+        }
+        .footer.surge .slot {
+          bottom: 12.35vw;
+        }
+        .footer.ev .slot {
+          bottom: 21.47vw;
+          left: 13%;
+          translate: 0 50%;
+        }
+        .footer.jellybeans .scene {
+          padding-bottom: 72px;
+          background: #f7f7fb;
+        }
+        .footer.jellybeans .slot {
+          bottom: 36px;
+        }
+        .footer button[data-kind='custom'] {
+          padding: 0 14px;
+          border: 1px solid #848ba341;
+          border-radius: 22px;
+        }
+        @media (max-width: 1150px) and (min-width: 580px) {
+          button span {
+            --symbol-scale: 0.82;
+          }
+        }
+        @media (max-width: 579px) {
+          img {
+            aspect-ratio: 390/844;
+          }
+          .header .slot {
+            top: 8.2vw;
+            left: 3.3%;
+          }
+          .header.assets .slot {
+            top: 14vw;
+            left: 3.3%;
+          }
+          .header.ev .slot {
+            top: 9.74vw;
+            left: 4.1%;
+          }
+          .header.spark .slot,
+          .header.jellybeans .slot {
+            top: 7.7vw;
+            left: 3.3%;
+          }
+          .header button {
+            width: 11vw;
+          }
+          .header .slot::after {
+            height: 5.4vw;
+            margin-left: 1.25vw;
+          }
+          .header button [data-surge-trigger] {
+            --symbol-scale: 0.83;
+          }
+          .footer .slot {
+            bottom: 12vw;
+          }
+          .footer.assets .slot {
+            bottom: 14.1vw;
+          }
+          .footer.spark .slot {
+            bottom: 19.5vw;
+          }
+          .footer.surge .slot {
+            bottom: 43vw;
+          }
+          .footer.ev .slot {
+            bottom: min(102.8vw, 75dvh);
+            left: 40%;
+          }
+        }
+      </style>
+      <div class="scene">
+        <picture>
+          <source media="(max-width:579px)" />
+          <img alt="" />
+        </picture>
+        <div class="slot"><button type="button"></button></div>
+      </div>
+    </template>
+    <!-- prototype -->
+  </body>
+</html>

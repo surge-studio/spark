@@ -7,19 +7,52 @@
     "./registry/*": "./registry/*",
     "./registry.json": "./registry.json",
     "./pixel-loader": "./registry/default/pixel-loader/pixel-loader.tsx",
-    "./surge-logo": "./registry/default/surge-logo/surge-logo.tsx"
+    "./surge-logo": "./registry/default/surge-logo/surge-logo.tsx",
+    "./flow-background": "./registry/default/flow-background/flow-background.tsx",
+    "./slider-field": "./registry/default/ui/slider-field.tsx",
+    "./button": "./registry/default/ui/button.tsx",
+    "./slider": "./registry/default/ui/slider.tsx",
+    "./switch": "./registry/default/ui/switch.tsx",
+    "./toggle": "./registry/default/ui/toggle.tsx",
+    "./toggle-group": "./registry/default/ui/toggle-group.tsx",
+    "./theme-provider": "./registry/default/ui/theme-provider.tsx",
+    "./theme-switcher": "./registry/default/ui/theme-switcher.tsx",
+    "./snippet": "./registry/default/ui/snippet.tsx",
+    "./logo-preview-card": "./registry/default/ui/logo-preview-card.tsx",
+    "./utils": "./registry/lib/utils.ts",
+    "./color-field": "./registry/default/ui/color-field.tsx",
+    "./inspector-section": "./registry/default/ui/inspector-section.tsx",
+    "./preset-picker": "./registry/default/ui/preset-picker.tsx",
+    "./preview-compare": "./registry/default/ui/preview-compare.tsx",
+    "./surge-menu": "./registry/default/surge-menu/surge-menu.tsx",
+    "./input": "./registry/default/ui/input.tsx",
+    "./tabs": "./registry/default/ui/tabs.tsx",
+    "./dialog": "./registry/default/ui/dialog.tsx",
+    "./popover": "./registry/default/ui/popover.tsx",
+    "./tooltip": "./registry/default/ui/tooltip.tsx",
+    "./dropdown-menu": "./registry/default/ui/dropdown-menu.tsx"
   },
   "scripts": {
-    "build": "shadcn build",
+    "build": "node scripts/prepare-menu.mjs && shadcn build",
     "check": "node scripts/verify-registry.mjs",
     "sync": "node scripts/sync-registry-public.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "node scripts/prepare-menu.mjs && tsc --noEmit"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.31.0",
+    "next-themes": "^0.4.6",
+    "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
     "shadcn": "^4.18.0"
   },
   "peerDependencies": {
-    "react": "^19.2.8"
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   }
 }

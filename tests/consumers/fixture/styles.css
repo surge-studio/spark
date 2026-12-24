@@ -1,0 +1,39 @@
+@import 'tailwindcss' source(none);
+@source './main.tsx';
+@source './components';
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--background);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-ring: var(--primary);
+  --color-popover: var(--background);
+  --color-popover-foreground: var(--foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--input);
+  --color-input: var(--input);
+}
+
+body {
+  --background: #ffffff;
+  --foreground: #18181b;
+  --primary: #036c63;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --input: #d4d4d8;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.dark body {
+  --background: #18181b;
+  --foreground: #fafafa;
+  --primary: #63dfc8;
+  --muted: #27272a;
+  --muted-foreground: #b7b7be;
+  --input: #3f3f46;
+}

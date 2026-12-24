@@ -1,0 +1,115 @@
+name: Verify Spark
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified tarball to npm
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      publish: ${{ steps.release.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Detect a new public package on main
+        id: release
+        if: github.repository == 'surge-studio/spark' && github.ref == 'refs/heads/main'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          PUBLISH_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+        run: |
+          if [[ "$PUBLISH_REQUESTED" == "true" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            git fetch --no-tags --depth=1 origin "$BEFORE_SHA"
+            node scripts/release.mjs detect "$BEFORE_SHA" >> "$GITHUB_OUTPUT"
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify:release
+      - uses: actions/upload-artifact@v6
+        if: github.event_name == 'workflow_dispatch' || steps.release.outputs.publish == 'true'
+        with:
+          retention-days: 7
+          name: spark-library-${{ github.sha }}
+          path: qa-artifacts/package/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          retention-days: 3
+          name: spark-browser-results-${{ github.run_id }}
+          path: qa-artifacts/playwright-results/
+          if-no-files-found: ignore
+
+  release-pr:
+    if: github.repository == 'surge-studio/spark' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: spark-release-pr
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: changesets/action/select-mode@v2.1.2
+        id: changesets
+      - uses: changesets/action/version@v2.1.2
+        if: steps.changesets.outputs.mode == 'version'
+        with:
+          script: pnpm version-packages
+          pr-draft: create
+          pr-title: Release Spark
+          commit-message: Release Spark
+
+  publish-npm:
+    if: github.repository == 'surge-studio/spark' && github.ref == 'refs/heads/main' && needs.verify.outputs.publish == 'true'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency: spark-npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v7
+        with:
+          name: spark-library-${{ github.sha }}
+          path: ${{ runner.temp }}/spark-release
+      - name: Publish the verified tarball and check the public download
+        run: node scripts/release.mjs publish "$RUNNER_TEMP/spark-release"

@@ -1,0 +1,9 @@
+{
+  "name": "surge-menu-experiment",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs --preview"
+  }
+}

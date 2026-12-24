@@ -1,0 +1,703 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { basename, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import { chromium, expect } from '@playwright/test';
+
+const workspace = resolve(import.meta.dirname, '../..');
+const manifest = JSON.parse(
+  readFileSync(join(workspace, 'packages/ui/package.json'), 'utf8')
+);
+const registry = join(workspace, 'packages/registry/public/r');
+const tarball = join(
+  workspace,
+  'qa-artifacts',
+  `surge-studio-spark-${manifest.version}.tgz`
+);
+const shadcn = join(workspace, 'packages/registry/node_modules/.bin/shadcn');
+const indexFile = join(registry, 'registry.json');
+const { items } = JSON.parse(readFileSync(indexFile, 'utf8'));
+const examples = [
+  'slider-field',
+  'color-field',
+  'preset-picker',
+  'button',
+  'input',
+  'inspector-section',
+  'toggle',
+  'theme-switcher',
+];
+
+function componentFolder(name) {
+  return items.find((item) => item.name === name).type === 'registry:ui'
+    ? 'components/ui'
+    : 'components';
+}
+const root = mkdtempSync(join(tmpdir(), 'spark-consumers-'));
+
+function run(cwd, executable, ...args) {
+  execFileSync(executable, args, {
+    cwd,
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      npm_config_audit: 'false',
+      npm_config_fund: 'false',
+      npm_config_prefer_offline: 'true',
+    },
+  });
+}
+
+function modify(path, from, to) {
+  const original = readFileSync(path, 'utf8');
+  assert.ok(original.includes(from));
+  writeFileSync(path, original.replace(from, to));
+}
+
+function install(kind) {
+  const dir = join(root, kind);
+  cpSync(join(import.meta.dirname, 'fixture'), dir, { recursive: true });
+  if (kind === 'npm') {
+    run(dir, 'npm', 'install', '--ignore-scripts', tarball);
+    modify(
+      join(dir, 'styles.css'),
+      "@source './components';",
+      "@import '@surge-studio/spark/tailwind.css';"
+    );
+    const packageRoot = join(dir, 'node_modules/@surge-studio/spark');
+    const installed = JSON.parse(
+      readFileSync(join(packageRoot, 'package.json'), 'utf8')
+    );
+    assert.equal(installed.name, manifest.name);
+    assert.equal(installed.version, manifest.version);
+    assert.notEqual(installed.private, true);
+    assert.equal(installed.publishConfig.access, 'public');
+    assert.ok(!JSON.stringify(installed).includes('workspace:'));
+    assert.ok(existsSync(join(packageRoot, 'tailwind.css')));
+    const dist = join(packageRoot, 'dist');
+    const expected = new Set(['index.js', 'utils.js']);
+    for (const item of items) {
+      for (const file of item.files) {
+        if (file.type !== 'registry:file') {
+          const filename = file.path.split('/').at(-1);
+          expected.add(filename.replace(/\.tsx?$/u, '.js'));
+        }
+      }
+    }
+    const scripts = readdirSync(dist).filter((file) => file.endsWith('.js'));
+    assert.deepEqual(new Set(scripts), expected);
+    for (const filename of scripts) {
+      const code = readFileSync(join(dist, filename), 'utf8');
+      assert.doesNotMatch(code, /from ['"](?:@spark\/|@\/|next\/|\.\.\/)/u);
+    }
+    run(
+      dir,
+      'node',
+      '--input-type=module',
+      '-e',
+      `
+      import * as library from '@surge-studio/spark';
+      const items = ${JSON.stringify(items.map(({ name }) => ({ name })))};
+      for (const {name} of items) {
+        const item = await import('@surge-studio/spark/'+name);
+        const exports = Object.keys(item);
+        if(!exports.length || exports.some(key=>library[key]!==item[key])) throw new Error('Invalid public export '+name);
+      }`
+    );
+  } else {
+    run(dir, 'npm', 'install', '--ignore-scripts');
+    // Install the examples separately to catch missing dependencies.
+    for (const name of examples) {
+      const source = join(root, `${name}.json`);
+      cpSync(join(registry, `${name}.json`), source);
+      run(dir, shadcn, 'add', source, '--yes');
+      modify(
+        join(dir, 'main.tsx'),
+        name === 'slider-field'
+          ? "'@surge-studio/spark'"
+          : `'@surge-studio/spark/${name}'`,
+        `'@/${componentFolder(name)}/${name}'`
+      );
+    }
+    // Installing the switcher alone should bring its matching provider.
+    modify(
+      join(dir, 'main.tsx'),
+      "'@surge-studio/spark/theme-provider'",
+      "'@/components/theme-provider'"
+    );
+    // Fields must leave a host’s own shadcn primitives alone.
+    for (const primitive of ['slider', 'popover']) {
+      assert.ok(!existsSync(join(dir, 'components/ui', `${primitive}.tsx`)));
+    }
+    assert.ok(!existsSync(join(dir, 'node_modules/@surge-studio/spark')));
+  }
+  run(dir, 'npm', 'run', 'build');
+  return pathToFileURL(join(dir, 'index.html')).href;
+}
+
+function publicTypes(path) {
+  return readFileSync(path, 'utf8')
+    .replaceAll('"', "'")
+    .replaceAll(/\s+/gu, ' ');
+}
+
+// An all-items install can mask a missing sibling or npm dependency.
+function verifyIndividualItems() {
+  const fromConsumer = createRequire(join(root, 'registry/package.json'));
+  const { buildSync } = fromConsumer('esbuild');
+  for (const { name } of items) {
+    const payload = JSON.parse(
+      readFileSync(join(registry, `${name}.json`), 'utf8')
+    );
+    const folder = join(root, 'individual', name);
+    mkdirSync(folder, { recursive: true });
+    for (const file of payload.files) {
+      if (file.type !== 'registry:file') {
+        writeFileSync(join(folder, basename(file.path)), file.content);
+      }
+    }
+    buildSync({
+      absWorkingDir: folder,
+      entryPoints: [`${name}.tsx`],
+      external: [
+        'react',
+        'react-dom',
+        '@/lib/utils',
+        ...(payload.dependencies ?? []),
+      ],
+      bundle: true,
+      jsx: 'automatic',
+      write: false,
+    });
+  }
+  console.log(`Bundled all ${items.length} registry items in isolation.`);
+}
+
+function installCatalog(kind) {
+  const dir = join(root, kind);
+  const sources = items
+    .filter(({ name }) => !examples.includes(name))
+    .map(({ name }) => {
+      const source = join(root, `${name}.json`);
+      cpSync(join(registry, `${name}.json`), source);
+      return source;
+    });
+  run(dir, shadcn, 'add', ...sources, '--yes', '--overwrite');
+  for (const { name } of items) {
+    const folder = componentFolder(name);
+    assert.ok(
+      existsSync(join(dir, folder, `${name}.tsx`)),
+      `Missing local source for ${name}`
+    );
+  }
+  assert.ok(!existsSync(join(dir, 'node_modules/@surge-studio/spark')));
+  run(dir, 'npm', 'run', 'build');
+  console.log(`Installed and compiled all ${items.length} items in ${kind}.`);
+}
+
+async function verifyMenu(browser, kind) {
+  const dir = join(root, kind);
+  const { buildSync } = createRequire(join(dir, 'package.json'))('esbuild');
+  const entry =
+    kind === 'npm'
+      ? '@surge-studio/spark/surge-menu'
+      : './components/surge-menu';
+  const { outputFiles } = buildSync({
+    stdin: {
+      contents: `
+        import { createRoot } from 'react-dom/client';
+        import { SurgeMenu, createSurgeMenu } from '${entry}';
+        createSurgeMenu(document.querySelector('#plain'), { current: 'jellybeans' });
+        createSurgeMenu(document.querySelector('#symbol'), { trigger: 'symbol' });
+        createRoot(document.querySelector('main')).render(
+          <>
+            <SurgeMenu current="surge" />
+            <SurgeMenu trigger="symbol" label="Original" />
+            <SurgeMenu current="spark" render={<button className="custom" />}>
+              More from Surge
+            </SurgeMenu>
+          </>
+        );
+      `,
+      resolveDir: dir,
+      loader: 'tsx',
+    },
+    jsx: 'automatic',
+    bundle: true,
+    write: false,
+  });
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    await page.setContent(
+      '<main></main><button id="plain"></button><button id="symbol"></button>'
+    );
+    await page.addScriptTag({ content: outputFiles[0].text });
+    await expect(
+      page.getByRole('button', { name: 'Original' }).locator('.symbol')
+    ).toBeVisible();
+    const named = page.getByRole('button', { name: 'Surge projects' });
+    await expect(named).toHaveCount(3);
+    await expect(named.locator('svg.symbol')).toBeVisible();
+    const triggers = named.filter({ has: page.locator('svg.lucide-grip') });
+    await expect(triggers).toHaveCount(2);
+    async function checkTrigger(trigger, current) {
+      await expect(trigger.locator('[data-surge-trigger] circle')).toHaveCount(
+        9
+      );
+      await expect(trigger.locator('[data-surge-caret]')).toHaveCount(0);
+      await trigger.click();
+      const menu = page.getByRole('dialog');
+      await expect(menu).toBeVisible();
+      await expect(menu.getByRole('heading')).toHaveText([
+        'Create',
+        'Resources',
+        'Explore',
+      ]);
+      await expect(menu.getByRole('link')).toHaveCount(7);
+      await expect(menu.locator('.project .name')).toHaveText([
+        'Jellybeans',
+        'Skies',
+        'Spark',
+        'Free Game Assets',
+        'Temploid',
+        'EV Native',
+        'Radio',
+      ]);
+      await expect(
+        menu.locator('.project:not(a, button[aria-current])')
+      ).toHaveCount(0);
+      const back = menu.getByRole('button', { name: `Return to ${current}` });
+      await expect(back).toHaveAttribute('aria-current', 'location');
+      await expect(menu.locator('[aria-current]')).toHaveCount(1);
+      await expect(
+        menu.getByRole('link', { name: 'Skies', exact: true })
+      ).toHaveAttribute('target', '_blank');
+      await back.press('Enter');
+      await expect(menu).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await trigger.click();
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+    }
+    await checkTrigger(triggers.first(), 'Surge Studio');
+    await checkTrigger(triggers.last(), 'Jellybeans');
+    const custom = page.getByRole('button', { name: 'More from Surge' });
+    await expect(custom).toHaveClass('custom');
+    await custom.click();
+    await page.getByRole('button', { name: 'Return to Spark' }).click();
+    await expect(custom).toBeFocused();
+    console.log(
+      `${kind} React and DOM grid defaults, current projects, dismissal and symbol override passed.`
+    );
+  } finally {
+    await page.close();
+  }
+}
+
+async function verifyInspector(page, { kind, url }, theme) {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await page.goto(`${url}?inspector`);
+  await expect(
+    page.getByRole('button', { name: 'Surface', exact: true })
+  ).toBeVisible();
+  const controls = page.locator(
+    [
+      '[data-slot=input]',
+      '[data-slot=button]',
+      '[data-slot=toggle]',
+      '[data-slot=color-input]',
+      '[data-slot=slider-input]',
+      '[data-slot=field-reset]',
+      '[data-layout=compact] [data-slot=slider-control]',
+      '[data-layout=filled] [data-slot=slider-control]',
+    ].join(',')
+  );
+  // Three Vega primitives, four value boxes, five resets and two slider bars.
+  await expect(controls).toHaveCount(14);
+  // A host changing its base text size should resize the full row in one frame.
+  const sizes = await controls.evaluateAll((nodes) => {
+    const html = document.documentElement;
+    const heights = () => [
+      ...new Set(nodes.map((node) => node.getBoundingClientRect().height)),
+    ];
+    const normal = heights();
+    html.style.fontSize = '18px';
+    const enlarged = heights();
+    html.style.removeProperty('font-size');
+    return { normal, enlarged };
+  });
+  assert.deepEqual(
+    sizes,
+    { normal: [36], enlarged: [40.5] },
+    `${kind} control heights`
+  );
+  const actions = page.locator(
+    '[data-slot=inspector-chevron], [data-slot=field-reset]'
+  );
+  await expect(actions).toHaveCount(7);
+  const centers = await actions.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    })
+  );
+  assert.ok(
+    Math.max(...centers) - Math.min(...centers) < 1,
+    `${kind} action alignment`
+  );
+  const view = await page.screenshot({
+    animations: 'disabled',
+    path: join(workspace, 'qa-artifacts', `${kind}-inspector-${theme}.png`),
+  });
+  await page.getByRole('button', { name: 'Pin surface' }).click();
+  const surface = page.getByRole('button', { name: 'Surface', exact: true });
+  await expect(surface).toHaveAttribute('aria-expanded', 'true');
+  await surface.locator('[data-slot=inspector-chevron]').click();
+  await expect(surface).toHaveAttribute('aria-expanded', 'false');
+  return view;
+}
+
+async function verifyTheme(page, { kind, url }, theme) {
+  await page.setViewportSize({ width: 320, height: 100 });
+  await page.goto(`${url}?theme`);
+  const rootElement = page.locator('html');
+  const group = page.getByRole('radiogroup', { name: 'Color theme' });
+  const toggle = page.getByRole('button', { name: 'Dark mode' });
+  await expect(group.getByRole('radio', { name: 'System' })).toBeChecked();
+  await expect(rootElement).toHaveClass(theme);
+  await expect(toggle).toHaveAttribute(
+    'aria-pressed',
+    String(theme === 'dark')
+  );
+  await expect(group).toHaveCSS('height', '36px');
+  await expect(toggle).toHaveCSS('height', '36px');
+  await page.mouse.move(0, 0);
+  const view = await page.screenshot({
+    animations: 'disabled',
+    path: join(workspace, 'qa-artifacts', `${kind}-theme-${theme}.png`),
+  });
+  const other = theme === 'dark' ? 'light' : 'dark';
+  await toggle.click();
+  await expect(rootElement).toHaveClass(other);
+  await expect(
+    group.getByRole('radio', { checked: true })
+  ).toHaveAccessibleName(other === 'dark' ? 'Dark' : 'Light');
+  await page.reload();
+  await expect(rootElement).toHaveClass(other);
+  await group.getByRole('radio', { name: 'System' }).click();
+  await expect(rootElement).toHaveClass(theme);
+  return view;
+}
+
+async function exercise(browser, theme, { kind, url }) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 705 },
+    colorScheme: theme,
+    reducedMotion: 'reduce',
+  });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  try {
+    await page.goto(url);
+    const slider = page.getByRole('slider', { name: 'Exposure' });
+    const entry = page.getByRole('spinbutton', { name: 'Exposure' });
+    const output = page.getByTestId('numbers');
+    await expect(slider).toHaveAttribute('aria-valuetext', '0.55 EV');
+    await expect(slider).toHaveAttribute('type', 'range');
+    await expect(slider).toHaveAttribute('min', '-1.25');
+    await expect(slider).toHaveAttribute('max', '2.75');
+    await expect(slider).toHaveAttribute('step', '0.1');
+    await expect(slider).toHaveAttribute('aria-valuenow', '0.55');
+    await expect(
+      page.getByRole('spinbutton', { name: 'Angle' })
+    ).toBeDisabled();
+    const range = page.locator('[data-slot=slider-range]').first();
+    const css = await range.evaluate((el) => [
+      getComputedStyle(el).backgroundColor,
+      el.getBoundingClientRect().height,
+    ]);
+    assert.deepEqual(css, [
+      theme === 'light' ? 'rgb(3, 108, 99)' : 'rgb(99, 223, 200)',
+      6,
+    ]);
+    await expect(entry.locator('..')).toHaveCSS('height', '36px');
+    const view = await page.screenshot({
+      animations: 'disabled',
+      path: join(workspace, 'qa-artifacts', `${kind}-${theme}.png`),
+    });
+    const localTheme = await page.addStyleTag({
+      content: '[data-slot="slider-field"]:first-child { --primary: #8656d9; }',
+    });
+    await expect(range).toHaveCSS('background-color', 'rgb(134, 86, 217)');
+    await expect(page.locator('[data-slot=slider-range]').nth(1)).toHaveCSS(
+      'background-color',
+      String(css[0])
+    );
+    await localTheme.evaluate((el) => el.remove());
+    await expect(range).toHaveCSS('background-color', String(css[0]));
+    await entry.fill('1.44');
+    await entry.press('Enter');
+    await expect(output).toHaveText('{"value":1.45,"commits":[1.45]}');
+    await slider.press('ArrowDown');
+    await expect(entry).toHaveValue('1.35');
+    const track = page.locator('[data-slot=slider-track]').first();
+    const { x, y, width } = await track.boundingBox();
+    await page.mouse.move(x + width * 0.65, y + 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width * 0.2, y + 2, { steps: 10 });
+    await expect(output).toHaveText('{"value":-0.45,"commits":[1.45,1.35]}');
+    await page.mouse.up();
+    await expect(output).toHaveText(
+      '{"value":-0.45,"commits":[1.45,1.35,-0.45]}'
+    );
+    await page.getByRole('button', { name: /Reset Exposure/u }).click();
+    await expect(output).toHaveText(
+      '{"value":0.55,"commits":[1.45,1.35,-0.45,0.55]}'
+    );
+    await page.getByRole('slider', { name: 'Roughness' }).press('End');
+    await expect(
+      page.getByRole('spinbutton', { name: 'Roughness' })
+    ).toHaveValue('100');
+    const scrub = async (name) => {
+      const grip = page
+        .locator('[data-slot=slider-label]')
+        .filter({ hasText: name });
+      const box = await grip.boundingBox();
+      await page.mouse.move(box.x + 12, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 19, box.y + box.height / 2, { steps: 5 });
+    };
+    await scrub('Exposure');
+    await expect(output).toHaveText(
+      '{"value":1.25,"commits":[1.45,1.35,-0.45,0.55]}'
+    );
+    await page.mouse.up();
+    await expect(output).toHaveText(
+      '{"value":1.25,"commits":[1.45,1.35,-0.45,0.55,1.25]}'
+    );
+    await scrub('Size');
+    await page.mouse.up();
+    const size = page.getByRole('spinbutton', { name: 'Size' });
+    const sizeSlider = page.getByRole('slider', { name: 'Size' });
+    await expect(size).toHaveValue('70');
+    // Both the numeric and native range inputs must reach the shorter last step.
+    async function checkSizeKey(key, value) {
+      await sizeSlider.press(key);
+      await expect(size).toHaveValue(value);
+      await expect(sizeSlider).toHaveValue(value);
+    }
+    await checkSizeKey('End', '100');
+    await checkSizeKey('ArrowLeft', '98');
+    await checkSizeKey('ArrowRight', '100');
+    await checkSizeKey('PageDown', '35');
+    await checkSizeKey('Home', '0');
+    const lastTrack = page
+      .getByRole('group', { name: 'Size', exact: true })
+      .locator('[data-slot=slider-track]');
+    const rect = await lastTrack.boundingBox();
+    await page.mouse.click(rect.x + rect.width - 0.5, rect.y + rect.height / 2);
+    await expect(sizeSlider).toHaveValue('100');
+    await expect(size).toHaveValue('100');
+    await expect(
+      page.getByRole('button', { name: 'Choose Disabled color' })
+    ).toBeDisabled();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Choose Base color' }).click();
+    const panel = page.getByRole('dialog', { name: 'Base color' });
+    await expect(
+      panel.getByRole('heading', { name: 'Base color' })
+    ).toHaveCount(1);
+    const area = panel.locator('[data-slot=color-area]');
+    await expect(area).toBeVisible();
+    await expect(panel).toHaveCSS(
+      'background-color',
+      theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(24, 24, 27)'
+    );
+    await panel.getByText('RGB channels').click();
+    await page.mouse.move(0, 0);
+    // Opening RGB resizes the sheet. Capture after all three sliders are painted.
+    await expect(
+      panel.getByRole('spinbutton', { name: 'Blue' })
+    ).toBeInViewport({ ratio: 1 });
+    await page.evaluate(
+      () =>
+        new Promise((painted) =>
+          requestAnimationFrame(() => requestAnimationFrame(painted))
+        )
+    );
+    const picker = await page.screenshot({
+      animations: 'disabled',
+      path: join(workspace, 'qa-artifacts', `${kind}-color-${theme}.png`),
+    });
+    const colors = page.getByTestId('colors');
+    const plane = await area.boundingBox();
+    assert.ok(plane.width > 300 && plane.height > 70);
+    await page.mouse.move(plane.x + 25, plane.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(plane.x + 135, plane.y + 43, { steps: 6 });
+    const field = panel.getByRole('textbox', { name: 'Hex color' });
+    const next = await field.inputValue();
+    assert.notEqual(next, '#38968B');
+    await expect(colors).toHaveText(
+      JSON.stringify({ color: next, colors: [] })
+    );
+    await page.mouse.up();
+    await expect(colors).toHaveText(
+      JSON.stringify({ color: next, colors: [next] })
+    );
+    await panel.getByRole('button', { name: '#355CCC' }).click();
+    await expect(panel.getByRole('spinbutton', { name: 'Blue' })).toHaveValue(
+      '204'
+    );
+    await panel.getByRole('slider', { name: 'Red' }).press('End');
+    await expect(colors).toHaveText(
+      JSON.stringify({ color: '#FF5CCC', colors: [next, '#355CCC', '#FF5CCC'] })
+    );
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await page.setViewportSize({ width: 1100, height: 760 });
+    await page.getByRole('button', { name: 'Choose Base color' }).click();
+    await expect(field).toHaveValue('#FF5CCC');
+    await expect(panel.getByRole('slider', { name: 'Hue' })).toHaveAttribute(
+      'max',
+      '360'
+    );
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    const gain = page.getByRole('slider', { name: 'Gain' });
+    await expect(page.locator('[data-slot="slider-tick"]')).toHaveCount(7);
+    await gain.press('ArrowRight');
+    await expect(page.getByRole('spinbutton', { name: 'Gain' })).toHaveValue(
+      '1.0'
+    );
+    await expect(gain).toHaveAttribute('aria-valuetext', '1 EV');
+    const strength = page.getByRole('slider', { name: 'Strength' });
+    await expect(strength).toHaveAttribute('name', 'strength');
+    await expect(
+      page.getByRole('spinbutton', { name: 'Strength' })
+    ).toHaveCount(0);
+    await expect(strength).toHaveAttribute('aria-valuetext', '42%');
+    await strength.press('End');
+    await expect(strength).toHaveValue('100');
+    await expect(page.locator('[data-slot="slider-value"]')).toHaveText('100%');
+    await page.getByRole('button', { name: 'Reset Strength to 42%' }).click();
+    await expect(strength).toHaveValue('42');
+    await page.setViewportSize({ width: 390, height: 430 });
+    await page.goto(`${url}?presets`);
+    const jade = page.getByRole('button', { name: 'Jade' });
+    const bronze = page.getByRole('button', { name: 'Bronze' });
+    const selected = page.getByRole('radio', { name: 'Jade' });
+    await expect(jade).toHaveAccessibleDescription('Cool ceramic');
+    await expect(page.getByRole('button', { name: 'Stone' })).toBeDisabled();
+    await jade.focus();
+    await expect(bronze).toHaveAttribute('aria-current', 'true');
+    await jade.press('Enter');
+    await expect(selected).toBeChecked();
+    await expect(jade).toHaveAttribute('aria-current', 'true');
+    await expect(jade.locator('[data-slot="preset-thumbnail"]')).toHaveCSS(
+      'box-shadow',
+      theme === 'light' ? /rgb\(3, 108, 99\)/u : /rgb\(99, 223, 200\)/u
+    );
+    await selected.press('ArrowLeft');
+    await expect(bronze).toHaveAttribute('aria-current', 'true');
+    const presets = await page.screenshot({
+      animations: 'disabled',
+      path: join(workspace, 'qa-artifacts', `${kind}-presets-${theme}.png`),
+    });
+    const inspector = await verifyInspector(page, { kind, url }, theme);
+    const appearance = await verifyTheme(page, { kind, url }, theme);
+    assert.deepEqual(errors, []);
+    return { view, picker, presets, inspector, appearance };
+  } finally {
+    await page.close();
+  }
+}
+
+console.log(`Installing clean consumers in ${root}`);
+try {
+  for (const config of [
+    'apps/docs/components.json',
+    'tests/consumers/fixture/components.json',
+  ]) {
+    const settings = JSON.parse(readFileSync(join(workspace, config), 'utf8'));
+    assert.equal(settings.style, 'base-vega', config);
+    assert.equal(settings.tailwind.baseColor, 'neutral', config);
+  }
+  const npm = install('npm');
+  const local = install('registry');
+  for (const name of [...examples, 'theme-provider']) {
+    const libraryTypes = join(
+      root,
+      'npm/node_modules/@surge-studio/spark/dist',
+      `${name}.d.ts`
+    );
+    const localTypes = join(
+      root,
+      'registry/types',
+      componentFolder(name),
+      `${name}.d.ts`
+    );
+    assert.equal(publicTypes(libraryTypes), publicTypes(localTypes));
+    console.log(
+      `${name} declarations match in npm and the Base UI Vega registry install.`
+    );
+  }
+  const browser = await chromium.launch();
+  try {
+    await Promise.all(
+      ['dark', 'light'].map(async (theme) => {
+        const [packed, installed] = await Promise.all([
+          exercise(browser, theme, { kind: 'npm', url: npm }),
+          exercise(browser, theme, { kind: 'registry', url: local }),
+        ]);
+
+        assert.ok(
+          packed.view.equals(installed.view),
+          `${theme} field screenshots differ`
+        );
+        assert.ok(
+          packed.picker.equals(installed.picker),
+          `${theme} picker screenshots differ`
+        );
+        assert.ok(
+          packed.presets.equals(installed.presets),
+          `${theme} preset screenshots differ`
+        );
+        assert.ok(
+          packed.inspector.equals(installed.inspector),
+          `${theme} inspectors differ`
+        );
+        assert.ok(
+          packed.appearance.equals(installed.appearance),
+          `${theme} theme switchers differ`
+        );
+        console.log(
+          `${theme} fields, picker, presets, inspector and theme switcher match pixel for pixel. Types, label drag, colour edits, commit, keys and reset passed.`
+        );
+      })
+    );
+    verifyIndividualItems();
+    installCatalog('registry');
+    await verifyMenu(browser, 'npm');
+    await verifyMenu(browser, 'registry');
+  } finally {
+    await browser.close();
+  }
+} finally {
+  if (!process.env.KEEP_CONSUMERS) {
+    rmSync(root, { recursive: true, force: true });
+  }
+}

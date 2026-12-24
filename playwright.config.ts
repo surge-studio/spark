@@ -7,6 +7,7 @@ const baseURL = externalBaseUrl ?? `http://127.0.0.1:${port}`;
 export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   fullyParallel: true,
+  workers: 2,
   outputDir: 'qa-artifacts/playwright-results',
   reporter: process.env.CI ? 'github' : 'list',
   retries: process.env.CI ? 2 : 0,
@@ -22,7 +23,7 @@ export default defineConfig({
     ? undefined
     : {
         command: `pnpm --filter @spark/docs start --hostname 127.0.0.1 --port ${port}`,
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: false,
         timeout: 120_000,
         url: baseURL,
       },

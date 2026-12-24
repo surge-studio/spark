@@ -1,5 +1,7 @@
 import registryIndex from '@spark/registry/registry.json';
 
+import { controls } from './controls';
+
 export interface ComponentProp {
   readonly description: string;
   readonly name: string;
@@ -10,17 +12,21 @@ export type PackageManager = 'bun' | 'npm' | 'pnpm' | 'yarn';
 
 export type PackageManagerCommands = Readonly<Record<PackageManager, string>>;
 
+export const controlNames = Object.keys(controls) as (keyof typeof controls)[];
+export type ControlName = keyof typeof controls;
+
 type RegistryItem = (typeof registryIndex.items)[number];
 type RegistryComponentName = RegistryItem['name'];
 
-interface ComponentContent {
+export interface ComponentContent {
   readonly props: readonly ComponentProp[];
+  readonly usage?: { readonly code: string; readonly note: string };
 }
 
 export interface ComponentEntry extends ComponentContent {
   readonly categories: readonly string[];
   readonly description: string;
-  readonly installCommands: PackageManagerCommands;
+  readonly importPath: string;
   readonly path: string;
   readonly slug: string;
   readonly title: string;
@@ -28,7 +34,47 @@ export interface ComponentEntry extends ComponentContent {
 
 const componentContentBySlug: Record<RegistryComponentName, ComponentContent> =
   {
+    ...controls,
+    'flow-background': {
+      usage: {
+        code: `import { FlowBackground } from '@/components/flow-background';
+
+<FlowBackground style={{ minHeight: 320, padding: 32, color: 'white' }}>
+  <h2>Featured work</h2>
+</FlowBackground>`,
+        note: 'Children or an explicit height size the background. The animation pauses offscreen and respects reduced motion. A CSS gradient appears when WebGL 2 is unavailable.',
+      },
+      props: [
+        {
+          name: 'children',
+          type: 'ReactNode',
+          description:
+            'Content displayed over the shader. Links and controls remain interactive.',
+        },
+        {
+          name: 'className',
+          type: 'string',
+          description:
+            'Styles the container, including its size, layout and border radius.',
+        },
+        {
+          name: 'style',
+          type: 'CSSProperties',
+          description: 'Applies inline styles to the container.',
+        },
+        {
+          name: 'backgroundClassName',
+          type: 'string',
+          description:
+            'Styles only the decorative layer. Use invert to place dark text over a light background.',
+        },
+      ],
+    },
     'pixel-loader': {
+      usage: {
+        code: '<PixelLoader variant="pulse" size={24} gridSize={6} />',
+        note: 'The animated pixels are decorative. Pair them with a status message for screen readers.',
+      },
       props: [
         {
           name: 'variant',
@@ -62,6 +108,10 @@ const componentContentBySlug: Record<RegistryComponentName, ComponentContent> =
       ],
     },
     'surge-logo': {
+      usage: {
+        code: '<SurgeLogo variant="symbol" title="Surge Studio" />',
+        note: 'Add a title when the logo stands alone. Omit it beside a visible name.',
+      },
       props: [
         {
           name: 'variant',
@@ -123,10 +173,11 @@ const assertComponentContentCoverage = () => {
 
 assertComponentContentCoverage();
 
-const getInstallCommands = (
-  slug: RegistryComponentName
+export const getInstallCommands = (
+  slug: RegistryComponentName,
+  origin = registryIndex.homepage
 ): PackageManagerCommands => {
-  const registryUrl = `${registryIndex.homepage}/r/${slug}.json`;
+  const registryUrl = `${origin}/r/${slug}.json`;
 
   return {
     bun: `bunx --bun shadcn@latest add ${registryUrl}`,
@@ -156,32 +207,45 @@ export const componentCatalog: readonly ComponentEntry[] =
     return {
       categories: item.categories ?? [],
       description: item.description,
-      installCommands: getInstallCommands(item.name),
+      importPath:
+        item.type === 'registry:ui'
+          ? `@/components/ui/${item.name}`
+          : `@/components/${item.name}`,
       path: primaryFile.path,
       props: content.props,
+      usage: content.usage,
       slug: item.name,
       title: item.title,
     };
   });
 
 export const docsNavigation = [
-  {
-    href: '/docs',
-    title: 'Overview',
-  },
+  { href: '/docs', title: 'Overview' },
+  { href: '/components', title: 'Components' },
+  { href: '/editor', title: 'Material editor' },
 ] as const;
 
-export const componentCategories = [
-  ...new Set(componentCatalog.flatMap((component) => component.categories)),
-].toSorted((left, right) => left.localeCompare(right));
+const sections = [
+  { id: 'studio', title: 'Studio controls', categories: ['studio'] },
+  { id: 'primitives', title: 'Primitives', categories: ['primitives'] },
+  { id: 'surge', title: 'Surge Studio', categories: ['surge'] },
+  { id: 'effects', title: 'Effects', categories: ['backgrounds', 'loading'] },
+  { id: 'utilities', title: 'Utilities', categories: ['theming', 'utilities'] },
+] as const;
+export const componentGroups = sections.map(({ id, title, categories }) => ({
+  id,
+  title,
+  items: componentCatalog.filter((item) =>
+    categories.some((key) => item.categories.includes(key))
+  ),
+}));
 
-let firstComponentHref = '/components';
-
-if (componentCatalog[0]) {
-  firstComponentHref = `/components/${componentCatalog[0].slug}`;
+if (
+  new Set(componentGroups.flatMap((group) => group.items)).size !==
+  componentCatalog.length
+) {
+  throw new Error('Each component needs a section in the catalog.');
 }
-
-export { firstComponentHref };
 
 export const getComponentBySlug = (slug: string) =>
   componentCatalog.find((component) => component.slug === slug);

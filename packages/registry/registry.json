@@ -28,6 +28,451 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "flow-background",
+      "type": "registry:component",
+      "title": "Flow Background",
+      "description": "An animated monochrome gradient that responds to pointer movement.",
+      "categories": ["backgrounds"],
+      "files": [
+        {
+          "path": "registry/default/flow-background/flow-background.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/flow-background/flow-surface.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/flow-background/flow-renderer.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/flow-background/flow-shaders.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/flow-background/flow-passes.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/flow-background/flow-background.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/flow-background.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "slider-field",
+      "title": "Slider Field",
+      "description": "Adjust a value with a draggable label, a filled bar or a compact row. Snap to steps and commit once per gesture.",
+      "type": "registry:ui",
+      "categories": ["studio"],
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/default/ui/slider-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/field-reset.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/field-drag.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "title": "Button",
+      "description": "A shadcn button with variants, compact icon sizes and a render prop for composition.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": ["class-variance-authority", "@base-ui/react"],
+      "files": [
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "title": "Slider",
+      "description": "A horizontal or vertical Base UI slider with one or more thumbs.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": ["@base-ui/react"],
+      "files": [
+        {
+          "path": "registry/default/ui/slider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "title": "Switch",
+      "description": "A two-state switch in standard and compact sizes.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": ["@base-ui/react"],
+      "files": [
+        {
+          "path": "registry/default/ui/switch.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "title": "Toggle",
+      "description": "A button with a persistent pressed state.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": ["class-variance-authority", "@base-ui/react"],
+      "files": [
+        {
+          "path": "registry/default/ui/toggle.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "title": "Toggle Group",
+      "description": "A toolbar for choosing one mode or several options.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": ["class-variance-authority", "@base-ui/react"],
+      "files": [
+        {
+          "path": "registry/default/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/toggle.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "theme-provider",
+      "title": "Theme Provider",
+      "description": "Apply the saved light, dark or system theme to a React app.",
+      "type": "registry:component",
+      "categories": ["theming"],
+      "dependencies": ["next-themes"],
+      "files": [
+        {
+          "path": "registry/default/ui/theme-provider.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "theme-switcher",
+      "title": "Theme Switcher",
+      "description": "Choose light, system or dark, or switch with one tap in a compact toolbar.",
+      "type": "registry:component",
+      "categories": ["theming"],
+      "dependencies": ["next-themes", "@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/default/ui/theme-switcher.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/default/ui/theme-provider.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "snippet",
+      "title": "Snippet",
+      "description": "A compact command with a copy button and confirmation.",
+      "type": "registry:component",
+      "categories": ["utilities"],
+      "files": [
+        {
+          "path": "registry/default/ui/snippet.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "logo-preview-card",
+      "title": "Logo Preview Card",
+      "description": "Display a logo or mark alongside its variant name.",
+      "type": "registry:component",
+      "categories": ["utilities"],
+      "files": [
+        {
+          "path": "registry/default/ui/logo-preview-card.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "color-field",
+      "title": "Color Field",
+      "description": "Choose a hue, adjust saturation and brightness, or enter exact hex and RGB values. Includes preset swatches and a phone sheet.",
+      "type": "registry:ui",
+      "categories": ["studio"],
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/default/ui/color-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/color-space.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/color-spectrum.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/slider-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/field-reset.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/field-drag.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "inspector-section",
+      "title": "Inspector Section",
+      "description": "Group related controls in a collapsible section with an optional icon and actions.",
+      "type": "registry:ui",
+      "categories": ["studio"],
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/default/ui/inspector-section.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "preset-picker",
+      "title": "Preset Picker",
+      "description": "Select a preset in a sidebar or open one from a gallery. Both support grid and list layouts with keyboard navigation.",
+      "type": "registry:ui",
+      "categories": ["studio"],
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/default/ui/preset-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "preview-compare",
+      "title": "Preview Compare",
+      "description": "Reveal two versions of a preview with a draggable, keyboard-accessible divider.",
+      "type": "registry:ui",
+      "categories": ["studio"],
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/default/ui/preview-compare.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "surge-menu",
+      "title": "Surge Menu",
+      "description": "The shared project switcher for Surge Studio, with React and plain DOM entry points.",
+      "type": "registry:component",
+      "categories": ["surge"],
+      "files": [
+        {
+          "type": "registry:component",
+          "path": "registry/default/surge-menu/surge-menu.tsx"
+        },
+        {
+          "type": "registry:component",
+          "path": "registry/default/surge-menu/surge-menu-controller.ts"
+        },
+        {
+          "type": "registry:component",
+          "path": "registry/default/surge-menu/surge-menu-bolt.ts"
+        },
+        {
+          "type": "registry:component",
+          "path": "registry/default/surge-menu/surge-menu-projects.ts"
+        },
+        {
+          "type": "registry:component",
+          "path": "registry/default/surge-menu/surge-menu-artwork.ts"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "title": "Input",
+      "description": "A text input with native form controls, focus, disabled and invalid states.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "files": [
+        {
+          "path": "registry/default/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ],
+      "dependencies": ["@base-ui/react"]
+    },
+    {
+      "name": "tabs",
+      "title": "Tabs",
+      "description": "Switch between related views with keyboard navigation and roving focus.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "files": [
+        {
+          "path": "registry/default/ui/tabs.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "title": "Dialog",
+      "description": "A modal with a labelled title, description, focus management and optional actions.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "title": "Popover",
+      "description": "Anchor a floating panel of controls to a trigger.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": ["@base-ui/react"],
+      "files": [
+        {
+          "path": "registry/default/ui/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "title": "Tooltip",
+      "description": "Show a short hint on hover or keyboard focus.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": ["@base-ui/react"],
+      "files": [
+        {
+          "path": "registry/default/ui/tooltip.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "title": "Dropdown Menu",
+      "description": "A keyboard-accessible menu for commands, nested actions and single or multiple selections.",
+      "type": "registry:ui",
+      "categories": ["primitives"],
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/default/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
     }
   ]
 }

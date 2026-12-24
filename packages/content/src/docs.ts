@@ -1,28 +1,25 @@
+import manifest from '../../ui/package.json';
 import type { PackageManagerCommands } from './components';
 
 export const heroContent = {
-  title:
-    'Spark is a custom shadcn/ui component registry for building web apps.',
-} as const;
-
-export const homeContent = {
-  documentation: {
-    href: '/docs',
-    label: 'Docs',
-  },
-} as const;
-
-export const docsOverviewContent = {
-  description: 'Spark is a custom registry built on top of shadcn/ui.',
-  installDescription:
-    'Initialize shadcn in your consumer app first, then add the component directly from the hosted registry endpoint.',
-  installTitle: 'Installation',
-  title: 'Overview',
+  title: 'UI for creative tools',
+  description:
+    'Spark is Surge Studio’s React library built on shadcn/ui. Install the package or bring individual components into your project.',
 } as const;
 
 export const shadcnInitCommands: PackageManagerCommands = {
-  bun: 'bunx --bun shadcn@latest init',
-  npm: 'npx shadcn@latest init',
-  pnpm: 'pnpm dlx shadcn@latest init',
-  yarn: 'yarn dlx shadcn@latest init',
+  bun: 'bunx --bun shadcn@latest init --base base --preset vega',
+  npm: 'npx shadcn@latest init --base base --preset vega',
+  pnpm: 'pnpm dlx shadcn@latest init --base base --preset vega',
+  yarn: 'yarn dlx shadcn@latest init --base base --preset vega',
+};
+
+export const packageVersion = manifest.version;
+const release = `${manifest.name}@${packageVersion}`;
+
+export const packageInstallCommands: PackageManagerCommands = {
+  bun: `bun add ${release}`,
+  npm: `npm install ${release}`,
+  pnpm: `pnpm add ${release}`,
+  yarn: `yarn add ${release}`,
 };

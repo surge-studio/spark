@@ -1,19 +1,158 @@
 {
-  "name": "@spark/ui",
+  "name": "@surge-studio/spark",
   "version": "1.0.0",
-  "private": true,
+  "description": "React components for Surge Studio creative tools, built on shadcn/ui.",
+  "homepage": "https://spark.surge.studio",
+  "bugs": {
+    "url": "https://github.com/surge-studio/spark/issues"
+  },
+  "license": "ISC",
+  "author": "Hayden Barnett",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/surge-studio/spark.git",
+    "directory": "packages/ui"
+  },
+  "files": [
+    "dist",
+    "tailwind.css"
+  ],
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    "./logo-preview-card": "./src/logo-preview-card.tsx",
-    "./snippet": "./src/snippet.tsx"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./surge-logo": {
+      "types": "./dist/surge-logo.d.ts",
+      "default": "./dist/surge-logo.js"
+    },
+    "./pixel-loader": {
+      "types": "./dist/pixel-loader.d.ts",
+      "default": "./dist/pixel-loader.js"
+    },
+    "./flow-background": {
+      "types": "./dist/flow-background.d.ts",
+      "default": "./dist/flow-background.js"
+    },
+    "./slider-field": {
+      "types": "./dist/slider-field.d.ts",
+      "default": "./dist/slider-field.js"
+    },
+    "./button": {
+      "types": "./dist/button.d.ts",
+      "default": "./dist/button.js"
+    },
+    "./slider": {
+      "types": "./dist/slider.d.ts",
+      "default": "./dist/slider.js"
+    },
+    "./switch": {
+      "types": "./dist/switch.d.ts",
+      "default": "./dist/switch.js"
+    },
+    "./toggle": {
+      "types": "./dist/toggle.d.ts",
+      "default": "./dist/toggle.js"
+    },
+    "./toggle-group": {
+      "types": "./dist/toggle-group.d.ts",
+      "default": "./dist/toggle-group.js"
+    },
+    "./theme-provider": {
+      "types": "./dist/theme-provider.d.ts",
+      "default": "./dist/theme-provider.js"
+    },
+    "./theme-switcher": {
+      "types": "./dist/theme-switcher.d.ts",
+      "default": "./dist/theme-switcher.js"
+    },
+    "./snippet": {
+      "types": "./dist/snippet.d.ts",
+      "default": "./dist/snippet.js"
+    },
+    "./logo-preview-card": {
+      "types": "./dist/logo-preview-card.d.ts",
+      "default": "./dist/logo-preview-card.js"
+    },
+    "./tailwind.css": "./tailwind.css",
+    "./color-field": {
+      "types": "./dist/color-field.d.ts",
+      "default": "./dist/color-field.js"
+    },
+    "./inspector-section": {
+      "types": "./dist/inspector-section.d.ts",
+      "default": "./dist/inspector-section.js"
+    },
+    "./preset-picker": {
+      "types": "./dist/preset-picker.d.ts",
+      "default": "./dist/preset-picker.js"
+    },
+    "./preview-compare": {
+      "types": "./dist/preview-compare.d.ts",
+      "default": "./dist/preview-compare.js"
+    },
+    "./surge-menu": {
+      "types": "./dist/surge-menu.d.ts",
+      "default": "./dist/surge-menu.js"
+    },
+    "./surge-menu-controller": {
+      "types": "./dist/surge-menu-controller.d.ts",
+      "default": "./dist/surge-menu-controller.js"
+    },
+    "./input": {
+      "types": "./dist/input.d.ts",
+      "default": "./dist/input.js"
+    },
+    "./tabs": {
+      "types": "./dist/tabs.d.ts",
+      "default": "./dist/tabs.js"
+    },
+    "./dialog": {
+      "types": "./dist/dialog.d.ts",
+      "default": "./dist/dialog.js"
+    },
+    "./popover": {
+      "types": "./dist/popover.d.ts",
+      "default": "./dist/popover.js"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip.d.ts",
+      "default": "./dist/tooltip.js"
+    },
+    "./dropdown-menu": {
+      "types": "./dist/dropdown-menu.d.ts",
+      "default": "./dist/dropdown-menu.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "build": "node scripts/build.mjs",
+    "prepack": "node scripts/build.mjs",
+    "typecheck": "node scripts/build.mjs --noEmit"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.31.0",
+    "next-themes": "^0.4.6",
+    "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
-    "@types/react": "^19.2.18"
+    "@spark/registry": "workspace:*",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4"
   },
   "peerDependencies": {
-    "react": "^19.2.8"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

@@ -1,18 +1,18 @@
 import type { Metadata } from 'next';
-import type { FC } from 'react';
 
 import { Hero } from '@/components/marketing/hero';
+import { SiteFrame } from '@/components/navigation/site-frame';
+
+export default function Home() {
+  return (
+    <SiteFrame>
+      <Hero />
+    </SiteFrame>
+  );
+}
 
 export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
 };
-
-const Home: FC = () => (
-  <div>
-    <Hero />
-  </div>
-);
-
-export default Home;

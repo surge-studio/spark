@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@/lib/utils": ["../../apps/docs/lib/utils.ts"]
+      "@/lib/utils": ["./registry/lib/utils.ts"]
     }
   },
   "include": ["registry/**/*.ts", "registry/**/*.tsx"]
