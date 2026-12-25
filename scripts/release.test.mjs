@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import {
   checkArchive,
@@ -58,6 +60,26 @@ test('the public tarball must come from npm and match both integrity values', as
     checkDownload(offsite, integrity, respond),
     assert.AssertionError
   );
+});
+
+test('the production docs cache tracks the public package and npm check', () => {
+  const output = execFileSync(
+    process.execPath,
+    [
+      fileURLToPath(import.meta.resolve('turbo')),
+      'run',
+      'build',
+      '--filter=@spark/docs',
+      '--dry=json',
+    ],
+    { cwd: new URL('..', import.meta.url), encoding: 'utf8' }
+  );
+  const docs = JSON.parse(output).tasks.find(
+    (task) => task.taskId === '@spark/docs#build'
+  );
+  assert.ok(docs.inputs['../../packages/ui/package.json']);
+  assert.ok(docs.inputs['../../scripts/release.mjs']);
+  assert.ok(docs.resolvedTaskDefinition.env.includes('VERCEL_ENV'));
 });
 
 test('the website waits until the archive itself can be downloaded', async () => {
