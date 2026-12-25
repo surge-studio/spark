@@ -1,6 +1,10 @@
 'use client';
 
-import { componentGroups, controlNames } from '@spark/content/components';
+import {
+  componentGroups,
+  matchesSearch,
+  primitiveGroup,
+} from '@spark/content/catalog';
 import { FlowBackground } from '@spark/registry/flow-background';
 import { Input } from '@spark/registry/input';
 import { PixelLoader } from '@spark/registry/pixel-loader';
@@ -24,7 +28,11 @@ import {
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
-import { ControlPreview } from '@/components/previews/controls';
+import { ControlPreview, isControlName } from '@/components/previews/controls';
+import {
+  FoundationPreview,
+  isFoundationName,
+} from '@/components/previews/foundation';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -62,13 +70,45 @@ function Sample({ slug }: { slug: string }) {
       );
     }
     default: {
-      const name = controlNames.find((key) => key === slug);
-      if (!name) {
-        throw new Error(`Missing component sample for ${slug}`);
+      if (isControlName(slug)) {
+        return <ControlPreview name={slug} />;
       }
-      return <ControlPreview name={name} />;
+      if (isFoundationName(slug)) {
+        return <FoundationPreview name={slug} />;
+      }
+      throw new Error(`Missing component sample for ${slug}`);
     }
   }
+}
+
+function SampleFrame({ slug }: { slug: string }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(() => !isFoundationName(slug));
+
+  useEffect(() => {
+    if (visible || !frame.current) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, [visible]);
+  return (
+    <div
+      ref={frame}
+      className="bg-card [&>[data-slot=preview-compare]]:bg-muted/40 flex min-h-60 min-w-0 items-center justify-center rounded-lg border [&>[data-preview]]:w-full [&>[data-preview]]:min-w-0 [&>[data-preview]]:border-0 [&>[data-preview]]:p-4 [&>[data-slot=preview-compare]]:h-60 [&>[data-slot=preview-compare]]:w-full [&>[data-slot=preview-compare]]:rounded-lg"
+    >
+      {visible && <Sample slug={slug} />}
+    </div>
+  );
 }
 
 const icons = {
@@ -84,7 +124,12 @@ const all = {
   title: 'All components',
   items: componentGroups.flatMap((group) => group.items),
 } as const;
-const categories = [all, ...componentGroups];
+const categories = [
+  all,
+  componentGroups[0],
+  primitiveGroup,
+  ...componentGroups.slice(1),
+];
 type Category = (typeof categories)[number];
 
 export function ComponentGallery() {
@@ -126,9 +171,13 @@ export function ComponentGallery() {
   const filtered = categories.map((group) => ({
     group,
     items: group.items.filter((item) =>
-      `${item.title} ${item.slug} ${item.description} ${item.categories.join(' ')}`
-        .toLowerCase()
-        .includes(query.toLowerCase().trim())
+      matchesSearch(
+        query,
+        item.title,
+        item.slug,
+        item.description,
+        ...item.categories
+      )
     ),
   }));
   const results = filtered.find(
@@ -170,7 +219,10 @@ export function ComponentGallery() {
         </div>
         <div
           id="catalog-categories"
-          className={cn('mt-4 space-y-5 lg:mt-7', !expanded && 'max-lg:hidden')}
+          className={cn(
+            'mt-4 space-y-5 max-lg:max-h-[60dvh] max-lg:overflow-y-auto lg:mt-7',
+            !expanded && 'max-lg:hidden'
+          )}
         >
           <div
             role="group"
@@ -181,7 +233,10 @@ export function ComponentGallery() {
               Categories
             </p>
             {filtered.map(({ group, items }) => {
-              const Icon = icons[group.id];
+              const Icon =
+                group.id in icons
+                  ? icons[group.id as keyof typeof icons]
+                  : null;
               return (
                 <Button
                   key={group.id}
@@ -190,6 +245,7 @@ export function ComponentGallery() {
                   aria-pressed={category === group}
                   className={cn(
                     'text-muted-foreground h-9 w-full justify-start gap-2.5 font-normal has-[>svg]:px-2.5',
+                    !Icon && 'h-8 ps-9',
                     category === group && 'text-foreground font-medium'
                   )}
                   onClick={() => {
@@ -200,7 +256,7 @@ export function ComponentGallery() {
                     }
                   }}
                 >
-                  <Icon />
+                  {Icon && <Icon />}
                   {group.title}
                   <span
                     className="text-muted-foreground ms-auto text-xs tabular-nums"
@@ -248,6 +304,7 @@ export function ComponentGallery() {
           </div>
           <Link
             href="/editor"
+            prefetch={false}
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             <Box />
@@ -259,12 +316,14 @@ export function ComponentGallery() {
         </p>
         <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
           {results.map((item) => (
-            <section key={item.slug} className="min-w-0">
-              <div className="bg-card [&>[data-slot=preview-compare]]:bg-muted/40 flex min-h-60 items-center justify-center rounded-lg border [&>[data-preview]]:w-full [&>[data-preview]]:min-w-0 [&>[data-preview]]:border-0 [&>[data-preview]]:p-4 [&>[data-slot=preview-compare]]:h-60 [&>[data-slot=preview-compare]]:w-full [&>[data-slot=preview-compare]]:rounded-lg">
-                <Sample slug={item.slug} />
-              </div>
+            <section
+              key={item.slug}
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto]"
+            >
+              <SampleFrame slug={item.slug} />
               <h2>
                 <Link
+                  prefetch={false}
                   href={`/components/${item.slug}`}
                   className="group flex items-center justify-between gap-3 px-0.5 pt-3 text-sm font-medium underline-offset-4 hover:underline"
                 >

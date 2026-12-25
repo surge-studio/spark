@@ -17,6 +17,8 @@ import { pathToFileURL } from 'node:url';
 
 import { chromium, expect } from '@playwright/test';
 
+import { exampleSource } from '../../packages/content/src/example-source.ts';
+
 const workspace = resolve(import.meta.dirname, '../..');
 const manifest = JSON.parse(
   readFileSync(join(workspace, 'packages/ui/package.json'), 'utf8')
@@ -67,6 +69,73 @@ function modify(path, from, to) {
   writeFileSync(path, original.replace(from, to));
 }
 
+function addGuideExamples(dir, kind) {
+  const previews = join(workspace, 'apps/docs/components/previews/foundation');
+  const destination = join(dir, 'examples');
+  mkdirSync(destination);
+  const filenames = readdirSync(previews).filter((file) =>
+    file.endsWith('.tsx')
+  );
+  for (const filename of filenames) {
+    const example = readFileSync(join(previews, filename), 'utf8');
+    const source = exampleSource(example, kind === 'npm');
+    assert.doesNotMatch(source, /@spark\//u);
+    if (kind === 'registry') {
+      // An example must work after adding only the item on its guide.
+      const item = items.find(({ name }) => filename === `${name}.tsx`);
+      assert.ok(item, filename);
+      const files = new Set(
+        item.files.map(({ path }) => basename(path, '.tsx'))
+      );
+      for (const [specifier] of source.matchAll(
+        /@\/components\/ui\/[\w-]+/gu
+      )) {
+        assert.ok(
+          files.has(basename(specifier)),
+          `${filename} needs ${specifier}`
+        );
+      }
+    }
+    writeFileSync(join(destination, filename), source);
+  }
+  console.log(`Checking ${filenames.length} copyable examples in ${kind}.`);
+}
+
+function verifyTreeShaking(dir) {
+  const { buildSync } = createRequire(join(dir, 'package.json'))('esbuild');
+  const app = buildSync({
+    absWorkingDir: dir,
+    stdin: {
+      contents: "export { Button } from '@surge-studio/spark'",
+      resolveDir: dir,
+    },
+    bundle: true,
+    format: 'esm',
+    minify: true,
+    external: ['react', 'react-dom'],
+    metafile: true,
+    write: false,
+  });
+  const [output] = Object.values(app.metafile.outputs);
+  const included = Object.entries(output.inputs)
+    .filter(([, meta]) => meta.bytesInOutput > 0)
+    .map(([file]) => file);
+  const components = included
+    .filter((file) => file.includes('/@surge-studio/spark/dist/'))
+    .map((file) => basename(file))
+    .toSorted();
+  assert.deepEqual(components, ['button.js', 'utils.js']);
+  for (const file of included) {
+    assert.doesNotMatch(
+      file,
+      /\/(?:@radix-ui|cmdk|recharts|react-day-picker|@tanstack|embla-carousel-react|react-resizable-panels|input-otp)\//u
+    );
+  }
+  console.log(
+    'Root Button import includes only button.js and utils.js from Spark.'
+  );
+}
+
 function install(kind) {
   const dir = join(root, kind);
   cpSync(join(import.meta.dirname, 'fixture'), dir, { recursive: true });
@@ -77,6 +146,8 @@ function install(kind) {
       "@source './components';",
       "@import '@surge-studio/spark/tailwind.css';"
     );
+    verifyTreeShaking(dir);
+    addGuideExamples(dir, kind);
     const packageRoot = join(dir, 'node_modules/@surge-studio/spark');
     const installed = JSON.parse(
       readFileSync(join(packageRoot, 'package.json'), 'utf8')
@@ -149,9 +220,13 @@ function install(kind) {
 }
 
 function publicTypes(path) {
-  return readFileSync(path, 'utf8')
-    .replaceAll('"', "'")
-    .replaceAll(/\s+/gu, ' ');
+  return (
+    readFileSync(path, 'utf8')
+      .replaceAll('"', "'")
+      // The published ESM files include extensions on relative imports.
+      .replaceAll(/'(?<path>\.\/[\w-]+)\.js'/gu, "'$<path>'")
+      .replaceAll(/\s+/gu, ' ')
+  );
 }
 
 // An all-items install can mask a missing sibling or npm dependency.
@@ -176,7 +251,10 @@ function verifyIndividualItems() {
         'react',
         'react-dom',
         '@/lib/utils',
-        ...(payload.dependencies ?? []),
+        ...(payload.dependencies ?? []).map((specifier) => {
+          const split = specifier.lastIndexOf('@');
+          return split > 0 ? specifier.slice(0, split) : specifier;
+        }),
       ],
       bundle: true,
       jsx: 'automatic',
@@ -204,8 +282,94 @@ function installCatalog(kind) {
     );
   }
   assert.ok(!existsSync(join(dir, 'node_modules/@surge-studio/spark')));
+  addGuideExamples(dir, kind);
   run(dir, 'npm', 'run', 'build');
   console.log(`Installed and compiled all ${items.length} items in ${kind}.`);
+}
+
+async function verifyFoundation(browser, kind) {
+  const dir = join(root, kind);
+  const { buildSync } = createRequire(join(dir, 'package.json'))('esbuild');
+  const source = exampleSource(
+    `
+    import { createRoot } from 'react-dom/client';
+    import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@spark/registry/carousel';
+    import { Checkbox } from '@spark/registry/checkbox';
+    import CommandExample from './examples/command';
+    import DataTableExample from './examples/data-table';
+    import DatePickerExample from './examples/date-picker';
+    import SelectExample from './examples/select';
+    createRoot(document.querySelector('main')).render(
+      <>
+        <div style={{display: 'grid', gap: 20, justifyItems: 'start'}}>
+          <CommandExample />
+          <SelectExample />
+          <DatePickerExample />
+          <DataTableExample />
+          <Checkbox indeterminate aria-label="Select all" />
+        </div>
+        <Carousel orientation="vertical" aria-label="Layers" style={{marginBlock: 54}}>
+          <CarouselContent style={{height: 90}}>
+            <CarouselItem><input aria-label="Layer name" defaultValue="Copper" /></CarouselItem>
+            <CarouselItem>Glass</CarouselItem>
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </>
+    );
+  `,
+    kind === 'npm'
+  );
+  const { outputFiles } = buildSync({
+    absWorkingDir: dir,
+    stdin: { contents: source, resolveDir: dir, loader: 'tsx' },
+    jsx: 'automatic',
+    define: { 'process.env.NODE_ENV': '"production"' },
+    bundle: true,
+    write: false,
+  });
+  const page = await browser.newPage({
+    reducedMotion: 'reduce',
+    viewport: { width: 460, height: 940 },
+  });
+  try {
+    await page.setContent('<main style="padding:20px"></main>');
+    await page.addStyleTag({ path: join(dir, 'app.css') });
+    await page.addScriptTag({ content: outputFiles[0].text });
+    const previous = page.getByRole('button', { name: 'Previous slide' });
+    const next = page.getByRole('button', { name: 'Next slide' });
+    await expect(next).toBeEnabled();
+    await expect(page.getByRole('checkbox')).toHaveAttribute(
+      'aria-checked',
+      'mixed'
+    );
+    await expect(
+      page.locator('[data-slot="checkbox-indicator"] svg.lucide-minus')
+    ).toBeVisible();
+    async function snapshot(theme) {
+      await page.evaluate((mode) => {
+        document.documentElement.className = mode;
+      }, theme);
+      return page.screenshot({ animations: 'disabled' });
+    }
+    const snapshots = [await snapshot('light'), await snapshot('dark')];
+    await page.getByRole('textbox', { name: 'Layer name' }).press('ArrowDown');
+    await expect(previous).toBeDisabled();
+    await next.press('ArrowDown');
+    await expect(previous).toBeEnabled();
+    await previous.press('ArrowUp');
+    await expect(previous).toBeDisabled();
+    const search = page.getByRole('combobox', { name: 'Find an action' });
+    await search.fill('duplicate');
+    await search.press('Enter');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Selected' })
+    ).toHaveText('Selected Duplicate layer');
+    return snapshots;
+  } finally {
+    await page.close();
+  }
 }
 
 async function verifyMenu(browser, kind) {
@@ -641,23 +805,6 @@ try {
   }
   const npm = install('npm');
   const local = install('registry');
-  for (const name of [...examples, 'theme-provider']) {
-    const libraryTypes = join(
-      root,
-      'npm/node_modules/@surge-studio/spark/dist',
-      `${name}.d.ts`
-    );
-    const localTypes = join(
-      root,
-      'registry/types',
-      componentFolder(name),
-      `${name}.d.ts`
-    );
-    assert.equal(publicTypes(libraryTypes), publicTypes(localTypes));
-    console.log(
-      `${name} declarations match in npm and the Base UI Vega registry install.`
-    );
-  }
   // A partial raster can dither the same gradient differently across tiles.
   // Repaint whole tiles for a byte-for-byte comparison of both installs.
   const browser = await chromium.launch({ args: ['--disable-partial-raster'] });
@@ -696,6 +843,40 @@ try {
     );
     verifyIndividualItems();
     installCatalog('registry');
+    for (const { name } of items) {
+      const libraryTypes = join(
+        root,
+        'npm/node_modules/@surge-studio/spark/dist',
+        `${name}.d.ts`
+      );
+      const localTypes = join(
+        root,
+        'registry/types',
+        componentFolder(name),
+        `${name}.d.ts`
+      );
+      assert.equal(
+        publicTypes(libraryTypes),
+        publicTypes(localTypes),
+        `${name} declarations differ between installs`
+      );
+    }
+    console.log(
+      `All ${items.length} component declarations match in npm and the Base UI Vega registry install.`
+    );
+    const [packaged, editable] = await Promise.all([
+      verifyFoundation(browser, 'npm'),
+      verifyFoundation(browser, 'registry'),
+    ]);
+    for (const [index, pixels] of packaged.entries()) {
+      assert.ok(
+        pixels.equals(editable[index]),
+        'Foundation screenshots differ'
+      );
+    }
+    console.log(
+      'Foundation examples match pixel for pixel in both themes. Checked mixed selection, command search and vertical carousel keyboard handling in both installs.'
+    );
     await verifyMenu(browser, 'npm');
     await verifyMenu(browser, 'registry');
   } finally {

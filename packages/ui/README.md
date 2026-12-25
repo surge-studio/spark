@@ -40,7 +40,18 @@ InspectorSection aligns its chevron with the reset column on ColorField and Slid
 - Choose `layout="filled"` for a wide bar and editable readout. Add `ticks` to mark intervals defined by `step`. Choose `layout="compact"` to put the label and value inside the bar with a single range input.
 - In ColorField, open the swatch to edit saturation, brightness, hue or RGB channels. The picker uses a popover on desktop and a sheet on phones. The field and picker accept three or six hex digits with an optional `#`. Colours are opaque sRGB.
 
-The package root re-exports the included shadcn/ui components such as Button, Input, Slider and Dialog alongside Spark’s custom controls. Individual imports such as `@surge-studio/spark/button`, `@surge-studio/spark/slider-field` and `@surge-studio/spark/color-field` expose the same components and types.
+## Components
+
+The package root exports the general-purpose shadcn/ui Base UI Vega components alongside Spark’s editor controls. Use either the root or individual subpaths for the same components and types.
+
+```tsx
+import { Checkbox, Select, SliderField } from '@surge-studio/spark';
+import { DatePicker } from '@surge-studio/spark/date-picker';
+```
+
+[Browse the primitives](https://spark.surge.studio/components?category=primitives) for copyable examples. Form uses Base UI validation, DatePicker combines Calendar and Popover, DataTable provides sortable TanStack Table v8 columns, and Typography provides semantic text styles. Command uses Base UI Autocomplete and supports the Command group, item, input and list parts. Use Toast for notifications.
+
+## Theme and editable source
 
 Import ThemeProvider and ThemeSwitcher from `@surge-studio/spark`. Wrap the app once in `<ThemeProvider>` or keep your class-based `next-themes` provider. Use `<ThemeSwitcher />` for Light, System and Dark, or `<ThemeSwitcher variant="toggle" />` for a single dark mode button. The Spark provider defaults to dark and stores the preference under `spark-theme`. Set `defaultTheme="system"` to follow the device initially. With server rendering, add `suppressHydrationWarning` to `<html>`.
 

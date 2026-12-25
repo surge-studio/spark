@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     "./components": "./src/components.ts",
-    "./docs": "./src/docs.ts"
+    "./catalog": "./src/catalog.ts",
+    "./docs": "./src/docs.ts",
+    "./example-source": "./src/example-source.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

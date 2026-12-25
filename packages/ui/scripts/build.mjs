@@ -32,11 +32,15 @@ try {
     ) {
       throw new Error(`Missing or invalid subpath for ${item.name}`);
     }
-    for (const dependency of item.dependencies ?? []) {
-      if (
-        !(dependency in pkg.dependencies || dependency in pkg.peerDependencies)
-      ) {
-        throw new Error(`${item.name} requires ${dependency} in the package`);
+    for (const specifier of item.dependencies ?? []) {
+      // A leading @ belongs to a scope. A later one introduces the version.
+      const split = specifier.lastIndexOf('@');
+      const name = split > 0 ? specifier.slice(0, split) : specifier;
+      const range = pkg.dependencies[name] ?? pkg.peerDependencies[name];
+      if (!range || specifier !== `${name}@${range}`) {
+        throw new Error(
+          `Align ${item.name} dependency ${specifier} with the package (${range}).`
+        );
       }
     }
     exports.push(`export * from './${item.name}.js';`);

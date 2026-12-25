@@ -124,7 +124,7 @@ test('component install commands switch package managers and copy', async ({
     .getByRole('button', { name: 'npm', exact: true })
     .click();
   const registryUrl = new URL('/r/pixel-loader.json', page.url());
-  await expect(page.locator('code')).toHaveText(
+  await expect(page.locator('code:not(pre code)')).toHaveText(
     `npx shadcn@latest add ${registryUrl.href}`
   );
 
@@ -170,7 +170,9 @@ test('the catalogue filters working previews and links both install methods to t
       .getByRole('button', { name: manager, exact: true })
       .click();
     const command = `${manager} ${manager === 'npm' ? 'install' : 'add'} ${release}`;
-    await expect(packagePanel.locator('code')).toHaveText(command);
+    await expect(packagePanel.locator('code:not(pre code)')).toHaveText(
+      command
+    );
     await packagePanel.getByRole('button', { name: 'Copy command' }).click();
     await expect
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))
@@ -215,16 +217,18 @@ test('phone installation examples leave space for copying without horizontal scr
   await page.evaluate(() => document.fonts.ready);
   async function checkLayout(width: number) {
     await page.setViewportSize({ width, height: 844 });
-    const results = await panel.locator('code, pre').evaluateAll((blocks) =>
-      blocks.map((block) => {
-        const button = block.parentElement!.querySelector('button')!;
-        return (
-          block.scrollWidth <= block.clientWidth + 1 &&
-          block.getBoundingClientRect().right <
-            button.getBoundingClientRect().left
-        );
-      })
-    );
+    const results = await panel
+      .locator('code:not(pre code), pre')
+      .evaluateAll((blocks) =>
+        blocks.map((block) => {
+          const button = block.parentElement!.querySelector('button')!;
+          return (
+            block.scrollWidth <= block.clientWidth + 1 &&
+            block.getBoundingClientRect().right <
+              button.getBoundingClientRect().left
+          );
+        })
+      );
     expect(results).toEqual([true, true, true]);
     const pkg = panel
       .locator('code span')

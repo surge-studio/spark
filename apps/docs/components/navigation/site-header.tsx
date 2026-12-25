@@ -59,6 +59,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={link.href === '/editor' ? false : undefined}
                 aria-current={current(link.href)}
                 className="hover:text-foreground aria-[current]:text-foreground transition"
               >
@@ -92,6 +93,7 @@ export function SiteHeader() {
                   <Link
                     key={link.href}
                     href={link.href}
+                    prefetch={link.href === '/editor' ? false : undefined}
                     aria-current={current(link.href)}
                     className="text-muted-foreground hover:bg-muted hover:text-foreground aria-[current]:bg-muted aria-[current]:text-foreground block rounded px-2.5 py-1.5 text-sm transition"
                   >

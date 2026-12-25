@@ -2,7 +2,7 @@
 
 23 December 2026 · Material editor review
 
-The [material editor](../apps/docs/components/editor), npm package and shadcn registry now use the same two revised controls. The catalogue stays at 24 items. Spark uses **Base UI and shadcn/ui’s Vega style** throughout. The controls inherit their host’s Tailwind v4 colour variables. Spark uses the Neutral scale as its default.
+The [material editor](../apps/docs/components/editor), npm package and shadcn registry now use the same two revised controls. The first release included these fields among its 24 items. See [component coverage](../README.md#component-coverage) for the expanded catalogue. Spark uses **Base UI and shadcn/ui’s Vega style** throughout. The controls inherit their host’s Tailwind v4 colour variables. Spark uses the Neutral scale as its default.
 
 1. **Drag a label to adjust a value.** Start with Roughness and Rotation in [SliderField](../packages/registry/registry/default/ui/slider-field.tsx). A click focuses the number. A horizontal drag moves one step per pixel within the field’s limits, with one undo entry on release. A cancelled gesture restores the starting value. Vertical swipes still scroll on phones. The inline layout is optional.
 2. **Pick a colour visually.** A saturation and brightness area with a hue strip sits inside [ColorField](../packages/registry/registry/default/ui/color-field.tsx). The popover and phone sheet share hex entry, preset swatches and inline RGB fields. Reset stays beside the label. Colours remain opaque until a material actually needs transparency.

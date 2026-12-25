@@ -530,6 +530,10 @@ const controls = {
   },
 } satisfies Record<ControlName, { Preview: () => ReactNode }>;
 
+export function isControlName(name: string): name is ControlName {
+  return Object.hasOwn(controls, name);
+}
+
 export function ControlPreview({ name }: { name: keyof typeof controls }) {
   const { Preview } = controls[name];
   return <Preview />;

@@ -1,3 +1,4 @@
+import { primitiveGroup } from '@spark/content/catalog';
 import { getComponentBySlug } from '@spark/content/components';
 import { shadcnInitCommands } from '@spark/content/docs';
 import { ArrowRight, Box } from 'lucide-react';
@@ -24,8 +25,14 @@ export default function DocsPage() {
         </h1>
         <p className="text-muted-foreground text-base leading-7">
           Spark builds on shadcn/ui’s Vega style with Base UI, React and
-          Tailwind CSS v4. It pairs familiar components with controls for Surge
-          Studio’s creative tools.
+          Tailwind CSS v4. Choose from{' '}
+          <Link
+            href="/components?category=primitives"
+            className="text-foreground underline underline-offset-4"
+          >
+            {primitiveGroup.items.length} UI primitives
+          </Link>{' '}
+          and specialised controls for Surge Studio’s creative tools.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/components" className={buttonVariants()}>

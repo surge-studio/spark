@@ -1,6 +1,10 @@
 import registryIndex from '@spark/registry/registry.json';
 
 import { controls } from './controls';
+import { foundation } from './foundation';
+
+export type FoundationName = keyof typeof foundation;
+export const foundationNames = Object.keys(foundation) as FoundationName[];
 
 export interface ComponentProp {
   readonly description: string;
@@ -20,7 +24,7 @@ type RegistryComponentName = RegistryItem['name'];
 
 export interface ComponentContent {
   readonly props: readonly ComponentProp[];
-  readonly usage?: { readonly code: string; readonly note: string };
+  readonly usage?: { readonly code?: string; readonly note: string };
 }
 
 export interface ComponentEntry extends ComponentContent {
@@ -35,6 +39,7 @@ export interface ComponentEntry extends ComponentContent {
 const componentContentBySlug: Record<RegistryComponentName, ComponentContent> =
   {
     ...controls,
+    ...foundation,
     'flow-background': {
       usage: {
         code: `import { FlowBackground } from '@/components/flow-background';
@@ -173,20 +178,6 @@ const assertComponentContentCoverage = () => {
 
 assertComponentContentCoverage();
 
-export const getInstallCommands = (
-  slug: RegistryComponentName,
-  origin = registryIndex.homepage
-): PackageManagerCommands => {
-  const registryUrl = `${origin}/r/${slug}.json`;
-
-  return {
-    bun: `bunx --bun shadcn@latest add ${registryUrl}`,
-    npm: `npx shadcn@latest add ${registryUrl}`,
-    pnpm: `pnpm dlx shadcn@latest add ${registryUrl}`,
-    yarn: `yarn dlx shadcn@latest add ${registryUrl}`,
-  };
-};
-
 export const componentCatalog: readonly ComponentEntry[] =
   registryIndex.items.map((item) => {
     const content = componentContentBySlug[item.name];
@@ -218,34 +209,6 @@ export const componentCatalog: readonly ComponentEntry[] =
       title: item.title,
     };
   });
-
-export const docsNavigation = [
-  { href: '/docs', title: 'Overview' },
-  { href: '/components', title: 'Components' },
-  { href: '/editor', title: 'Material editor' },
-] as const;
-
-const sections = [
-  { id: 'studio', title: 'Studio controls', categories: ['studio'] },
-  { id: 'primitives', title: 'Primitives', categories: ['primitives'] },
-  { id: 'surge', title: 'Surge Studio', categories: ['surge'] },
-  { id: 'effects', title: 'Effects', categories: ['backgrounds', 'loading'] },
-  { id: 'utilities', title: 'Utilities', categories: ['theming', 'utilities'] },
-] as const;
-export const componentGroups = sections.map(({ id, title, categories }) => ({
-  id,
-  title,
-  items: componentCatalog.filter((item) =>
-    categories.some((key) => item.categories.includes(key))
-  ),
-}));
-
-if (
-  new Set(componentGroups.flatMap((group) => group.items)).size !==
-  componentCatalog.length
-) {
-  throw new Error('Each component needs a section in the catalog.');
-}
 
 export const getComponentBySlug = (slug: string) =>
   componentCatalog.find((component) => component.slug === slug);

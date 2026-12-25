@@ -1,7 +1,7 @@
 'use client';
 
+import { getInstallCommands } from '@spark/content/catalog';
 import {
-  getInstallCommands,
   type PackageManager,
   type PackageManagerCommands,
 } from '@spark/content/components';

@@ -1,8 +1,13 @@
-import { componentCatalog, controlNames } from '@spark/content/components';
+import {
+  componentCatalog,
+  controlNames,
+  foundationNames,
+} from '@spark/content/components';
 import type { ComponentType } from 'react';
 
 import { ControlPreview } from '@/components/previews/controls';
 import { FlowBackgroundPreview } from '@/components/previews/flow-background-preview';
+import { FoundationPreview } from '@/components/previews/foundation';
 import { PixelLoaderPreview } from '@/components/previews/pixel-loader-preview';
 import { SurgeLogoPreview } from '@/components/previews/surge-logo-preview';
 
@@ -16,6 +21,12 @@ const componentPreviewRegistry: Record<string, ComponentPreviewRegistryEntry> =
       controlNames.map((name) => [
         name,
         { Preview: () => <ControlPreview name={name} /> },
+      ])
+    ),
+    ...Object.fromEntries(
+      foundationNames.map((name) => [
+        name,
+        { Preview: () => <FoundationPreview name={name} /> },
       ])
     ),
     'flow-background': { Preview: FlowBackgroundPreview },

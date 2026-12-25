@@ -30,13 +30,23 @@ Escape cancels a drag or unfinished entry. Each changed drag commits once on rel
 
 The inspector uses Vega’s default `h-9` for inputs, buttons and filled or compact sliders (36 px at the default font size). The desktop toolbar uses Vega’s small size (`h-8`, 32 px) for Open editor and Export. The thin Standard track keeps its own proportions. Each section chevron lines up with the field resets. A reset stays in place and is disabled while its value matches the preset.
 
+## Component coverage
+
+The [Vega registry](https://ui.shadcn.com/r/styles/base-vega/registry.json) supplies 59 general-purpose components. Spark also offers four ready-to-use compositions for patterns in the [shadcn/ui guides](https://ui.shadcn.com/docs/components). Together they form the **63 primitives** at `/components?category=primitives`. The other 13 entries cover creative controls, Surge Studio navigation, effects and utilities.
+
+- **Form** uses Base UI validation. **DatePicker** pairs Calendar with Popover. **DataTable** uses TanStack Table v8 and includes keyboard-accessible sorting. **Typography** supplies semantic text styles.
+- **Command** uses Base UI Autocomplete for keyboard navigation and selection. It supports the familiar Command parts, filtering and item callbacks. Use the documented props when porting a custom `cmdk` integration.
+- **Toast** is the [current Base UI notification control](https://ui.shadcn.com/docs/components/base/toast). There is no separate Sonner wrapper. AI Elements and the conversation-specific Bubble, Message, Message Scroller and Trace are out of scope.
+
+Use `pnpm registry:compare` to check for new component names against the live Vega catalogue. Routine builds check the supported list offline. When adding a primitive, include a working [example](apps/docs/components/previews/foundation). The guide uses that file for both the rendered preview and copyable code. The consumer tests compile both import styles.
+
 ## Installation
 
 Both paths use React 19, Base UI, shadcn/ui’s Vega style and Tailwind CSS v4. In an app without a shadcn setup, run `pnpm dlx shadcn@latest init --base base --preset vega`. The CLI writes `"style": "base-vega"` to `components.json`. SliderField and ColorField share their field helpers and leave a host’s `slider.tsx` and `popover.tsx` in place.
 
 ### Shared npm package
 
-The public package contains the same components as the registry. See [Release checks](#release-checks) to try a local build.
+The package and registry share the same component source. For components marked as unreleased, use `pnpm library:pack` to try the workspace package from `qa-artifacts/` or install its local registry item.
 
 ```sh
 npm install @surge-studio/spark@1
@@ -223,6 +233,6 @@ The npm [trusted publisher](https://docs.npmjs.com/trusted-publishers/) uses own
 - [The library builder](packages/ui/scripts/build.mjs) reads the manifest, deduplicates shared files, resolves the utility alias, emits ESM imports and compiles declarations. Its output contains the public components and supporting files. The editor’s material data, renderer, history and export logic live in [the docs app](apps/docs/components/editor).
 - [Component metadata](packages/content/src/components.ts) and [live examples](apps/docs/components/previews) drive the guides and catalogue. The site uses the same components through workspace exports during development.
 
-To add a component, register its files and runtime dependencies, expose its source in `packages/registry/package.json` and its JS and type subpath in `packages/ui/package.json`. Add the guide, category and preview. Run all three verification commands before release.
+To add a component, register its files and runtime dependencies with the same version ranges in both distributions, expose its source in `packages/registry/package.json` and its JS and type subpath in `packages/ui/package.json`. Add the guide, category and preview. Run all three verification commands before release.
 
 The shadcn/ui primitives use the Base UI Vega style from [Spark’s configuration](apps/docs/components.json). Their [MIT notice](packages/registry/registry/default/ui/shadcn.LICENSE.txt) travels with the components. The existing Flow Background and SurgeMenu notices are retained.

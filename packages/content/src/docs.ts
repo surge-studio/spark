@@ -17,9 +17,21 @@ export const shadcnInitCommands: PackageManagerCommands = {
 export const packageVersion = manifest.version;
 const release = `${manifest.name}@${packageVersion}`;
 
-export const packageInstallCommands: PackageManagerCommands = {
-  bun: `bun add ${release}`,
-  npm: `npm install ${release}`,
-  pnpm: `pnpm add ${release}`,
-  yarn: `yarn add ${release}`,
-};
+export function getPackageInstallCommands(
+  example = ''
+): PackageManagerCommands {
+  // Strict package managers only expose dependencies declared by the host.
+  const packages = [release];
+  for (const [name, range] of Object.entries(manifest.dependencies)) {
+    if (example.includes(`from '${name}'`)) {
+      packages.push(`${name}@${range}`);
+    }
+  }
+  const install = packages.join(' ');
+  return {
+    bun: `bun add ${install}`,
+    npm: `npm install ${install}`,
+    pnpm: `pnpm add ${install}`,
+    yarn: `yarn add ${install}`,
+  };
+}

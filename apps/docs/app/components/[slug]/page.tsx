@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import {
   componentCatalog,
   getComponentBySlug,
@@ -51,6 +54,19 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
   }
 
   const { Preview } = getComponentPreviewBySlug(component.slug);
+  // Only read a catalogued filename. Copy the rendered example verbatim,
+  // With the internal registry aliases replaced by public imports.
+  const source =
+    component.usage && !component.usage.code
+      ? readFileSync(
+          join(
+            process.cwd(),
+            'components/previews/foundation',
+            `${component.slug}.tsx`
+          ),
+          'utf8'
+        ).trim()
+      : undefined;
 
   return (
     <div className="space-y-10">
@@ -78,7 +94,7 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
         <Preview />
       </section>
       {component.slug === 'slider-field' && <FilledSliderPreview />}
-      <Installation component={component} />
+      <Installation component={component} source={source} />
 
       <section className="space-y-4">
         <h2 className="text-foreground text-xl font-semibold tracking-tight">

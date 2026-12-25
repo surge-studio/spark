@@ -69,7 +69,7 @@
       "description": "Adjust a value with a draggable label, a filled bar or a compact row. Snap to steps and commit once per gesture.",
       "type": "registry:ui",
       "categories": ["studio"],
-      "dependencies": ["@base-ui/react", "lucide-react"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
       "files": [
         {
           "path": "registry/default/ui/slider-field.tsx",
@@ -90,8 +90,11 @@
       "title": "Button",
       "description": "A shadcn button with variants, compact icon sizes and a render prop for composition.",
       "type": "registry:ui",
-      "categories": ["primitives"],
-      "dependencies": ["class-variance-authority", "@base-ui/react"],
+      "categories": ["primitives", "actions"],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "@base-ui/react@^1.10.0"
+      ],
       "files": [
         {
           "path": "registry/default/ui/button.tsx",
@@ -109,8 +112,8 @@
       "title": "Slider",
       "description": "A horizontal or vertical Base UI slider with one or more thumbs.",
       "type": "registry:ui",
-      "categories": ["primitives"],
-      "dependencies": ["@base-ui/react"],
+      "categories": ["primitives", "inputs"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "files": [
         {
           "path": "registry/default/ui/slider.tsx",
@@ -128,8 +131,8 @@
       "title": "Switch",
       "description": "A two-state switch in standard and compact sizes.",
       "type": "registry:ui",
-      "categories": ["primitives"],
-      "dependencies": ["@base-ui/react"],
+      "categories": ["primitives", "inputs"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "files": [
         {
           "path": "registry/default/ui/switch.tsx",
@@ -147,8 +150,11 @@
       "title": "Toggle",
       "description": "A button with a persistent pressed state.",
       "type": "registry:ui",
-      "categories": ["primitives"],
-      "dependencies": ["class-variance-authority", "@base-ui/react"],
+      "categories": ["primitives", "actions"],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "@base-ui/react@^1.10.0"
+      ],
       "files": [
         {
           "path": "registry/default/ui/toggle.tsx",
@@ -166,8 +172,11 @@
       "title": "Toggle Group",
       "description": "A toolbar for choosing one mode or several options.",
       "type": "registry:ui",
-      "categories": ["primitives"],
-      "dependencies": ["class-variance-authority", "@base-ui/react"],
+      "categories": ["primitives", "actions"],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "@base-ui/react@^1.10.0"
+      ],
       "files": [
         {
           "path": "registry/default/ui/toggle-group.tsx",
@@ -190,7 +199,7 @@
       "description": "Apply the saved light, dark or system theme to a React app.",
       "type": "registry:component",
       "categories": ["theming"],
-      "dependencies": ["next-themes"],
+      "dependencies": ["next-themes@^0.4.6"],
       "files": [
         {
           "path": "registry/default/ui/theme-provider.tsx",
@@ -204,7 +213,11 @@
       "description": "Choose light, system or dark, or switch with one tap in a compact toolbar.",
       "type": "registry:component",
       "categories": ["theming"],
-      "dependencies": ["next-themes", "@base-ui/react", "lucide-react"],
+      "dependencies": [
+        "next-themes@^0.4.6",
+        "@base-ui/react@^1.10.0",
+        "lucide-react@^1.31.0"
+      ],
       "files": [
         {
           "path": "registry/default/ui/theme-switcher.tsx",
@@ -248,7 +261,7 @@
       "description": "Choose a hue, adjust saturation and brightness, or enter exact hex and RGB values. Includes preset swatches and a phone sheet.",
       "type": "registry:ui",
       "categories": ["studio"],
-      "dependencies": ["@base-ui/react", "lucide-react"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
       "files": [
         {
           "path": "registry/default/ui/color-field.tsx",
@@ -287,7 +300,7 @@
       "description": "Group related controls in a collapsible section with an optional icon and actions.",
       "type": "registry:ui",
       "categories": ["studio"],
-      "dependencies": ["@base-ui/react", "lucide-react"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
       "files": [
         {
           "path": "registry/default/ui/inspector-section.tsx",
@@ -301,7 +314,7 @@
       "description": "Select a preset in a sidebar or open one from a gallery. Both support grid and list layouts with keyboard navigation.",
       "type": "registry:ui",
       "categories": ["studio"],
-      "dependencies": ["@base-ui/react", "lucide-react"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
       "files": [
         {
           "path": "registry/default/ui/preset-picker.tsx",
@@ -315,7 +328,7 @@
       "description": "Reveal two versions of a preview with a draggable, keyboard-accessible divider.",
       "type": "registry:ui",
       "categories": ["studio"],
-      "dependencies": ["@base-ui/react", "lucide-react"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
       "files": [
         {
           "path": "registry/default/ui/preview-compare.tsx",
@@ -357,7 +370,7 @@
       "title": "Input",
       "description": "A text input with native form controls, focus, disabled and invalid states.",
       "type": "registry:ui",
-      "categories": ["primitives"],
+      "categories": ["primitives", "inputs"],
       "files": [
         {
           "path": "registry/default/ui/input.tsx",
@@ -369,15 +382,18 @@
           "target": "@components/ui/shadcn.LICENSE.txt"
         }
       ],
-      "dependencies": ["@base-ui/react"]
+      "dependencies": ["@base-ui/react@^1.10.0"]
     },
     {
       "name": "tabs",
       "title": "Tabs",
       "description": "Switch between related views with keyboard navigation and roving focus.",
       "type": "registry:ui",
-      "categories": ["primitives"],
-      "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "categories": ["primitives", "navigation"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1"
+      ],
       "files": [
         {
           "path": "registry/default/ui/tabs.tsx",
@@ -395,11 +411,11 @@
       "title": "Dialog",
       "description": "A modal with a labelled title, description, focus management and optional actions.",
       "type": "registry:ui",
-      "categories": ["primitives"],
+      "categories": ["primitives", "overlays"],
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react",
-        "class-variance-authority"
+        "@base-ui/react@^1.10.0",
+        "lucide-react@^1.31.0",
+        "class-variance-authority@^0.7.1"
       ],
       "files": [
         {
@@ -422,8 +438,8 @@
       "title": "Popover",
       "description": "Anchor a floating panel of controls to a trigger.",
       "type": "registry:ui",
-      "categories": ["primitives"],
-      "dependencies": ["@base-ui/react"],
+      "categories": ["primitives", "overlays"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "files": [
         {
           "path": "registry/default/ui/popover.tsx",
@@ -441,8 +457,8 @@
       "title": "Tooltip",
       "description": "Show a short hint on hover or keyboard focus.",
       "type": "registry:ui",
-      "categories": ["primitives"],
-      "dependencies": ["@base-ui/react"],
+      "categories": ["primitives", "overlays"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
       "files": [
         {
           "path": "registry/default/ui/tooltip.tsx",
@@ -460,8 +476,8 @@
       "title": "Dropdown Menu",
       "description": "A keyboard-accessible menu for commands, nested actions and single or multiple selections.",
       "type": "registry:ui",
-      "categories": ["primitives"],
-      "dependencies": ["@base-ui/react", "lucide-react"],
+      "categories": ["primitives", "navigation"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
       "files": [
         {
           "path": "registry/default/ui/dropdown-menu.tsx",
@@ -471,6 +487,1205 @@
           "path": "registry/default/ui/shadcn.LICENSE.txt",
           "type": "registry:file",
           "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "title": "Button Group",
+      "description": "Join related actions and separate them by purpose.",
+      "type": "registry:ui",
+      "categories": ["primitives", "actions"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/button-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/separator.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "title": "Kbd",
+      "description": "Display individual keys and shortcut combinations in a readable format.",
+      "type": "registry:ui",
+      "categories": ["primitives", "actions"],
+      "files": [
+        {
+          "path": "registry/default/ui/kbd.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "title": "Command",
+      "description": "Filter commands by name or keyword and run the highlighted action.",
+      "type": "registry:ui",
+      "categories": ["primitives", "actions"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/command.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/input-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/textarea.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "title": "Checkbox",
+      "description": "Toggle a single setting or indicate a partially selected group.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/checkbox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "title": "Combobox",
+      "description": "Search a list of options and choose one or more matches.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/combobox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/input-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/textarea.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "title": "Field",
+      "description": "Lay out controls with labels, descriptions and validation messages.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/label.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/separator.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "form",
+      "title": "Form",
+      "description": "Validate a set of named controls and submit their values with Base UI.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/form.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "title": "Input Group",
+      "description": "Add units, icons and actions inside an input or textarea.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/input-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/textarea.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "input-otp",
+      "title": "Input OTP",
+      "description": "Enter or paste a one-time code into a single input with separated slots.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": ["input-otp@^1.5.0", "lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/input-otp.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "title": "Label",
+      "description": "Give a control a visible name and a larger click target.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "files": [
+        {
+          "path": "registry/default/ui/label.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "native-select",
+      "title": "Native Select",
+      "description": "Use the platform’s built-in picker for a short list of options.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": ["lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/native-select.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "title": "Questionnaire",
+      "description": "Collect answers one step at a time with choices and optional questions.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "@shadcn/react@^0.3.1",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/questionnaire.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "title": "Radio Group",
+      "description": "Choose one setting from a small set of visible options.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/radio-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "title": "Select",
+      "description": "Choose a single value from a styled list of options.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/select.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "title": "Textarea",
+      "description": "Edit a multiline value such as a project description or a note.",
+      "type": "registry:ui",
+      "categories": ["primitives", "inputs"],
+      "files": [
+        {
+          "path": "registry/default/ui/textarea.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "title": "Accordion",
+      "description": "Expand independent sections or reveal one panel at a time.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/accordion.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "title": "Aspect Ratio",
+      "description": "Keep a thumbnail or viewport in proportion as its container changes width.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "files": [
+        {
+          "path": "registry/default/ui/aspect-ratio.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "title": "Card",
+      "description": "Group a title, description, contents and actions into a single surface.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "files": [
+        {
+          "path": "registry/default/ui/card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "title": "Collapsible",
+      "description": "Reveal optional details beneath a trigger without leaving the current view.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "direction",
+      "title": "Direction",
+      "description": "Set left-to-right or right-to-left behaviour for a section of your interface.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/direction.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "item",
+      "title": "Item",
+      "description": "Arrange a thumbnail, title, description and actions in one list row.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/item.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/separator.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "title": "Resizable",
+      "description": "Divide a workspace into panels with a draggable, keyboard-accessible handle.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "dependencies": ["react-resizable-panels@^4.28.1"],
+      "files": [
+        {
+          "path": "registry/default/ui/resizable.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "title": "Scroll Area",
+      "description": "Scroll a bounded region with a styled scrollbar and native scrolling.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "title": "Separator",
+      "description": "Divide adjacent groups of content with a horizontal or vertical rule.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/separator.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "title": "Sidebar",
+      "description": "Build a collapsible navigation rail with a mobile sheet and optional shortcut.",
+      "type": "registry:ui",
+      "categories": ["primitives", "layout"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/sidebar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/separator.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/sheet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/skeleton.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/tooltip.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/use-mobile.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "title": "Breadcrumb",
+      "description": "Trace the path from the library to the current project or asset.",
+      "type": "registry:ui",
+      "categories": ["primitives", "navigation"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "title": "Context Menu",
+      "description": "Open actions for a selection with a right click or keyboard shortcut.",
+      "type": "registry:ui",
+      "categories": ["primitives", "navigation"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/context-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "menubar",
+      "title": "Menubar",
+      "description": "Group application menus in a row with keyboard navigation.",
+      "type": "registry:ui",
+      "categories": ["primitives", "navigation"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/menubar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "navigation-menu",
+      "title": "Navigation Menu",
+      "description": "Organise links and expandable sections in a navigation bar.",
+      "type": "registry:ui",
+      "categories": ["primitives", "navigation"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/navigation-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "title": "Pagination",
+      "description": "Move through pages of results with links and a visible current page.",
+      "type": "registry:ui",
+      "categories": ["primitives", "navigation"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/pagination.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "title": "Alert Dialog",
+      "description": "Ask for confirmation before a consequential action and return focus on close.",
+      "type": "registry:ui",
+      "categories": ["primitives", "overlays"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/alert-dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "title": "Drawer",
+      "description": "Slide in a panel that can be dismissed with a swipe.",
+      "type": "registry:ui",
+      "categories": ["primitives", "overlays"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/drawer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "title": "Hover Card",
+      "description": "Preview supporting details when a reference receives hover or focus.",
+      "type": "registry:ui",
+      "categories": ["primitives", "overlays"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/hover-card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "title": "Sheet",
+      "description": "Open a side panel for details or settings and restore focus when it closes.",
+      "type": "registry:ui",
+      "categories": ["primitives", "overlays"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/sheet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "title": "Alert",
+      "description": "Place a persistent message beside the content it describes.",
+      "type": "registry:ui",
+      "categories": ["primitives", "feedback"],
+      "dependencies": ["class-variance-authority@^0.7.1"],
+      "files": [
+        {
+          "path": "registry/default/ui/alert.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "title": "Badge",
+      "description": "Mark a status, category or count with a compact label.",
+      "type": "registry:ui",
+      "categories": ["primitives", "feedback"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/badge.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "title": "Empty",
+      "description": "Explain an empty collection and offer a next action.",
+      "type": "registry:ui",
+      "categories": ["primitives", "feedback"],
+      "dependencies": ["class-variance-authority@^0.7.1"],
+      "files": [
+        {
+          "path": "registry/default/ui/empty.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "title": "Progress",
+      "description": "Show how much of a task has finished or indicate ongoing work.",
+      "type": "registry:ui",
+      "categories": ["primitives", "feedback"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/progress.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "title": "Skeleton",
+      "description": "Reserve space for content while it loads.",
+      "type": "registry:ui",
+      "categories": ["primitives", "feedback"],
+      "files": [
+        {
+          "path": "registry/default/ui/skeleton.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "title": "Spinner",
+      "description": "Show that an action is in progress alongside its status text.",
+      "type": "registry:ui",
+      "categories": ["primitives", "feedback"],
+      "dependencies": ["lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/spinner.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "title": "Toast",
+      "description": "Announce brief results with optional actions, dismissal and timeout.",
+      "type": "registry:ui",
+      "categories": ["primitives", "feedback"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "attachment",
+      "title": "Attachment",
+      "description": "Show a file preview, metadata and actions in a compact row.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/attachment.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "title": "Avatar",
+      "description": "Represent a collaborator with a photo, initials or a stack of avatars.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": ["@base-ui/react@^1.10.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/avatar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "title": "Calendar",
+      "description": "Select a day, several days or a date range in a keyboard-accessible calendar.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0",
+        "react-day-picker@^10.0.3"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/calendar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "title": "Carousel",
+      "description": "Move through a strip of previews with touch, arrow keys or buttons.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "embla-carousel-react@^8.6.0",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/carousel.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "title": "Chart",
+      "description": "Use your theme for Recharts series, labels, legends and tooltips.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": ["react-is@^19.3.1", "recharts@^3.11.3"],
+      "files": [
+        {
+          "path": "registry/default/ui/chart.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "title": "Code Block",
+      "description": "Present code, commands or diffs with line numbers and a copy action.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/code-block.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "title": "Data Table",
+      "description": "Sort structured rows with a typed TanStack Table column definition.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": ["@tanstack/react-table@^8.21.3", "lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/data-table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "title": "Date Picker",
+      "description": "Choose a single date from a calendar in a popover.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0",
+        "react-day-picker@^10.0.3"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/date-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/calendar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "marker",
+      "title": "Marker",
+      "description": "Separate stages in a timeline with a labelled divider.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/marker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "title": "Table",
+      "description": "Present rows and columns in a semantic table with horizontal overflow.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "files": [
+        {
+          "path": "registry/default/ui/table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "typography",
+      "title": "Typography",
+      "description": "Apply consistent type styles while preserving the document’s heading structure.",
+      "type": "registry:ui",
+      "categories": ["primitives", "display"],
+      "dependencies": ["class-variance-authority@^0.7.1"],
+      "files": [
+        {
+          "path": "registry/default/ui/typography.tsx",
+          "type": "registry:ui"
         }
       ]
     }
