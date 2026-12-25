@@ -1,5 +1,13 @@
 # @surge-studio/spark
 
+## 1.1.0
+
+### Minor Changes
+
+- 7e84a6c: Add the remaining general-purpose shadcn/ui Base UI Vega controls, including Checkbox, Select, Combobox, Accordion, Sidebar, Sheet, Drawer, Calendar, Chart and Toast. Add ready-to-use Form, DatePicker, DataTable and Typography compositions.
+
+  Expose the new components from the package root, individual subpaths and the editable shadcn registry. Keep registry dependencies on the same version ranges as npm.
+
 ## 1.0.0
 
 - Install the same 24 React components from npm or individually from the shadcn registry. Spark uses Base UI, the Vega style and your Tailwind CSS v4 theme.
