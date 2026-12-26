@@ -4,14 +4,10 @@ import {
 } from '@spark/registry/dropdown-menu';
 import { PreviewCompare } from '@spark/registry/preview-compare';
 import {
-  Box,
-  ChevronDown,
-  Maximize,
-  Minimize,
-  Minus,
-  Plus,
-  RotateCcw,
-} from 'lucide-react';
+  ViewportToolbar,
+  ViewportToolbarGroup,
+} from '@spark/registry/viewport-toolbar';
+import { Box, ChevronDown, Minus, Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -33,7 +29,6 @@ interface ViewportProps {
   view: View;
   setView: (view: View) => void;
   compare: boolean;
-  expanded: boolean;
   setExpanded: (expanded: boolean) => void;
   editing: boolean;
 }
@@ -44,10 +39,10 @@ export function Viewport({
   view,
   setView,
   compare,
-  expanded,
   setExpanded,
   editing,
 }: ViewportProps) {
+  const stage = useRef<HTMLElement>(null);
   const live = useRef<HTMLCanvasElement>(null);
   const original = useRef<HTMLCanvasElement>(null);
   const [draw] = useState(() => renderer());
@@ -100,8 +95,9 @@ export function Viewport({
 
   return (
     <section
+      ref={stage}
       aria-label="Material preview"
-      className="stage relative isolate min-h-0 min-w-0 overflow-hidden select-none"
+      className="stage relative isolate h-full min-h-0 min-w-0 overflow-hidden select-none"
       style={{ '--zoom': view.zoom / 100 } as CSSProperties}
     >
       <div
@@ -186,7 +182,7 @@ export function Viewport({
         {!tile && <div className="ground" aria-hidden="true" />}
         <PreviewCompare
           className="absolute inset-0 aspect-auto"
-          labelsClassName="top-3 sm:inset-x-5 sm:top-5"
+          labelsClassName="top-4 inset-x-14 sm:inset-x-16 sm:top-5"
           after={
             <canvas
               ref={live}
@@ -207,72 +203,73 @@ export function Viewport({
           }
         />
       </div>
-      <div
-        role="group"
-        aria-label="View controls"
-        className="view-controls bg-background/90 absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-lg border p-1 backdrop-blur-md sm:bottom-5"
+      <ViewportToolbar
+        fullscreenTarget={stage}
+        fullscreenLabels={{ enter: 'Focus preview', exit: 'Exit focus mode' }}
+        onFullscreenChange={setExpanded}
+        className="view-controls"
+        secondary={
+          <ViewportToolbarGroup>
+            <Shortcuts />
+          </ViewportToolbarGroup>
+        }
+        collapseBelow={390}
       >
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                aria-label={`Preview shape, ${view.shape}`}
-                className="hover:bg-muted gap-1.5 px-2"
+        <ViewportToolbarGroup>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Preview shape, ${view.shape}`}
+                  className="hover:bg-muted gap-1.5 px-2"
+                />
+              }
+            >
+              <Box />
+              <span className="max-[375px]:hidden">{view.shape}</span>
+              <ChevronDown className="text-muted-foreground size-3.5" />
+            </DropdownMenuTrigger>
+            <MenuContent align="start">
+              <Choices
+                value={view.shape}
+                options={shapes}
+                onChoose={(shape) => setView({ ...defaultView, shape })}
               />
-            }
+            </MenuContent>
+          </DropdownMenu>
+        </ViewportToolbarGroup>
+        <ViewportToolbarGroup>
+          <Tool
+            label="Zoom out"
+            onClick={() => zoom(-10)}
+            disabled={view.zoom <= 50}
           >
-            <Box />
-            <span className="max-[375px]:hidden">{view.shape}</span>
-            <ChevronDown className="text-muted-foreground size-3.5" />
-          </DropdownMenuTrigger>
-          <MenuContent align="start">
-            <Choices
-              value={view.shape}
-              options={shapes}
-              onChoose={(shape) => setView({ ...defaultView, shape })}
-            />
-          </MenuContent>
-        </DropdownMenu>
-        <div className="bg-foreground/15 h-4 w-px" />
-        <Tool
-          label="Zoom out"
-          onClick={() => zoom(-10)}
-          disabled={view.zoom <= 50}
-        >
-          <Minus />
-        </Tool>
-        <button
-          type="button"
-          className="hover:bg-accent focus-visible:ring-ring w-12 rounded-sm py-1 text-[0.8125rem] font-medium tabular-nums focus-visible:ring-2"
-          title="Reset zoom"
-          aria-label={`Reset zoom, ${view.zoom}%`}
-          onClick={() => zoom(100 - view.zoom)}
-        >
-          {view.zoom}%
-        </button>
-        <Tool
-          label="Zoom in"
-          onClick={() => zoom(10)}
-          disabled={view.zoom >= 240}
-        >
-          <Plus />
-        </Tool>
-        <Tool label="Reset view" onClick={reset}>
-          <RotateCcw />
-        </Tool>
-        <div className="bg-foreground/15 h-4 w-px" />
-        <Tool
-          label={expanded ? 'Exit focus mode' : 'Focus preview'}
-          onClick={() => setExpanded(!expanded)}
-          aria-pressed={expanded}
-        >
-          {expanded ? <Minimize /> : <Maximize />}
-        </Tool>
-        <Shortcuts />
-      </div>
+            <Minus />
+          </Tool>
+          <button
+            type="button"
+            className="hover:bg-accent focus-visible:ring-ring w-12 rounded-sm py-1 text-[0.8125rem] font-medium tabular-nums focus-visible:ring-2"
+            title="Reset zoom"
+            aria-label={`Reset zoom, ${view.zoom}%`}
+            onClick={() => zoom(100 - view.zoom)}
+          >
+            {view.zoom}%
+          </button>
+          <Tool
+            label="Zoom in"
+            onClick={() => zoom(10)}
+            disabled={view.zoom >= 240}
+          >
+            <Plus />
+          </Tool>
+          <Tool label="Reset view" onClick={reset}>
+            <RotateCcw />
+          </Tool>
+        </ViewportToolbarGroup>
+      </ViewportToolbar>
     </section>
   );
 }

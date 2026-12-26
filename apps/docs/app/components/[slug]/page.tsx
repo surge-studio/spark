@@ -61,7 +61,8 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
       ? readFileSync(
           join(
             process.cwd(),
-            'components/previews/foundation',
+            'components/previews',
+            component.categories.includes('studio') ? 'studio' : 'foundation',
             `${component.slug}.tsx`
           ),
           'utf8'

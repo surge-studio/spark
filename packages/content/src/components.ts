@@ -199,7 +199,7 @@ export const componentCatalog: readonly ComponentEntry[] =
       categories: item.categories ?? [],
       description: item.description,
       importPath:
-        item.type === 'registry:ui'
+        primaryFile.type === 'registry:ui'
           ? `@/components/ui/${item.name}`
           : `@/components/${item.name}`,
       path: primaryFile.path,

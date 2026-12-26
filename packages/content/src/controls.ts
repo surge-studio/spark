@@ -1,7 +1,7 @@
 import type { ComponentContent } from './components';
 
 function control(
-  code: string,
+  code: string | undefined,
   note: string,
   ...props: [string, string, string][]
 ): ComponentContent {
@@ -86,6 +86,21 @@ export const controls = {
       'align',
       "'start' | 'center' | 'end'",
       'Align PopoverContent with the trigger.',
+    ],
+    [
+      'portalContainer',
+      'Element | ShadowRoot | RefObject',
+      'Pass a target to PopoverContent to keep it inside a fullscreen element. Dialog, Tooltip, Select, Combobox, DropdownMenu and ColorField support the same option on their popup content.',
+    ],
+    [
+      'positionMethod',
+      "'absolute' | 'fixed'",
+      'Choose how the positioner tracks its trigger.',
+    ],
+    [
+      'collisionBoundary',
+      'Element | Element[] | Rect | "clipping-ancestors"',
+      'Constrain the popup to the available space.',
     ],
     ['sideOffset', 'number', 'Set the gap in pixels. Defaults to 4.']
   ),
@@ -193,6 +208,31 @@ export function Tint({ save }: { save: (hex: string) => void }) {
     'Open the swatch to adjust saturation and brightness together, then change the hue or expand RGB channels. Tab through the three colour sliders and use the arrow keys for exact steps. Both hex inputs accept three or six digits with an optional #. Escape cancels a drag or discards a typed edit.',
     ['label', 'string', 'Name of the property.'],
     [
+      'layout',
+      "'default' | 'compact'",
+      'Use compact for a labelled swatch without a visible hex input.',
+    ],
+    [
+      'recentLimit',
+      'number',
+      'Remember committed colours. Defaults to zero for a standalone field and six inside ColorPaletteProvider.',
+    ],
+    [
+      'ColorPaletteProvider',
+      '{ palette?, recentLimit?, storageKey? }',
+      'Wrap related fields to share a palette and recent colours. An optional storage key persists recent colours locally.',
+    ],
+    [
+      'eyeDropper',
+      'boolean | ColorSampler',
+      'Pass true for browser sampling when supported, or supply an async function receiving an AbortSignal and returning a hex string or null.',
+    ],
+    [
+      'portalContainer',
+      'Element | ShadowRoot | RefObject',
+      'Keep the picker inside a fullscreen element or scoped theme.',
+    ],
+    [
       'value, defaultValue',
       'string',
       'Controlled or initial opaque hex color.',
@@ -230,8 +270,33 @@ export function Tint({ save }: { save: (hex: string) => void }) {
     <label><input type="checkbox" defaultChecked /> Use texture</label>
   </InspectorSection>
 </form>`,
-    'Each section opens independently. The chevron aligns with the reset buttons in ColorField and SliderField. The preview uses both controls, available separately from the registry.',
+    'Each section opens independently. Pass onReset to restore multiple fields as a single edit. The chevron aligns with the reset buttons in ColorField and SliderField. The preview uses both controls, available separately from the registry.',
     ['label', 'string', 'Accessible trigger name.'],
+    [
+      'modified',
+      'boolean',
+      'Mark edited settings. False disables the section reset.',
+    ],
+    [
+      'onReset',
+      '() => void',
+      'Show the reset action and restore your application defaults in one callback.',
+    ],
+    [
+      'enabled, defaultEnabled',
+      'boolean',
+      'Show an enable switch. Inactive sections keep values and block interaction with their contents.',
+    ],
+    [
+      'onEnabledChange',
+      '(enabled: boolean) => void',
+      'Apply the effect to the scene or bypass it.',
+    ],
+    [
+      'storageKey',
+      'string',
+      'Persist the uncontrolled disclosure state across visits.',
+    ],
     [
       'icon, actions',
       'ReactNode',
@@ -251,6 +316,115 @@ export function Tint({ save }: { save: (hex: string) => void }) {
       'className, contentClassName',
       'string',
       'Style the outer container or its grid of controls.',
+    ]
+  ),
+  'viewport-toolbar': control(
+    undefined,
+    'Place the toolbar in a positioned container. Keep frequently used actions in children and put the rest in secondary. Pass a ref to the element that owns both the canvas and controls to enable fullscreen. Nested Spark menus automatically follow the fullscreen target.',
+    [
+      'children, secondary',
+      'ReactNode',
+      'Group actions with ViewportToolbarGroup. Secondary actions move into a More menu on narrow canvases.',
+    ],
+    [
+      'label',
+      'string',
+      'Accessible name of the control group. Defaults to View controls.',
+    ],
+    [
+      'position',
+      "'top' | 'top-start' | 'top-end' | 'bottom' | 'bottom-start' | 'bottom-end'",
+      'Anchor to an edge of the viewport. Defaults to bottom centre.',
+    ],
+    [
+      'collapseBelow',
+      'number',
+      'Move secondary actions into the overflow menu below this available width in pixels. Defaults to 440.',
+    ],
+    [
+      'fullscreenTarget',
+      'RefObject<HTMLElement | null>',
+      'Enable one fullscreen toggle. Browsers that decline native fullscreen use an in-page expanded view.',
+    ],
+    [
+      'fullscreenLabels',
+      '{ enter: string, exit: string }',
+      'Name the enter and exit actions.',
+    ],
+    [
+      'onFullscreenChange',
+      '(active: boolean) => void',
+      'Synchronise surrounding panels with entry, exit and Escape.',
+    ],
+    [
+      'portalContainer',
+      'Element | ShadowRoot | RefObject',
+      'Override the portal used by the overflow menu and nested controls.',
+    ]
+  ),
+  'preset-browser': control(
+    undefined,
+    'Use the same state in the sidebar and gallery so that opening a preset preserves the search, filters and thumbnail size. Type # followed by a tag to search tags only. Give the browser a height so the results can scroll independently.',
+    [
+      'options',
+      'readonly BrowserPreset[]',
+      'A PresetPicker option with an optional category, tags and search keywords. Use stable values as favourite IDs.',
+    ],
+    [
+      'variant',
+      "'sidebar' | 'full'",
+      'Choose the compact sidebar or full gallery with a dedicated filter area.',
+    ],
+    [
+      'label, itemLabel, itemsLabel',
+      'string',
+      'Heading and singular or plural names for search, filters and result counts.',
+    ],
+    [
+      'categoryIcons',
+      'Record<string, ReactNode>',
+      'Optional icons indexed by category name.',
+    ],
+    ['value, defaultValue', 'string', 'Controlled or initial selection.'],
+    [
+      'onValueChange',
+      '(value: string) => void',
+      'Select with a click or the arrow keys in a radio group.',
+    ],
+    [
+      'onActivate',
+      '(value: string) => void',
+      'Use buttons that open a preset on click, Space or Enter. Pass this in place of onValueChange for a launcher.',
+    ],
+    [
+      'onBrowse',
+      '() => void',
+      'Show a sidebar action that opens the full browser.',
+    ],
+    [
+      'state, defaultState',
+      'PresetBrowserState, Partial<PresetBrowserState>',
+      'Set query, category, tags, layout, thumbnailSize and favoritesOnly. Start with initialPresetBrowserState for a controlled browser.',
+    ],
+    [
+      'onStateChange',
+      '(state: PresetBrowserState) => void',
+      'Receive updated search, filter and layout settings.',
+    ],
+    [
+      'favorites, defaultFavorites',
+      'readonly string[]',
+      'Controlled or initial favourite IDs.',
+    ],
+    [
+      'onFavoritesChange',
+      '(ids: string[]) => void',
+      'Save favourites with your project or user profile.',
+    ],
+    [
+      'storageKey',
+      'string',
+      'Remember uncontrolled favourites in local storage.',
     ]
   ),
   'preset-picker': control(
@@ -374,6 +548,46 @@ export function MaterialControls() {
       'Positive increment from the minimum. Defaults to 1. Decimal steps are supported.',
     ],
     ['unit', 'string', 'Suffix displayed and announced with the value.'],
+    [
+      'precision',
+      'number',
+      'Show a fixed number of fractional digits from 0 to 20. Step controls the underlying increment.',
+    ],
+    [
+      'bipolar',
+      'boolean',
+      'Fill the track from zero for signed values such as rotation and exposure.',
+    ],
+    [
+      'snapPoints, snapThreshold',
+      'readonly number[], number',
+      'Attract pointer drags to nearby values within the given distance in value units. The default distance is one step. Keyboard and typed edits retain every step.',
+    ],
+    [
+      'minLabel, maxLabel',
+      'string',
+      'Describe the ends of the range below the track.',
+    ],
+    [
+      'locked, defaultLocked',
+      'boolean',
+      'Show a lock action and prevent edits while locked.',
+    ],
+    [
+      'onLockedChange',
+      '(locked: boolean) => void',
+      'Observe the lock or update a controlled field.',
+    ],
+    [
+      'actions',
+      'ReactNode',
+      'Add controls beside the field, such as a command to mirror the value.',
+    ],
+    [
+      'getAriaValueText',
+      '(value: number) => string',
+      'Describe the value and units for screen readers.',
+    ],
     [
       'scrub',
       'boolean',
@@ -511,7 +725,32 @@ export function MaterialControls() {
   <ThemeSwitcher />
   <ThemeSwitcher variant="toggle" />
 </div>`,
-    'Wrap your app in ThemeProvider. The segmented control follows the saved preference. System tracks your device. The compact button switches directly between light and dark. Try either control here to update Spark.',
+    'ThemeProvider manages the saved preference by default. For Vite or an existing theme store, pass value and onValueChange. Your app then owns the root class and persistence. System follows the device unless you supply resolvedTheme.',
+    [
+      'value',
+      "'light' | 'system' | 'dark'",
+      'Use controlled mode without a provider.',
+    ],
+    [
+      'onValueChange',
+      '(theme: ThemePreference) => void',
+      'Handle a requested preference in your app.',
+    ],
+    [
+      'resolvedTheme',
+      "'light' | 'dark'",
+      'Tell the compact toggle how your app resolves the system preference.',
+    ],
+    [
+      'enableSystem',
+      'boolean',
+      'Show the system option in controlled mode. Defaults to true.',
+    ],
+    [
+      'disabled',
+      'boolean',
+      'Prevent changes for a fixed workspace appearance.',
+    ],
     [
       'variant',
       "'segmented' | 'toggle'",

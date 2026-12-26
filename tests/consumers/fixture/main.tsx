@@ -1,17 +1,28 @@
 import { SliderField, type SliderFieldProps } from '@surge-studio/spark';
 import { Button } from '@surge-studio/spark/button';
-import { ColorField } from '@surge-studio/spark/color-field';
+import {
+  ColorField,
+  ColorPaletteProvider,
+} from '@surge-studio/spark/color-field';
 import { Input } from '@surge-studio/spark/input';
 import { InspectorSection } from '@surge-studio/spark/inspector-section';
+import { PresetBrowser } from '@surge-studio/spark/preset-browser';
 import {
   PresetPicker,
   type PresetOption,
   type PresetPickerProps,
 } from '@surge-studio/spark/preset-picker';
 import { ThemeProvider } from '@surge-studio/spark/theme-provider';
-import { ThemeSwitcher } from '@surge-studio/spark/theme-switcher';
+import {
+  ThemeSwitcher,
+  type ThemePreference,
+} from '@surge-studio/spark/theme-switcher';
 import { Toggle } from '@surge-studio/spark/toggle';
-import { useState } from 'react';
+import {
+  ViewportToolbar,
+  ViewportToolbarGroup,
+} from '@surge-studio/spark/viewport-toolbar';
+import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const bounds = {
@@ -193,6 +204,89 @@ function Inspector() {
   );
 }
 
+// Deliberately rendered without a theme provider, router or Next.js runtime.
+function Studio() {
+  const [preference, select] = useState<ThemePreference>('system');
+  const [material, setMaterial] = useState('jade');
+  const [angle, rotate] = useState(-30);
+  const panel = useRef<HTMLDivElement>(null);
+  return (
+    <div data-testid="studio" data-theme={preference} className="h-screen">
+      <div className="flex items-center justify-between border-b p-2">
+        <ThemeSwitcher value={preference} onValueChange={select} />
+        <ThemeSwitcher
+          value={preference}
+          variant="toggle"
+          onValueChange={select}
+        />
+      </div>
+      <div className="grid h-[32rem] grid-cols-[16rem_minmax(0,1fr)_20rem] gap-2">
+        <PresetBrowser
+          options={surfaces}
+          value={material}
+          onValueChange={setMaterial}
+        />
+        <div
+          data-testid="canvas"
+          className="relative grid place-items-center text-sm"
+        >
+          {material}
+          <ViewportToolbar position="top">
+            <ViewportToolbarGroup>
+              <Button onClick={() => rotate(0)}>Center</Button>
+            </ViewportToolbarGroup>
+          </ViewportToolbar>
+        </div>
+        <div ref={panel} data-testid="custom-portal">
+          <InspectorSection
+            label="Transform"
+            defaultEnabled
+            modified={angle !== -30}
+            onReset={() => rotate(-30)}
+          >
+            <SliderField
+              label="Angle"
+              value={angle}
+              onValueChange={rotate}
+              precision={1}
+              step={1}
+              layout="filled"
+              min={-90}
+              max={90}
+              bipolar
+              snapPoints={[0]}
+              defaultLocked={false}
+              resetValue={-30}
+              minLabel="Left"
+              maxLabel="Right"
+              getAriaValueText={(n) =>
+                `${Math.abs(n)} degrees ${n < 0 ? 'left' : 'right'}`
+              }
+            />
+            <ColorPaletteProvider palette={['#C6E3FF', '#EEDD55']}>
+              <div className="flex items-center gap-2">
+                <ColorField
+                  label="Sun"
+                  layout="compact"
+                  defaultValue="#FDC140"
+                  portalContainer={panel}
+                  eyeDropper={async () => '#FFEEDD'}
+                />
+                <ColorField
+                  label="Sky"
+                  layout="compact"
+                  defaultValue="#578FC3"
+                  portalContainer={panel}
+                />
+              </div>
+            </ColorPaletteProvider>
+          </InspectorSection>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const examples: Record<string, React.ReactNode> = {
   '?presets': <Presets />,
   '?inspector': <Inspector />,
@@ -204,7 +298,11 @@ const examples: Record<string, React.ReactNode> = {
   ),
 };
 createRoot(document.querySelector('main')!).render(
-  <ThemeProvider defaultTheme="system">
-    {examples[location.search] ?? <Consumer />}
-  </ThemeProvider>
+  location.search === '?studio' ? (
+    <Studio />
+  ) : (
+    <ThemeProvider defaultTheme="system">
+      {examples[location.search] ?? <Consumer />}
+    </ThemeProvider>
+  )
 );

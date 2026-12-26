@@ -36,6 +36,8 @@ const examples = [
   'slider-field',
   'color-field',
   'preset-picker',
+  'viewport-toolbar',
+  'preset-browser',
   'button',
   'input',
   'inspector-section',
@@ -44,7 +46,8 @@ const examples = [
 ];
 
 function componentFolder(name) {
-  return items.find((item) => item.name === name).type === 'registry:ui'
+  return items.find((item) => item.name === name).files[0].type ===
+    'registry:ui'
     ? 'components/ui'
     : 'components';
 }
@@ -70,14 +73,16 @@ function modify(path, from, to) {
 }
 
 function addGuideExamples(dir, kind) {
-  const previews = join(workspace, 'apps/docs/components/previews/foundation');
+  const previews = join(workspace, 'apps/docs/components/previews');
   const destination = join(dir, 'examples');
   mkdirSync(destination);
-  const filenames = readdirSync(previews).filter((file) =>
-    file.endsWith('.tsx')
+  const filenames = ['foundation', 'studio'].flatMap((folder) =>
+    readdirSync(join(previews, folder))
+      .filter((file) => file.endsWith('.tsx'))
+      .map((filename) => ({ folder, filename }))
   );
-  for (const filename of filenames) {
-    const example = readFileSync(join(previews, filename), 'utf8');
+  for (const { folder, filename } of filenames) {
+    const example = readFileSync(join(previews, folder, filename), 'utf8');
     const source = exampleSource(example, kind === 'npm');
     assert.doesNotMatch(source, /@spark\//u);
     if (kind === 'registry') {
@@ -192,6 +197,15 @@ function install(kind) {
     run(dir, 'npm', 'install', '--ignore-scripts');
     // Install the examples separately to catch missing dependencies.
     for (const name of examples) {
+      if (name === 'preset-browser') {
+        // The standalone fields must not overwrite a host's primitives.
+        // The browser block installed next includes its own Popover.
+        for (const primitive of ['slider', 'popover']) {
+          assert.ok(
+            !existsSync(join(dir, 'components/ui', `${primitive}.tsx`))
+          );
+        }
+      }
       const source = join(root, `${name}.json`);
       cpSync(join(registry, `${name}.json`), source);
       run(dir, shadcn, 'add', source, '--yes');
@@ -209,10 +223,6 @@ function install(kind) {
       "'@surge-studio/spark/theme-provider'",
       "'@/components/theme-provider'"
     );
-    // Fields must leave a host’s own shadcn primitives alone.
-    for (const primitive of ['slider', 'popover']) {
-      assert.ok(!existsSync(join(dir, 'components/ui', `${primitive}.tsx`)));
-    }
     assert.ok(!existsSync(join(dir, 'node_modules/@surge-studio/spark')));
   }
   run(dir, 'npm', 'run', 'build');
@@ -534,6 +544,67 @@ async function verifyInspector(page, { kind, url }, theme) {
   return view;
 }
 
+async function verifyStudio(page, { kind, url }, theme) {
+  await page.setViewportSize({ width: 1240, height: 600 });
+  await page.goto(`${url}?studio`);
+  const studio = page.getByTestId('studio');
+  const toggle = page.getByRole('button', { name: 'Dark mode' });
+  await expect(toggle).toHaveAttribute(
+    'aria-pressed',
+    String(theme === 'dark')
+  );
+  await toggle.click();
+  await expect(studio).toHaveAttribute(
+    'data-theme',
+    theme === 'dark' ? 'light' : 'dark'
+  );
+  await page.getByRole('radio', { name: 'Dark', exact: true }).click();
+  await expect(studio).toHaveAttribute('data-theme', 'dark');
+  assert.equal(
+    await page.evaluate(() => document.documentElement.className),
+    ''
+  );
+  // The host can own its class and still reuse the controlled switcher.
+  const label = theme === 'dark' ? 'Dark' : 'Light';
+  await page.getByRole('radio', { name: label, exact: true }).click();
+  await expect(studio).toHaveAttribute('data-theme', theme);
+  await page.evaluate(() => {
+    const selected = document.querySelector('[data-testid=studio]').dataset
+      .theme;
+    document.documentElement.classList.toggle('dark', selected === 'dark');
+  });
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    theme === 'dark' ? 'rgb(24, 24, 27)' : 'rgb(255, 255, 255)'
+  );
+  const range = page.getByRole('slider', { name: 'Angle' });
+  await expect(range).toHaveAttribute('aria-valuetext', '30 degrees left');
+  await page.getByRole('button', { name: 'Center' }).click();
+  await expect(range).toHaveValue('0');
+  await page.getByRole('button', { name: 'Reset Transform section' }).click();
+  await expect(range).toHaveValue('-30');
+  await page.getByRole('button', { name: 'Choose Sun' }).click();
+  const portal = page.getByTestId('custom-portal');
+  await portal.getByRole('button', { name: 'Sample screen color' }).click();
+  await expect(portal.getByRole('textbox', { name: 'Hex color' })).toHaveValue(
+    '#FFEEDD'
+  );
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Choose Sky' }).click();
+  await portal.getByRole('button', { name: 'Recent' }).click();
+  await expect(
+    portal.getByRole('group', { name: 'Recent colors' }).getByRole('button')
+  ).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await page.getByRole('radio', { name: 'Bronze' }).click();
+  await expect(page.getByTestId('canvas')).toContainText('bronze');
+  await page.mouse.move(0, 0);
+  return page.screenshot({
+    animations: 'disabled',
+    path: join(workspace, 'qa-artifacts', `${kind}-studio-${theme}.png`),
+  });
+}
+
 async function verifyTheme(page, { kind, url }, theme) {
   await page.setViewportSize({ width: 320, height: 100 });
   await page.goto(`${url}?theme`);
@@ -786,8 +857,9 @@ async function exercise(browser, theme, { kind, url }) {
     });
     const inspector = await verifyInspector(page, { kind, url }, theme);
     const appearance = await verifyTheme(page, { kind, url }, theme);
+    const studio = await verifyStudio(page, { kind, url }, theme);
     assert.deepEqual(errors, []);
-    return { view, picker, presets, inspector, appearance };
+    return { view, picker, presets, inspector, appearance, studio };
   } finally {
     await page.close();
   }
@@ -829,6 +901,10 @@ try {
           `${theme} preset screenshots differ`
         );
         assert.ok(
+          packed.studio.equals(installed.studio),
+          `${theme} studio screenshots differ`
+        );
+        assert.ok(
           packed.inspector.equals(installed.inspector),
           `${theme} inspectors differ`
         );
@@ -837,7 +913,7 @@ try {
           `${theme} theme switchers differ`
         );
         console.log(
-          `${theme} fields, picker, presets, inspector and theme switcher match pixel for pixel. Types, label drag, colour edits, commit, keys and reset passed.`
+          `${theme} fields, picker, presets, inspector, theme switcher and studio controls match pixel for pixel. Types, label drag, colour edits, commit, keys and reset passed.`
         );
       })
     );

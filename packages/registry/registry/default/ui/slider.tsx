@@ -10,6 +10,7 @@ function Slider<Value extends number | readonly number[] = number>({
   value,
   min = 0,
   max = 100,
+  'aria-valuetext': valueText,
   ...props
 }: SliderPrimitive.Root.Props<Value>) {
   const values = value ?? defaultValue;
@@ -47,6 +48,7 @@ function Slider<Value extends number | readonly number[] = number>({
             aria-label={props['aria-label']}
             aria-labelledby={props['aria-labelledby']}
             aria-describedby={props['aria-describedby']}
+            aria-valuetext={valueText}
             className="border-primary ring-ring/50 block size-4 shrink-0 rounded-full border bg-white shadow-sm transition-[color,box-shadow] select-none hover:ring-4 has-focus-visible:ring-4 data-disabled:pointer-events-none data-disabled:opacity-50"
           />
         ))}

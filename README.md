@@ -26,13 +26,26 @@ Drag the front of the model up or down to turn it in the same direction, or use 
 - **Numbers** — Drag the label horizontally by one pixel per step, or click it to type. Enter or leaving the input applies the value. Shift and an up or down arrow move ten steps. The demo opens with Filled sliders. Use **Slider style** beside the material name to switch to Standard or Compact. Try half-stop snapping in `/components/slider-field#filled`.
 - **Colours** — Open the swatch to adjust saturation and brightness, choose a hue or expand the RGB controls. Tab between the three colour sliders to adjust them with the arrow keys. Both hex inputs accept three or six digits. In `/components/color-field`, try changing the base and the metallic flecks independently.
 
-Escape cancels a drag or unfinished entry. Each changed drag commits once on release. Use the reset beside a property to restore its preset, or **Reset all properties** to restore the entire finish. Both support Undo.
+Escape cancels a drag or unfinished entry. Each changed drag commits once on release. Reset a property, use the curved arrow next to a section heading or choose **Reset all properties** to restore the entire finish. One Undo restores everything changed by that reset.
 
 The inspector uses Vega’s default `h-9` for inputs, buttons and filled or compact sliders (36 px at the default font size). The desktop toolbar uses Vega’s small size (`h-8`, 32 px) for Open editor and Export. The thin Standard track keeps its own proportions. Each section chevron lines up with the field resets. A reset stays in place and is disabled while its value matches the preset.
 
+## Editor workflows
+
+The material editor now consumes Spark’s public controls. The renderer, preset data, undo history and export commands stay in the host. Two runnable guides show the integration in smaller pieces.
+
+| Guide                                                                         | Try it                                                                                      |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [Preset Browser](apps/docs/components/previews/studio/preset-browser.tsx)     | Star a sky, search for `#warm`, then change the thumbnail size or switch to a list.         |
+| [Viewport Toolbar](apps/docs/components/previews/studio/viewport-toolbar.tsx) | Rotate the artwork, resize the container and open the secondary grid control in fullscreen. |
+
+The editor saves pane widths, collapsed sections, recent colours and favourite IDs under separate `spark.materials.*` keys. Committed values and undo history stay in memory. For a new tool, give each preference its own key, and pass a controlled value when the preference belongs to a project file.
+
+Preset Browser is a `registry:block` with a `registry:ui` entry file. It installs PresetPicker and the controls for search, filters and sizing. Viewport Toolbar installs independently. The [consumer test](tests/consumers/verify.mjs) compiles the examples against both installation paths using its own CSS layout.
+
 ## Component coverage
 
-The [Vega registry](https://ui.shadcn.com/r/styles/base-vega/registry.json) supplies 59 general-purpose components. Spark also offers four ready-to-use compositions for patterns in the [shadcn/ui guides](https://ui.shadcn.com/docs/components). Together they form the **63 primitives** at `/components?category=primitives`. The other 13 entries cover creative controls, Surge Studio navigation, effects and utilities.
+The [Vega registry](https://ui.shadcn.com/r/styles/base-vega/registry.json) supplies 59 general-purpose components. Spark also offers four ready-to-use compositions for patterns in the [shadcn/ui guides](https://ui.shadcn.com/docs/components). Together they form the **63 primitives** at `/components?category=primitives`. The other 15 entries cover creative controls, Surge Studio navigation, effects and utilities.
 
 - **Form** uses Base UI validation. **DatePicker** pairs Calendar with Popover. **DataTable** uses TanStack Table v8 and includes keyboard-accessible sorting. **Typography** supplies semantic text styles.
 - **Command** uses Base UI Autocomplete for keyboard navigation and selection. It supports the familiar Command parts, filtering and item callbacks. Use the documented props when porting a custom `cmdk` integration.
@@ -93,7 +106,13 @@ The original endpoints remain at `/r/surge-logo.json`, `/r/pixel-loader.json` an
 
 ### Theme switcher
 
-Wrap the app once in ThemeProvider. If you already use a class-based `next-themes` provider, keep it and add just the switcher.
+If your Vite or React app already owns its theme preference, pass `value` and `onValueChange`. The host sets the theme class and handles storage. The switcher accepts light, dark and system, with optional `resolvedTheme` and `enableSystem` props.
+
+```tsx
+<ThemeSwitcher value={preference} onValueChange={setPreference} />
+```
+
+For automatic storage and root classes, wrap the app once in ThemeProvider. If you already use a class-based `next-themes` provider, keep it and add just the switcher.
 
 ```tsx
 import { ThemeProvider, ThemeSwitcher } from '@surge-studio/spark';
@@ -142,7 +161,23 @@ The original animated studio symbol remains available with `trigger="symbol"` or
 
 ### Selecting and opening presets
 
-The [material library](apps/docs/components/editor/library.tsx) keeps one search, layout and selection across both views. Each option has a stable `value`, a `label`, a `preview` and an optional `description`. Pass the same filtered options to either layout.
+The [material library](apps/docs/components/editor/library.tsx) uses PresetBrowser to keep one search, layout and selection across both views. Each option has a stable `value`, a `label`, a `preview` and an optional `description`. Supply `category`, `tags` and `keywords` to make those terms searchable.
+
+```tsx
+const [state, setState] = useState(initialPresetBrowserState);
+
+<PresetBrowser
+  options={presets}
+  value={current}
+  variant={browsing ? 'full' : 'sidebar'}
+  state={state}
+  onStateChange={setState}
+  storageKey="my-tool.favorites"
+  {...(browsing ? { onActivate: openPreset } : { onValueChange: setCurrent })}
+/>;
+```
+
+For a small set of options or an existing filter interface, use PresetPicker directly.
 
 ```tsx
 // Full browser. Users can tab through options and open one with Enter or Space.

@@ -60,7 +60,10 @@ export function Installation({
   component: ComponentEntry;
   source?: string;
 }) {
-  const upcoming = Boolean(source) && packageVersion === '1.0.0';
+  const upcoming =
+    Boolean(source) &&
+    component.categories.includes('studio') &&
+    packageVersion.startsWith('1.1.');
   return (
     <Tabs defaultValue="registry">
       <div className="flex flex-wrap items-center justify-between gap-3">

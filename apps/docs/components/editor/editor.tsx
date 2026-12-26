@@ -14,9 +14,7 @@ import {
   Download,
   FileJson2,
   Image as ImageIcon,
-  Layers,
   Redo2,
-  SlidersHorizontal,
   Undo2,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -25,13 +23,13 @@ import { useEffect, useRef, useState } from 'react';
 import { SparkBrand } from '@/components/navigation/spark-brand';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
 import { edit, initialHistory, type Edit } from './history';
 import { Inspector, type SliderStyle } from './inspector';
 import { Library } from './library';
 import { defaultView, materials, type Material } from './materials';
+import { useMaterialPanels } from './panels';
 import { download } from './render';
 import { MenuContent, Tool } from './tools';
 import { Viewport } from './viewport';
@@ -52,7 +50,8 @@ export function Editor() {
   const [view, setView] = useState(defaultView);
   const [compare, setCompare] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [tab, setTab] = useState('inspector');
+  const panels = useMaterialPanels(full, expanded);
+  const { tab, setTab } = panels;
   const [sliderStyle, setSliderStyle] = useState<SliderStyle>('Filled');
   function dispatch(action: Edit) {
     setAll((current) => ({
@@ -61,7 +60,7 @@ export function Editor() {
     }));
   }
   function select(next: Material) {
-    if (full || tab === 'library') {
+    if (full || tab === 'sidebar') {
       focusNext.current = 'editor-title';
     }
     setMaterial(next);
@@ -109,9 +108,7 @@ export function Editor() {
         return;
       }
       if (event.key === 'Escape') {
-        if (expanded) {
-          setExpanded(false);
-        } else {
+        if (!expanded) {
           setCompare(false);
         }
       }
@@ -254,86 +251,78 @@ export function Editor() {
           </div>
         </header>
         <main
-          data-focus={expanded}
-          className={cn('isolate min-h-0 flex-1', !full && 'workspace')}
+          ref={panels.ref}
+          className="workspace relative isolate grid min-h-0 min-w-0 flex-1 overflow-hidden"
+          style={{ gridTemplate: panels.gridTemplate }}
         >
-          <Library
-            selected={screen === 'start' ? undefined : material}
-            full={full}
-            getFinish={(id) => all[id].saved}
-            onSelect={select}
-            onBrowse={() => {
-              focusNext.current = 'presets-title';
-              setScreen('browse');
-            }}
-            className={cn(
-              !full && expanded && 'hidden',
-              !full && tab !== 'library' && 'max-lg:hidden'
-            )}
-          />
+          <div
+            id="material-sidebar"
+            data-slot="editor-sidebar"
+            hidden={!panels.left}
+            className="bg-card min-h-0 min-w-0 overflow-auto overscroll-contain [grid-area:sidebar]"
+          >
+            <Library
+              selected={screen === 'start' ? undefined : material}
+              full={full}
+              getFinish={(id) => all[id].saved}
+              onSelect={select}
+              onBrowse={() => {
+                focusNext.current = 'presets-title';
+                setScreen('browse');
+              }}
+              className="h-full border-0"
+            />
+          </div>
+          {panels.leftHandle}
           {screen !== 'start' && (
-            <div className={full ? 'hidden' : 'contents'}>
-              <h1 tabIndex={-1} className="sr-only" id="editor-title">
-                {material.name} material editor
-              </h1>
-              <Viewport
-                material={material}
-                finish={history.live}
-                view={view}
-                setView={setView}
-                compare={compare}
-                expanded={expanded}
-                setExpanded={setExpanded}
-                editing={history.live !== history.saved}
-              />
+            <>
               <div
-                className={cn(
-                  'touch-tabs border-y px-4 py-2 lg:hidden',
-                  expanded && 'hidden'
-                )}
+                hidden={full}
+                className="relative isolate min-h-0 min-w-0 overflow-hidden [grid-area:viewport]"
               >
-                <ToggleGroup
-                  value={[tab]}
-                  onValueChange={([value]) => {
-                    if (value) {
-                      setTab(value);
-                    }
-                  }}
-                  aria-label="Editor panels"
-                  className="w-full gap-1"
-                  spacing={1}
-                >
-                  <ToggleGroupItem
-                    value="library"
-                    className="text-muted-foreground aria-pressed:text-foreground flex-1"
-                  >
-                    <Layers />
-                    Materials
-                  </ToggleGroupItem>
-                  <ToggleGroupItem
-                    value="inspector"
-                    className="text-muted-foreground aria-pressed:text-foreground flex-1"
-                  >
-                    <SlidersHorizontal />
-                    Inspector
-                  </ToggleGroupItem>
-                </ToggleGroup>
+                <h1 tabIndex={-1} className="sr-only" id="editor-title">
+                  {material.name} material editor
+                </h1>
+                <Viewport
+                  material={material}
+                  finish={history.live}
+                  view={view}
+                  setView={setView}
+                  compare={compare}
+                  setExpanded={setExpanded}
+                  editing={history.live !== history.saved}
+                />
+                {!panels.compact && panels.toggles}
               </div>
-              <Inspector
-                key={material.id}
-                sliderStyle={sliderStyle}
-                onSliderStyleChange={setSliderStyle}
-                material={material}
-                finish={history.live}
-                saved={history.saved}
-                dispatch={dispatch}
-                className={cn(
-                  'inspector',
-                  expanded && 'hidden',
-                  tab !== 'inspector' && 'max-lg:hidden'
-                )}
-              />
-            </div>
+              {panels.rightHandle}
+              {panels.compact && panels.toggles && (
+                <div
+                  role="group"
+                  aria-label="Editor panels"
+                  data-slot="editor-drawer-controls"
+                  className="bg-card flex items-center gap-1 border-y px-3 py-1.5 [grid-area:controls]"
+                >
+                  {panels.toggles}
+                </div>
+              )}
+              <div
+                id="material-inspector"
+                data-slot="editor-inspector"
+                hidden={!panels.right}
+                className="bg-card min-h-0 min-w-0 overflow-auto overscroll-contain [grid-area:inspector]"
+              >
+                <Inspector
+                  key={material.id}
+                  sliderStyle={sliderStyle}
+                  onSliderStyleChange={setSliderStyle}
+                  material={material}
+                  finish={history.live}
+                  saved={history.saved}
+                  dispatch={dispatch}
+                  className="inspector h-full border-0"
+                />
+              </div>
+            </>
           )}
         </main>
       </div>

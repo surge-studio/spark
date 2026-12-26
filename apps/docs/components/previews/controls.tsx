@@ -1,7 +1,7 @@
 'use client';
 
 import type { ControlName } from '@spark/content/components';
-import { ColorField } from '@spark/registry/color-field';
+import { ColorField, ColorPaletteProvider } from '@spark/registry/color-field';
 import {
   Dialog,
   DialogTrigger,
@@ -26,6 +26,7 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from '@spark/registry/popover';
+import { PresetLayoutSwitch as LayoutSwitch } from '@spark/registry/preset-browser';
 import { PresetPicker } from '@spark/registry/preset-picker';
 import { PreviewCompare } from '@spark/registry/preview-compare';
 import { SliderField } from '@spark/registry/slider-field';
@@ -45,13 +46,14 @@ import {
   Grid2X2,
   List,
   Magnet,
+  FlipHorizontal2,
   ChevronDown,
   Keyboard,
   Sun,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
-import { LayoutSwitch, Swatch } from '@/components/editor/library';
+import { Swatch } from '@/components/editor/library';
 import { materials } from '@/components/editor/materials';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -59,6 +61,9 @@ import { Switch } from '@/components/ui/switch';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 import { Toggle } from '@/components/ui/toggle';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+
+import PresetBrowserPreview from './studio/preset-browser';
+import ViewportToolbarPreview from './studio/viewport-toolbar';
 
 function Example({ children }: { children: ReactNode }) {
   return (
@@ -136,6 +141,8 @@ export function SliderFieldPreview() {
 }
 
 export function FilledSliderPreview() {
+  const [balance, setBalance] = useState(-0.35);
+  const [locked, setLocked] = useState(false);
   return (
     <section id="filled" className="scroll-mt-20 space-y-4">
       <h2 className="text-xl font-semibold tracking-tight">Filled sliders</h2>
@@ -156,7 +163,44 @@ export function FilledSliderPreview() {
             min={-2}
             max={2}
             step={0.5}
+            bipolar
             ticks
+          />
+          <SliderField
+            label="Balance"
+            layout="filled"
+            value={balance}
+            onValueChange={setBalance}
+            min={-1}
+            max={1}
+            resetValue={0}
+            step={0.01}
+            precision={2}
+            bipolar
+            minLabel="Left"
+            maxLabel="Right"
+            snapPoints={[-0.5, 0, 0.5]}
+            snapThreshold={0.05}
+            locked={locked}
+            onLockedChange={setLocked}
+            getAriaValueText={(n) =>
+              n === 0
+                ? 'Center'
+                : `${Math.round(Math.abs(n) * 100)}% ${n < 0 ? 'left' : 'right'}`
+            }
+            actions={
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                disabled={locked}
+                aria-label="Mirror balance"
+                title="Mirror balance"
+                onClick={() => setBalance(-balance)}
+              >
+                <FlipHorizontal2 />
+              </Button>
+            }
           />
           <div className="grid gap-2 border-t pt-6">
             <SliderField
@@ -175,8 +219,9 @@ export function FilledSliderPreview() {
         </div>
       </div>
       <p className="text-muted-foreground max-w-2xl text-sm leading-6">
-        Drag anywhere on a bar. Exposure snaps in half stops. Compact bars keep
-        the name and value together and support arrow keys.
+        Exposure moves in half stops. Drag Balance near a notch to snap, or use
+        the arrow keys for finer steps. Mirror swaps sides. Lock protects the
+        current value.
       </p>
     </section>
   );
@@ -200,21 +245,78 @@ function ColorFieldPreview() {
             <p className="text-muted-foreground text-xs">{material.family}</p>
           </div>
         </div>
-        <ColorField
-          label="Base color"
-          value={color}
-          onValueChange={setColor}
-          resetValue={material.finish.color}
+        <ColorPaletteProvider
           palette={materials.slice(0, 6).map((item) => item.finish.color)}
-        />
-        <ColorField
-          label="Flecks"
-          value={fleck}
-          resetValue={material.fleck}
-          onValueChange={setFleck}
-        />
+        >
+          <ColorField
+            label="Base color"
+            eyeDropper
+            value={color}
+            onValueChange={setColor}
+            resetValue={material.finish.color}
+          />
+          <ColorField
+            label="Flecks"
+            value={fleck}
+            resetValue={material.fleck}
+            onValueChange={setFleck}
+            eyeDropper
+          />
+        </ColorPaletteProvider>
       </div>
     </Example>
+  );
+}
+
+function InspectorPreview() {
+  const [tint, setTint] = useState('#38968B');
+  const [roughness, setRoughness] = useState(38);
+  const [metallic, setMetallic] = useState(78);
+  const [enabled, setEnabled] = useState(true);
+  return (
+    <InspectorSection
+      data-preview="example"
+      className="mx-auto w-full max-w-sm rounded-lg border"
+      label="Surface"
+      storageKey="spark.guides.surface"
+      enabled={enabled}
+      onEnabledChange={setEnabled}
+      modified={roughness !== 38 || metallic !== 78 || tint !== '#38968B'}
+      onReset={() => {
+        setTint('#38968B');
+        setRoughness(38);
+        setMetallic(78);
+      }}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-medium">Base color</span>
+        <ColorField
+          label="Base color"
+          layout="compact"
+          value={tint}
+          onValueChange={setTint}
+          resetValue="#38968B"
+          recentLimit={6}
+          eyeDropper
+        />
+      </div>
+      <SliderField
+        label="Roughness"
+        unit="%"
+        layout="filled"
+        value={roughness}
+        resetValue={38}
+        onValueChange={setRoughness}
+      />
+      <SliderField
+        label="Metallic"
+        unit="%"
+        layout="compact"
+        value={metallic}
+        resetValue={78}
+        onValueChange={setMetallic}
+      />
+    </InspectorSection>
   );
 }
 
@@ -326,6 +428,8 @@ function DropdownPreview() {
 }
 
 const controls = {
+  'preset-browser': { Preview: PresetBrowserPreview },
+  'viewport-toolbar': { Preview: ViewportToolbarPreview },
   input: {
     Preview: () => (
       <Example>
@@ -436,29 +540,7 @@ const controls = {
   },
   'surge-menu': { Preview: MenuPreview },
   'color-field': { Preview: ColorFieldPreview },
-  'inspector-section': {
-    Preview: () => (
-      <InspectorSection
-        data-preview="example"
-        className="mx-auto w-full max-w-sm rounded-lg border"
-        label="Surface"
-      >
-        <ColorField label="Base color" defaultValue="#38968B" />
-        <SliderField
-          label="Roughness"
-          unit="%"
-          layout="filled"
-          defaultValue={38}
-        />
-        <SliderField
-          label="Metallic"
-          unit="%"
-          layout="compact"
-          defaultValue={78}
-        />
-      </InspectorSection>
-    ),
-  },
+  'inspector-section': { Preview: InspectorPreview },
   'preset-picker': { Preview: PresetPickerPreview },
   'preview-compare': {
     Preview: () => (

@@ -1,7 +1,7 @@
 'use client';
 
 import { Slider } from '@base-ui/react/slider';
-import { MoveHorizontal } from 'lucide-react';
+import { Lock, LockOpen, MoveHorizontal } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
@@ -24,6 +24,21 @@ export interface SliderFieldProps {
   max?: number;
   step?: number;
   unit?: string;
+  /** Display digits only. The step still defines the exact stored value. */
+  precision?: number;
+  /** Start the fill at zero for signed values. */
+  bipolar?: boolean;
+  /** Magnetic stops for pointer gestures. Text and keyboard edits keep the full range. */
+  snapPoints?: readonly number[];
+  /** Catchment distance in value units, defaulting to one step. */
+  snapThreshold?: number;
+  minLabel?: string;
+  maxLabel?: string;
+  locked?: boolean;
+  defaultLocked?: boolean;
+  onLockedChange?: (locked: boolean) => void;
+  actions?: React.ReactNode;
+  getAriaValueText?: (value: number) => string;
   /** Drag the label horizontally to adjust by one step per pixel. */
   scrub?: boolean;
   layout?: 'stacked' | 'inline' | 'filled' | 'compact';
@@ -107,14 +122,32 @@ export function SliderField({
   max = 100,
   step = 1,
   unit = '',
+  precision: digits,
+  bipolar = false,
+  snapPoints = [],
+  snapThreshold = step,
+  minLabel,
+  maxLabel,
+  actions,
+  getAriaValueText,
+  locked,
+  defaultLocked,
+  onLockedChange,
   scrub = true,
   layout = 'stacked',
   ticks = false,
-  disabled = false,
+  disabled: unavailable = false,
   'aria-describedby': description,
   onValueChange,
   onValueCommit,
 }: SliderFieldProps) {
+  const [localLocked, setLocked] = React.useState(defaultLocked ?? false);
+  const lockable =
+    locked !== undefined ||
+    defaultLocked !== undefined ||
+    onLockedChange !== undefined;
+  const isLocked = locked ?? localLocked;
+  const disabled = unavailable || isLocked;
   const filled = layout === 'filled';
   const compact = layout === 'compact';
   const bar = filled || compact;
@@ -124,7 +157,13 @@ export function SliderField({
     String(Math.trunc(min)).length,
     String(Math.trunc(max)).length
   );
-  const precision = Math.max(0, decimals(step), decimals(min), decimals(max));
+  const precision =
+    digits ?? Math.max(0, decimals(step), decimals(min), decimals(max));
+  if (!Number.isInteger(precision) || precision < 0 || precision > 20) {
+    throw new RangeError(
+      'SliderField precision must be an integer between 0 and 20.'
+    );
+  }
   const characters = Math.max(
     layout === 'inline' ? 3 : 5,
     String(max).length,
@@ -134,6 +173,33 @@ export function SliderField({
   const { at, tick, count, trackStep, snap } = range(min, max, step);
   const [ownValue, setOwnValue] = React.useState(defaultValue ?? min);
   const current = snap(value ?? ownValue);
+  const origin = bipolar ? Math.min(max, Math.max(min, 0)) : min;
+  const negative = current < origin;
+  const percent = (n: number) => `${(100 * (n - min)) / (max - min)}%`;
+  const points = new Set(
+    snapPoints.filter((n) => n >= min && n <= max).map(snap)
+  );
+  const endpointId = `${inputId}-endpoints`;
+  const describedBy =
+    [description, (minLabel || maxLabel) && endpointId]
+      .filter(Boolean)
+      .join(' ') || undefined;
+
+  function magnet(next: number) {
+    if (next === min || next === max) {
+      return next;
+    }
+    let nearest = next;
+    let distance = Math.max(0, snapThreshold);
+    for (const point of points) {
+      const gap = Math.abs(next - point);
+      if (gap <= distance + Number.EPSILON * Math.max(1, Math.abs(next))) {
+        distance = gap;
+        nearest = point;
+      }
+    }
+    return nearest;
+  }
   const preset = resetValue === undefined ? undefined : snap(resetValue);
   const [draft, setDraft] = React.useState<{ initial: number; text: string }>();
   const text = draft?.initial === current && !disabled ? draft.text : undefined;
@@ -194,20 +260,21 @@ export function SliderField({
     if (session?.id !== event.pointerId || !session.data.origin) {
       return;
     }
-    const { origin, start } = session.data;
-    const delta = event.clientX - origin.x;
+    const { origin: pointerStart, start } = session.data;
+    const delta = event.clientX - pointerStart.x;
     if (!scrubbed.current) {
       const threshold = event.pointerType === 'touch' ? 7 : 3;
       if (
         Math.abs(delta) < threshold ||
-        Math.abs(delta) < Math.abs(event.clientY - origin.y)
+        Math.abs(delta) < Math.abs(event.clientY - pointerStart.y)
       ) {
         return;
       }
       scrubbed.current = true;
       setScrubbing(true);
     }
-    change(at(tick(start) + Math.round(delta)));
+    const next = at(tick(start) + Math.round(delta));
+    change(magnet(next));
   }
 
   function handleKey(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -256,7 +323,36 @@ export function SliderField({
     event.preventDefault();
   }
 
-  const valueText = (n: number) => String(n) + unit;
+  const display = (n: number) =>
+    digits === undefined ? String(n) : n.toFixed(precision);
+  const valueText = (n: number) => display(n) + unit;
+  const accessibleValue = getAriaValueText?.(current) ?? valueText(current);
+  const lock = lockable && (
+    <button
+      type="button"
+      data-slot="slider-lock"
+      aria-label={`Lock ${label}`}
+      title={`${isLocked ? 'Unlock' : 'Lock'} ${label}`}
+      aria-pressed={isLocked}
+      disabled={unavailable || (locked !== undefined && !onLockedChange)}
+      onClick={() => {
+        if (locked === undefined) {
+          setLocked(!isLocked);
+        }
+        onLockedChange?.(!isLocked);
+      }}
+      className={cn(
+        'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring aria-pressed:text-foreground grid size-9 shrink-0 place-items-center rounded-md outline-none focus-visible:ring-2 disabled:opacity-50',
+        filled && preset !== undefined && 'absolute end-0 top-0'
+      )}
+    >
+      {isLocked ? (
+        <Lock className="size-3.5" aria-hidden="true" />
+      ) : (
+        <LockOpen className="size-3.5" aria-hidden="true" />
+      )}
+    </button>
+  );
   const reset = preset !== undefined && (
     <FieldReset
       label={label}
@@ -268,42 +364,57 @@ export function SliderField({
   );
   // Keep large ranges bounded. Every visible mark is a real selectable value.
   const tickStride = Math.ceil(count / 48);
-  const marks =
-    ticks &&
-    Array.from({ length: Math.ceil(count / tickStride) - 1 }, (_, i) => {
-      const index = (i + 1) * tickStride;
-      const stop = at(index);
-      return (
-        <span
-          aria-hidden="true"
-          key={stop}
-          data-slot="slider-tick"
-          data-value={stop}
-          className={cn(
-            'pointer-events-none absolute w-px -translate-x-1/2',
-            bar ? 'bg-foreground/35' : 'bg-foreground/45',
-            !bar && 'inset-y-0',
-            filled && 'top-1/2 h-3 -translate-y-1/2 rounded-full',
-            filled && count > 16 && (i + 1) % 5 !== 0 && 'h-1.5',
-            compact && 'bottom-0 h-1',
-            !compact && stop < current && 'bg-primary-foreground/55',
-            !compact && stop === current && 'invisible'
-          )}
-          style={{ insetInlineStart: `${(100 * (stop - min)) / (max - min)}%` }}
-        />
-      );
-    });
+  const stops = new Set(
+    ticks
+      ? Array.from({ length: Math.ceil(count / tickStride) - 1 }, (_, i) =>
+          at((i + 1) * tickStride)
+        )
+      : []
+  );
+  for (const point of points) {
+    if (point > min && point < max) {
+      stops.add(point);
+    }
+  }
+  const marks = Array.from(stops, (stop, i) => {
+    const inside =
+      stop > Math.min(origin, current) && stop < Math.max(origin, current);
+    return (
+      <span
+        aria-hidden="true"
+        key={stop}
+        data-slot="slider-tick"
+        data-value={stop}
+        data-snap={points.has(stop) || undefined}
+        className={cn(
+          'pointer-events-none absolute w-px -translate-x-1/2',
+          bar ? 'bg-foreground/35' : 'bg-foreground/45',
+          !bar && 'inset-y-0',
+          filled && 'top-1/2 h-3 -translate-y-1/2 rounded-full',
+          filled &&
+            count > 16 &&
+            !points.has(stop) &&
+            (i + 1) % 5 !== 0 &&
+            'h-1.5',
+          compact && 'bottom-0 h-1',
+          !compact && inside && 'bg-primary-foreground/55',
+          !compact && stop === current && 'invisible'
+        )}
+        style={{ insetInlineStart: percent(stop) }}
+      />
+    );
+  });
   // Nest the filled thumb in the padded track so its centre matches the fill.
   // Extend the hit area over the inset grip to preserve the grab offset.
   const thumb = (
     <Slider.Thumb
       data-slot={bar ? 'slider-bar-thumb' : 'slider-thumb'}
       aria-labelledby={labelId}
-      aria-describedby={description}
-      aria-valuetext={valueText(current)}
+      aria-describedby={describedBy}
+      aria-valuetext={accessibleValue}
       className={cn(
         !bar &&
-          'border-primary bg-background ring-ring/50 block size-4 shrink-0 rounded-full border shadow-sm transition-shadow outline-none hover:ring-4 has-focus-visible:ring-4',
+          'border-primary bg-background ring-ring/50 block size-4 shrink-0 rounded-full border shadow-sm transition-shadow outline-none hover:ring-4 has-focus-visible:ring-4 pointer-coarse:pointer-events-none',
         compact && 'pointer-events-none h-full w-1',
         filled &&
           'h-full w-1 before:absolute before:inset-y-0 before:-start-2.5 before:w-3'
@@ -340,7 +451,7 @@ export function SliderField({
             return;
           }
         }
-        change(snap(next));
+        change(drag.active.current ? magnet(snap(next)) : snap(next));
       }}
     >
       <Slider.Control
@@ -361,19 +472,41 @@ export function SliderField({
         <Slider.Track
           data-slot="slider-track"
           className={cn(
-            'relative grow overflow-hidden',
+            // WebKit can cancel a tap when the moving fill takes over the touch target.
+            'relative grow overflow-hidden pointer-coarse:pointer-events-none',
             !bar && 'bg-muted h-1.5 rounded-full',
+            filled && 'h-full rounded-md',
             filled &&
-              'before:bg-primary h-full rounded-md before:absolute before:inset-y-1.5 before:start-0.5 before:w-[3px] before:rounded-full',
+              !bipolar &&
+              'before:bg-primary before:absolute before:inset-y-1.5 before:start-0.5 before:w-[3px] before:rounded-full',
             compact && 'h-full rounded-[inherit]'
           )}
         >
+          {bipolar && (
+            <span
+              data-slot="slider-origin"
+              aria-hidden="true"
+              className="bg-foreground/50 pointer-events-none absolute inset-y-0 w-px"
+              style={{ insetInlineStart: percent(origin) }}
+            />
+          )}
           <Slider.Indicator
             data-slot="slider-range"
+            style={
+              bipolar
+                ? {
+                    insetInlineStart: percent(Math.min(origin, current)),
+                    width: `${(100 * Math.abs(current - origin)) / (max - min)}%`,
+                  }
+                : undefined
+            }
             className={cn(
               'relative h-full',
               compact
-                ? 'bg-primary/20 border-primary/40 border-e'
+                ? cn(
+                    'bg-primary/20 border-primary/40',
+                    negative ? 'border-s' : 'border-e'
+                  )
                 : 'bg-primary',
               filled && 'overflow-hidden rounded-md shadow-xs'
             )}
@@ -382,10 +515,22 @@ export function SliderField({
               <span
                 aria-hidden="true"
                 data-slot="slider-grip"
-                className="bg-primary-foreground pointer-events-none absolute inset-y-1.5 end-1.5 z-10 w-[3px] rounded-full"
+                className={cn(
+                  'bg-primary-foreground pointer-events-none absolute inset-y-1.5 z-10 w-[3px] rounded-full',
+                  negative ? 'start-1.5' : 'end-1.5'
+                )}
               />
             )}
           </Slider.Indicator>
+          {filled &&
+            bipolar &&
+            Math.abs(current - origin) < (max - min) * 0.05 && (
+              <span
+                aria-hidden="true"
+                className="bg-primary pointer-events-none absolute inset-y-1.5 z-10 w-[3px] -translate-x-1/2 rounded-full"
+                style={{ insetInlineStart: percent(current) }}
+              />
+            )}
           {marks}
           {filled && thumb}
         </Slider.Track>
@@ -397,16 +542,21 @@ export function SliderField({
     <div
       data-slot="slider-field"
       data-layout={layout}
+      data-locked={isLocked || undefined}
+      data-bipolar={bipolar || undefined}
       role="group"
       aria-labelledby={labelId}
       data-disabled={disabled || undefined}
       className={cn(
-        'text-foreground @container/field flex min-w-0 items-center gap-2 text-sm data-disabled:opacity-50',
+        'text-foreground @container/field relative flex min-w-0 items-center gap-2 text-sm',
+        unavailable && 'opacity-50',
+        isLocked && '[&>[data-slot=slider-body]]:opacity-55',
+        (minLabel || maxLabel) && 'flex-wrap gap-y-1',
         className
       )}
     >
       {compact ? (
-        <div className="relative min-w-0 flex-1">
+        <div data-slot="slider-body" className="relative min-w-0 flex-1">
           {track}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-between gap-1.5 px-3 font-medium select-none">
             <span id={labelId} className="min-w-0 truncate">
@@ -423,12 +573,14 @@ export function SliderField({
         </div>
       ) : (
         <div
+          data-slot="slider-body"
           className={cn(
             'grid min-w-0 flex-1 items-center gap-x-2',
             filled && 'pointer-coarse:gap-y-1',
             layout === 'inline'
               ? 'grid-cols-[fit-content(48%)_minmax(1.5rem,1fr)_auto] gap-x-3 @max-[17rem]/field:gap-x-1.5'
-              : 'grid-cols-[minmax(0,1fr)_auto]'
+              : 'grid-cols-[minmax(0,1fr)_auto]',
+            filled && actions && 'grid-cols-[minmax(0,1fr)_auto_auto] gap-x-1'
           )}
         >
           <label
@@ -467,6 +619,14 @@ export function SliderField({
               />
             )}
           </label>
+          {filled && actions && (
+            <div
+              data-slot="slider-actions"
+              className="inline-flex items-center gap-1"
+            >
+              {actions}
+            </div>
+          )}
           {layout === 'inline' && track}
           <div
             data-slot="slider-input"
@@ -490,9 +650,11 @@ export function SliderField({
               aria-valuenow={current}
               aria-valuemin={min}
               aria-valuemax={max}
-              aria-valuetext={valueText(current)}
-              aria-describedby={description}
-              value={text ?? (filled ? current.toFixed(precision) : current)}
+              aria-valuetext={accessibleValue}
+              aria-describedby={describedBy}
+              value={
+                text ?? (filled ? current.toFixed(precision) : display(current))
+              }
               onChange={(event) =>
                 setDraft({ initial: current, text: event.target.value })
               }
@@ -519,7 +681,36 @@ export function SliderField({
           {layout !== 'inline' && track}
         </div>
       )}
+      {!filled && actions}
+      {lock}
       {reset}
+      {(minLabel || maxLabel) && (
+        <div
+          id={endpointId}
+          data-slot="slider-endpoints"
+          className={cn(
+            'text-muted-foreground flex w-full justify-between gap-2 text-xs',
+            preset !== undefined && 'pe-11'
+          )}
+        >
+          <span>
+            {minLabel && (
+              <>
+                <span className="sr-only">{valueText(min)} </span>
+                {minLabel}
+              </>
+            )}
+          </span>
+          <span className="text-end">
+            {maxLabel && (
+              <>
+                <span className="sr-only">{valueText(max)} </span>
+                {maxLabel}
+              </>
+            )}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

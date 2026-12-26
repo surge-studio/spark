@@ -27,6 +27,10 @@ test('the preset gallery opens on the first visit and the editor groups view con
   await expect(button(page, 'Undo')).toBeHidden();
   await button(page, 'Verdigris').focus();
   await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('checkbox', { name: 'Favorite Verdigris' })
+  ).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(button(page, 'Carrara')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(

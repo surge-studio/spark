@@ -14,6 +14,7 @@ Start with one excellent slider field. Let people drag, type an exact value, adj
 
 - Stay close to [the existing shadcn/ui setup](../apps/docs/components.json). Review [the current controls](../apps/docs/components/ui) first. Preserve familiar APIs, keyboard behaviour, labels and focus states.
 - Create a family resemblance through shared typography, spacing, density, colour tokens and interaction states. Use thumbnails or swatches when appearance drives a choice. Leave room for each studio’s identity.
+- Each tool chooses its own panels, placement, responsive behaviour and layout preferences. Compose Spark controls inside those panels. The material editor shows one possible arrangement.
 - Let the demo guide which patterns to extract next. Keep product logic, sample data, undo history and rendering in the app. Games and generators should stay usable without React or Spark.
 
 ## One source, two ways to install

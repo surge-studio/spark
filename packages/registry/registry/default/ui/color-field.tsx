@@ -7,10 +7,19 @@ import { useId, useRef, useState, useSyncExternalStore } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { usePalette } from './color-palette';
 import { channels, hex, rgbHex, toHex, toHsb, type Hsb } from './color-space';
 import { ColorSpectrum } from './color-spectrum';
+import { EyeDropperButton, type ColorSampler } from './eye-dropper';
 import { FieldReset } from './field-reset';
+import { type PortalContainer, usePortalContainer } from './portal-container';
 import { SliderField } from './slider-field';
+
+export {
+  ColorPaletteProvider,
+  type ColorPaletteProviderProps,
+} from './color-palette';
+export type { ColorSampler } from './eye-dropper';
 
 export interface ColorFieldProps {
   label: string;
@@ -18,6 +27,12 @@ export interface ColorFieldProps {
   defaultValue?: string;
   resetValue?: string;
   palette?: readonly string[];
+  /** Keep the most recent committed colours. A provider shares them across fields. */
+  recentLimit?: number;
+  /** Opt into the browser eyedropper, or sample a host canvas. */
+  eyeDropper?: boolean | ColorSampler;
+  layout?: 'default' | 'compact';
+  portalContainer?: PortalContainer;
   onValueChange?: (color: string) => void;
   onValueCommit?: (color: string) => void;
   id?: string;
@@ -93,7 +108,11 @@ export function ColorField({
   value,
   defaultValue,
   resetValue = defaultValue,
-  palette = [],
+  palette,
+  recentLimit,
+  eyeDropper = false,
+  layout = 'default',
+  portalContainer,
   onValueChange,
   onValueCommit,
   id,
@@ -102,6 +121,10 @@ export function ColorField({
   popoverClassName,
   disabled = false,
 }: ColorFieldProps) {
+  const container = usePortalContainer(portalContainer);
+  const { palette: sharedPalette, recent, remember } = usePalette(recentLimit);
+  const [viewRecent, setViewRecent] = useState(false);
+  const small = layout === 'compact';
   const autoId = useId();
   const inputId = id ?? autoId;
   const [own, setOwn] = useState(defaultValue ?? '#000000');
@@ -119,9 +142,18 @@ export function ColorField({
   const point =
     toHex(selection) === color ? selection : toHsb(color, selection);
   const swatches = [
-    ...new Set(palette.map(hex).filter((item) => item !== undefined)),
+    ...new Set(
+      (palette ?? sharedPalette).map(hex).filter((item) => item !== undefined)
+    ),
   ];
+  const showRecent = recent.length > 0 && (viewRecent || swatches.length === 0);
+  const visible = showRecent ? recent : swatches;
   const rgb = channels(color);
+
+  function commitColor(next: string) {
+    remember(next);
+    onValueCommit?.(next);
+  }
 
   function update(next: string, commit = true, position?: Hsb) {
     if (disabled) {
@@ -136,7 +168,7 @@ export function ColorField({
     }
     onValueChange?.(next);
     if (commit) {
-      onValueCommit?.(next);
+      commitColor(next);
     }
   }
 
@@ -149,14 +181,22 @@ export function ColorField({
     <div
       ref={anchorRef}
       data-slot="color-input"
-      className="border-input bg-muted/50 focus-within:border-ring focus-within:ring-ring/50 flex h-9 items-center gap-1.5 rounded-md border px-1.5 focus-within:ring-[3px] @max-[15rem]/color:gap-1 @max-[15rem]/color:px-1 @max-[15rem]/color:[&_input]:w-[7.25ch]"
+      className={cn(
+        'border-input bg-muted/50 focus-within:border-ring focus-within:ring-ring/50 flex h-9 items-center gap-1.5 rounded-md border px-1.5 focus-within:ring-[3px] @max-[15rem]/color:gap-1 @max-[15rem]/color:px-1 @max-[15rem]/color:[&_input]:w-[7.25ch]',
+        small && 'size-9 justify-center p-1 @max-[15rem]/color:px-1'
+      )}
     >
       <Trigger
         type="button"
         disabled={disabled}
         aria-label={`Choose ${label}`}
+        aria-description={small ? color : undefined}
+        title={small ? `${label} ${color}` : undefined}
         data-slot="color-swatch"
-        className="ring-foreground/15 focus-visible:outline-ring relative size-6 shrink-0 rounded-sm ring-1 outline-offset-2 forced-color-adjust-none ring-inset focus-visible:outline-2 sm:size-5 @max-[15rem]/color:size-5"
+        className={cn(
+          'ring-foreground/15 focus-visible:outline-ring relative size-6 shrink-0 rounded-sm ring-1 outline-offset-2 forced-color-adjust-none ring-inset focus-visible:outline-2 sm:size-5 @max-[15rem]/color:size-5',
+          small && 'size-6 sm:size-6 @max-[15rem]/color:size-6'
+        )}
         style={{ backgroundColor: color }}
       >
         <span
@@ -164,25 +204,38 @@ export function ColorField({
           className="absolute -inset-1.5 pointer-fine:hidden"
         />
       </Trigger>
-      <HexInput
-        id={inputId}
-        name={name}
-        disabled={disabled}
-        color={color}
-        onAccept={update}
-      />
+      {small ? (
+        <input
+          type="hidden"
+          id={inputId}
+          name={name}
+          disabled={disabled}
+          value={color}
+        />
+      ) : (
+        <HexInput
+          id={inputId}
+          name={name}
+          disabled={disabled}
+          color={color}
+          onAccept={update}
+        />
+      )}
     </div>
   );
   const content = (
     <>
-      <div className="flex shrink-0 items-center gap-2 max-sm:landscape:-mx-1.5 max-sm:landscape:gap-1">
-        <Title className="min-w-0 flex-1 text-sm font-semibold wrap-anywhere">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:landscape:-mx-1.5 max-sm:landscape:gap-1">
+        <Title
+          title={label}
+          className="min-w-0 flex-1 truncate text-sm font-semibold"
+        >
           {label}
         </Title>
         <div className="hover:bg-muted focus-within:ring-ring flex h-9 items-center gap-1.5 rounded-md px-1.5 focus-within:ring-2 max-sm:landscape:px-0">
           <span
             aria-hidden="true"
-            className="ring-foreground/15 size-5 rounded-sm ring-1 forced-color-adjust-none ring-inset"
+            className="ring-foreground/15 size-5 rounded-sm ring-1 forced-color-adjust-none ring-inset @max-[16rem]/picker:hidden"
             style={{ backgroundColor: color }}
           />
           <HexInput
@@ -192,6 +245,13 @@ export function ColorField({
             onAccept={update}
           />
         </div>
+        {open && eyeDropper && (
+          <EyeDropperButton
+            sampler={eyeDropper}
+            onSample={update}
+            disabled={disabled}
+          />
+        )}
         <Close
           type="button"
           aria-label="Close color picker"
@@ -204,15 +264,34 @@ export function ColorField({
         value={point}
         disabled={disabled}
         onChange={(next) => update(toHex(next), false, next)}
-        onCommit={(next) => onValueCommit?.(next)}
+        onCommit={commitColor}
       />
-      {swatches.length > 0 && (
+      {swatches.length > 0 && recent.length > 0 && (
         <div
           role="group"
-          aria-label="Palette"
+          aria-label="Swatch collection"
+          className="text-muted-foreground -my-1 flex gap-3 text-xs"
+        >
+          {['Palette', 'Recent'].map((collection, index) => (
+            <button
+              key={collection}
+              type="button"
+              aria-pressed={(index === 1) === showRecent}
+              onClick={() => setViewRecent(index === 1)}
+              className="aria-pressed:text-foreground focus-visible:ring-ring h-7 rounded-sm font-medium outline-none focus-visible:ring-2"
+            >
+              {collection}
+            </button>
+          ))}
+        </div>
+      )}
+      {visible.length > 0 && (
+        <div
+          role="group"
+          aria-label={showRecent ? 'Recent colors' : 'Palette'}
           className="grid shrink-0 grid-cols-6 gap-2"
         >
-          {swatches.map((swatch) => (
+          {visible.map((swatch) => (
             <button
               key={swatch}
               type="button"
@@ -256,7 +335,7 @@ export function ColorField({
                 disabled={disabled}
                 value={rgb[index]}
                 onValueChange={(n) => update(replace(n), false)}
-                onValueCommit={(n) => onValueCommit?.(replace(n))}
+                onValueCommit={(n) => commitColor(replace(n))}
               />
             );
           })}
@@ -272,7 +351,7 @@ export function ColorField({
     'data-slot': 'color-picker',
   };
   const shared =
-    'bg-popover text-popover-foreground border-border z-50 flex flex-col gap-3 overflow-y-auto overscroll-contain border px-5 pt-4 shadow-xl outline-none sm:px-4 sm:pt-3';
+    'bg-popover text-popover-foreground border-border @container/picker z-50 flex flex-col gap-3 overflow-y-auto overscroll-contain border px-5 pt-4 shadow-xl outline-none sm:px-4 sm:pt-3';
   // Re-enabling a field should never reopen a dismissed picker.
   if (disabled && open) {
     setOpen(false);
@@ -301,23 +380,27 @@ export function ColorField({
   return (
     <div
       data-slot="color-field"
+      data-layout={layout}
       data-picker={open ? presentation : undefined}
       data-disabled={disabled || undefined}
       className={cn(
-        'text-foreground @container/color flex min-w-0 items-center gap-2 text-sm data-disabled:opacity-50',
+        'text-foreground flex min-w-0 items-center gap-2 text-sm data-disabled:opacity-50',
+        small ? 'w-fit shrink-0' : '@container/color',
         className
       )}
     >
-      <label
-        htmlFor={inputId}
-        className="min-w-0 flex-1 font-medium wrap-anywhere"
-      >
-        {label}
-      </label>
+      {!small && (
+        <label
+          htmlFor={inputId}
+          className="min-w-0 flex-1 font-medium wrap-anywhere"
+        >
+          {label}
+        </label>
+      )}
       {sheet ? (
         <Dialog.Root {...root}>
           {entry}
-          <Dialog.Portal>
+          <Dialog.Portal container={container}>
             <Dialog.Backdrop className="fixed inset-0 z-50" />
             <Dialog.Popup
               {...panel}
@@ -336,7 +419,7 @@ export function ColorField({
       ) : (
         <Popover.Root {...root}>
           {entry}
-          <Popover.Portal>
+          <Popover.Portal container={container}>
             <Popover.Positioner
               anchor={anchorRef}
               align="end"

@@ -6,6 +6,8 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { type PortalContainer, usePortalContainer } from './portal-container';
+
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
@@ -19,6 +21,7 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
 }
 
 function DropdownMenuContent({
+  portalContainer,
   align = 'start',
   alignOffset = 0,
   side = 'bottom',
@@ -26,13 +29,12 @@ function DropdownMenuContent({
   collisionPadding,
   className,
   ...props
-}: MenuPrimitive.Popup.Props &
-  Pick<
+}: MenuPrimitive.Popup.Props & { portalContainer?: PortalContainer } & Pick<
     MenuPrimitive.Positioner.Props,
     'align' | 'alignOffset' | 'side' | 'sideOffset' | 'collisionPadding'
   >) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={usePortalContainer(portalContainer)}>
       <MenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}

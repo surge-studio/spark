@@ -1,4 +1,4 @@
-import { ColorField } from '@spark/registry/color-field';
+import { ColorField, ColorPaletteProvider } from '@spark/registry/color-field';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -40,8 +40,23 @@ const properties = {
   metallic: { label: 'Metallic', unit: '%' },
   relief: { label: 'Relief', unit: '%' },
   scale: { label: 'Scale', unit: '×', min: 0.25, max: 4, step: 0.05 },
-  rotation: { label: 'Rotation', unit: '°', min: -180, max: 180 },
-  exposure: { label: 'Exposure', unit: ' EV', min: -2, max: 2, step: 0.1 },
+  rotation: {
+    label: 'Rotation',
+    unit: '°',
+    min: -180,
+    max: 180,
+    bipolar: true,
+    snapPoints: [-90, 0, 90],
+    snapThreshold: 3,
+  },
+  exposure: {
+    label: 'Exposure',
+    unit: ' EV',
+    min: -2,
+    max: 2,
+    step: 0.1,
+    bipolar: true,
+  },
 };
 
 export function Inspector({
@@ -62,6 +77,19 @@ export function Inspector({
   className?: string;
 }) {
   const edited = !identical(finish, material.finish);
+  function section(key: string, keys: (keyof Finish)[]) {
+    return {
+      storageKey: `spark.materials.sections.${key}`,
+      modified: keys.some((name) => finish[name] !== material.finish[name]),
+      onReset: () =>
+        dispatch({
+          type: 'commit',
+          values: Object.fromEntries(
+            keys.map((name) => [name, material.finish[name]])
+          ),
+        }),
+    };
+  }
   const field = (name: Property) => (
     <SliderField
       {...properties[name]}
@@ -129,28 +157,45 @@ export function Inspector({
           <RotateCcw />
         </Tool>
       </div>
-      <InspectorSection label="Surface" icon={<CircleDot />}>
-        <ColorField
-          label="Base color"
-          value={finish.color}
-          resetValue={material.finish.color}
+      <InspectorSection
+        {...section('surface', ['color', 'roughness', 'metallic'])}
+        label="Surface"
+        icon={<CircleDot />}
+      >
+        <ColorPaletteProvider
           palette={palette}
-          popoverClassName="studio-theme"
-          onValueChange={(color) =>
-            dispatch({ type: 'preview', values: { color } })
-          }
-          onValueCommit={(color) =>
-            dispatch({ type: 'commit', values: { color } })
-          }
-        />
+          storageKey="spark.materials.recent-colors"
+        >
+          <ColorField
+            eyeDropper
+            label="Base color"
+            value={finish.color}
+            resetValue={material.finish.color}
+            popoverClassName="studio-theme"
+            onValueChange={(color) =>
+              dispatch({ type: 'preview', values: { color } })
+            }
+            onValueCommit={(color) =>
+              dispatch({ type: 'commit', values: { color } })
+            }
+          />
+        </ColorPaletteProvider>
         {field('roughness')}
         {field('metallic')}
       </InspectorSection>
-      <InspectorSection label="Texture" icon={<Grid3X3 />}>
+      <InspectorSection
+        {...section('texture', ['scale', 'relief'])}
+        label="Texture"
+        icon={<Grid3X3 />}
+      >
         {field('scale')}
         {field('relief')}
       </InspectorSection>
-      <InspectorSection label="Lighting" icon={<Sun />}>
+      <InspectorSection
+        {...section('lighting', ['rotation', 'exposure'])}
+        label="Lighting"
+        icon={<Sun />}
+      >
         {field('rotation')}
         {field('exposure')}
       </InspectorSection>

@@ -7,6 +7,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 import { Button } from './button';
+import { type PortalContainer, usePortalContainer } from './portal-container';
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -41,15 +42,16 @@ function DialogOverlay({
 }
 
 function DialogContent({
+  portalContainer,
   className,
   children,
   showCloseButton = true,
   ...props
-}: DialogPrimitive.Popup.Props & {
+}: DialogPrimitive.Popup.Props & { portalContainer?: PortalContainer } & {
   showCloseButton?: boolean;
 }) {
   return (
-    <DialogPortal>
+    <DialogPortal container={usePortalContainer(portalContainer)}>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"

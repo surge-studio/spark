@@ -4,6 +4,8 @@ import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
 
 import { cn } from '@/lib/utils';
 
+import { type PortalContainer, usePortalContainer } from './portal-container';
+
 function TooltipProvider({
   delay = 0,
   ...props
@@ -26,6 +28,7 @@ function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
 }
 
 function TooltipContent({
+  portalContainer,
   className,
   side = 'top',
   sideOffset = 4,
@@ -33,13 +36,12 @@ function TooltipContent({
   alignOffset = 0,
   children,
   ...props
-}: TooltipPrimitive.Popup.Props &
-  Pick<
+}: TooltipPrimitive.Popup.Props & { portalContainer?: PortalContainer } & Pick<
     TooltipPrimitive.Positioner.Props,
     'align' | 'alignOffset' | 'side' | 'sideOffset'
   >) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={usePortalContainer(portalContainer)}>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

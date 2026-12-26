@@ -66,7 +66,7 @@
     {
       "name": "slider-field",
       "title": "Slider Field",
-      "description": "Adjust a value with a draggable label, a filled bar or a compact row. Snap to steps and commit once per gesture.",
+      "description": "Adjust precise values with draggable labels, bipolar fills, snap points, locking and custom actions.",
       "type": "registry:ui",
       "categories": ["studio"],
       "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
@@ -210,7 +210,7 @@
     {
       "name": "theme-switcher",
       "title": "Theme Switcher",
-      "description": "Choose light, system or dark, or switch with one tap in a compact toolbar.",
+      "description": "Switch between light, system and dark themes with a provider or application state.",
       "type": "registry:component",
       "categories": ["theming"],
       "dependencies": [
@@ -258,7 +258,7 @@
     {
       "name": "color-field",
       "title": "Color Field",
-      "description": "Choose a hue, adjust saturation and brightness, or enter exact hex and RGB values. Includes preset swatches and a phone sheet.",
+      "description": "Pick, sample and share colors using a spectrum, exact hex or RGB values, palette swatches and recent colors.",
       "type": "registry:ui",
       "categories": ["studio"],
       "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
@@ -288,6 +288,22 @@
           "type": "registry:ui"
         },
         {
+          "path": "registry/default/ui/color-palette.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/eye-dropper.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/portal-container.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/studio-preference.ts",
+          "type": "registry:ui"
+        },
+        {
           "path": "registry/default/ui/shadcn.LICENSE.txt",
           "type": "registry:file",
           "target": "@components/ui/shadcn.LICENSE.txt"
@@ -297,7 +313,7 @@
     {
       "name": "inspector-section",
       "title": "Inspector Section",
-      "description": "Group related controls in a collapsible section with an optional icon and actions.",
+      "description": "Group, enable and reset related controls. Mark edited sections and remember which panels are open.",
       "type": "registry:ui",
       "categories": ["studio"],
       "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
@@ -305,6 +321,19 @@
         {
           "path": "registry/default/ui/inspector-section.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/studio-preference.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/switch.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
         }
       ]
     },
@@ -319,6 +348,95 @@
         {
           "path": "registry/default/ui/preset-picker.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "viewport-toolbar",
+      "title": "Viewport Toolbar",
+      "description": "Float grouped controls over a canvas, collapse secondary actions and keep menus inside fullscreen.",
+      "type": "registry:ui",
+      "categories": ["studio"],
+      "dependencies": ["@base-ui/react@^1.10.0", "lucide-react@^1.31.0"],
+      "files": [
+        {
+          "path": "registry/default/ui/viewport-toolbar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/portal-container.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/studio-size.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "preset-browser",
+      "title": "Preset Browser",
+      "description": "Search, filter and favorite presets in a full gallery or a compact sidebar. Switch layouts and scale thumbnails.",
+      "type": "registry:block",
+      "categories": ["studio"],
+      "dependencies": [
+        "@base-ui/react@^1.10.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.31.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/preset-browser.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/preset-filters.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/preset-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/studio-preference.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/studio-size.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/portal-container.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/toggle.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/shadcn.LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/ui/shadcn.LICENSE.txt"
         }
       ]
     },
@@ -427,6 +545,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "registry/default/ui/portal-container.ts",
+          "type": "registry:ui"
+        },
+        {
           "path": "registry/default/ui/shadcn.LICENSE.txt",
           "type": "registry:file",
           "target": "@components/ui/shadcn.LICENSE.txt"
@@ -443,6 +565,10 @@
       "files": [
         {
           "path": "registry/default/ui/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/portal-container.ts",
           "type": "registry:ui"
         },
         {
@@ -465,6 +591,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "registry/default/ui/portal-container.ts",
+          "type": "registry:ui"
+        },
+        {
           "path": "registry/default/ui/shadcn.LICENSE.txt",
           "type": "registry:file",
           "target": "@components/ui/shadcn.LICENSE.txt"
@@ -481,6 +611,10 @@
       "files": [
         {
           "path": "registry/default/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/portal-container.ts",
           "type": "registry:ui"
         },
         {
@@ -575,6 +709,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "registry/default/ui/portal-container.ts",
+          "type": "registry:ui"
+        },
+        {
           "path": "registry/default/ui/shadcn.LICENSE.txt",
           "type": "registry:file",
           "target": "@components/ui/shadcn.LICENSE.txt"
@@ -630,6 +768,10 @@
         },
         {
           "path": "registry/default/ui/textarea.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/portal-container.ts",
           "type": "registry:ui"
         },
         {
@@ -830,6 +972,10 @@
       "files": [
         {
           "path": "registry/default/ui/select.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/portal-container.ts",
           "type": "registry:ui"
         },
         {
@@ -1078,6 +1224,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "registry/default/ui/portal-container.ts",
+          "type": "registry:ui"
+        },
+        {
           "path": "registry/default/ui/shadcn.LICENSE.txt",
           "type": "registry:file",
           "target": "@components/ui/shadcn.LICENSE.txt"
@@ -1136,6 +1286,10 @@
         },
         {
           "path": "registry/default/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/portal-container.ts",
           "type": "registry:ui"
         },
         {
@@ -1626,6 +1780,10 @@
         },
         {
           "path": "registry/default/ui/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/default/ui/portal-container.ts",
           "type": "registry:ui"
         },
         {

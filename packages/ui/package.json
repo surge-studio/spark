@@ -93,6 +93,14 @@
       "types": "./dist/preset-picker.d.ts",
       "default": "./dist/preset-picker.js"
     },
+    "./viewport-toolbar": {
+      "types": "./dist/viewport-toolbar.d.ts",
+      "default": "./dist/viewport-toolbar.js"
+    },
+    "./preset-browser": {
+      "types": "./dist/preset-browser.d.ts",
+      "default": "./dist/preset-browser.js"
+    },
     "./preview-compare": {
       "types": "./dist/preview-compare.d.ts",
       "default": "./dist/preview-compare.js"

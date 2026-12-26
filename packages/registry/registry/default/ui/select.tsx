@@ -6,6 +6,8 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { type PortalContainer, usePortalContainer } from './portal-container';
+
 const Select = SelectPrimitive.Root;
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
@@ -57,6 +59,7 @@ function SelectTrigger({
 }
 
 function SelectContent({
+  portalContainer,
   className,
   children,
   side = 'bottom',
@@ -65,13 +68,12 @@ function SelectContent({
   alignOffset = 0,
   alignItemWithTrigger = true,
   ...props
-}: SelectPrimitive.Popup.Props &
-  Pick<
+}: SelectPrimitive.Popup.Props & { portalContainer?: PortalContainer } & Pick<
     SelectPrimitive.Positioner.Props,
     'align' | 'alignOffset' | 'side' | 'sideOffset' | 'alignItemWithTrigger'
   >) {
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={usePortalContainer(portalContainer)}>
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
