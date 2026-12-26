@@ -13,6 +13,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:registry && pnpm test:release && pnpm build",
     "ci": "pnpm check && pnpm test:e2e && pnpm test:consumers",
     "dev": "turbo run dev --filter=@spark/docs",
+    "dev:cloud": "pnpm --filter @spark/docs dev --hostname 0.0.0.0",
     "docs:dev": "pnpm --filter @spark/docs dev",
     "format": "oxfmt",
     "format:check": "oxfmt --check",

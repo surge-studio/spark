@@ -15,6 +15,8 @@ pnpm dev
 
 Use the address printed by Next.js. The default is `http://127.0.0.1:4374`. Set `PORT` to choose another port. If the requested port is busy or reserved, Spark looks for a free port.
 
+For a fresh cloud checkout, follow the [setup and preview instructions](AGENTS.md#cloud-setup). The editor runs with local sample data and requires no API keys.
+
 - **`/components`** has a searchable sidebar and live previews. Open a component’s name for its props, examples and installation methods.
 - **`/docs`** explains project setup, theming and the two installation paths.
 - **`/editor`** opens the full material library. Pick a category, combine tags or search by name, category and `#tag`. Select a preset to start editing, or choose **Open editor** to load Verdigris. **Browse presets** expands the sidebar and keeps your filters, layout and edits intact. **Back to editor** returns to the current material. Use the bottom toolbar for preview shape, zoom, reset, focus and shortcuts.
