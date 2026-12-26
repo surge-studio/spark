@@ -133,7 +133,11 @@ export function SliderFieldPreview() {
         </div>
         <label className="text-muted-foreground flex cursor-pointer items-center justify-between gap-3 border-t pt-3 text-sm">
           Inline layout
-          <Switch checked={inline} onCheckedChange={setInline} />
+          <Switch
+            aria-label="Inline layout"
+            checked={inline}
+            onCheckedChange={setInline}
+          />
         </label>
       </div>
     </Example>
@@ -558,7 +562,7 @@ const controls = {
     Preview: () => (
       <Example>
         <label className="flex items-center gap-2">
-          <Switch defaultChecked />
+          <Switch aria-label="Show grid" defaultChecked />
           Show grid
         </label>
       </Example>

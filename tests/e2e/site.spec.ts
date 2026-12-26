@@ -23,6 +23,18 @@ for (const path of publicPages) {
   });
 }
 
+test.describe('server-rendered catalogue', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('preview switches have names before hydration', async ({ page }) => {
+    await page.goto('/components');
+    const toggle = (name: string) =>
+      page.getByRole('switch', { name, exact: true });
+    await expect(toggle('Inline layout')).toBeVisible();
+    await expect(toggle('Show grid')).toBeVisible();
+  });
+});
+
 test('the dot grid switches projects and the separate Spark bolt goes home', async ({
   page,
 }) => {
