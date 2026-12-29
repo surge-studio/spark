@@ -46,13 +46,6 @@ function position(
 ) {
   const view = button.ownerDocument.defaultView!;
   if (view.matchMedia('(max-width: 579px)').matches) {
-    // On phones the software keyboard can cover part of the layout viewport.
-    const viewport = view.visualViewport;
-    if (viewport && viewport.scale === 1) {
-      const bottom = view.innerHeight - viewport.height - viewport.offsetTop;
-      panel.style.setProperty('--bottom', `${Math.max(0, bottom)}px`);
-      panel.style.setProperty('--available', `${viewport.height}px`);
-    }
     return;
   }
   const edge = 12;
@@ -91,93 +84,58 @@ function position(
   );
 }
 
-function setupSearch(panel: HTMLDialogElement, nav: HTMLElement) {
-  const input = panel.querySelector('input')!;
-  const clear = panel.querySelector<HTMLButtonElement>('.clear')!;
-  const status = panel.querySelector<HTMLElement>('[role="status"]')!;
-  const projects = [...nav.querySelectorAll('li')].map((row) => ({
-    row,
-    action: row.querySelector<HTMLElement>('.project')!,
-    words: `${row.dataset.keywords} ${row.textContent}`
-      .toLowerCase()
-      .split(/[\s,-]+/u),
-  }));
-  let matches = projects;
+// Follow the visible rows and columns even when the directory becomes a sheet.
+// Tab still follows the native link order and Enter uses the focused action.
+function navigateProjects(event: KeyboardEvent) {
+  const { key } = event;
+  if (
+    event.isComposing ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    ![
+      'ArrowDown',
+      'ArrowUp',
+      'ArrowLeft',
+      'ArrowRight',
+      'Home',
+      'End',
+    ].includes(key)
+  ) {
+    return;
+  }
+  event.preventDefault();
+  const nav = event.currentTarget as HTMLElement;
+  const current = event.target as HTMLElement;
+  const projects = nav.querySelectorAll<HTMLElement>('.project');
+  const reverse = key === 'ArrowUp' || key === 'ArrowLeft';
+  if (current === nav || key === 'Home' || key === 'End') {
+    projects[reverse || key === 'End' ? projects.length - 1 : 0]?.focus();
+    return;
+  }
 
-  function filter() {
-    const query = input.value.trim().toLowerCase();
-    const terms = query.split(/[\s-]+/u);
-    if (query && !nav.classList.contains('filtered')) {
-      nav.style.setProperty('--list-height', `${nav.offsetHeight}px`);
-    }
-    matches = projects.filter(({ row, words }) => {
-      const match = terms.every((term) =>
-        words.some((word) => word.startsWith(term))
-      );
-      row.hidden = !match;
-      return match;
-    });
-    nav.classList.toggle('filtered', Boolean(query));
-    nav.scrollTop = 0;
-    clear.hidden = !input.value;
-    status.classList.toggle('empty', !matches.length);
-    const count =
-      matches.length === 1 ? '1 project' : `${matches.length} projects`;
-    status.textContent = query ? `${count} found` : '';
-    if (!matches.length) {
-      status.textContent = 'No projects found';
+  const from = current.getBoundingClientRect();
+  const vertical = key === 'ArrowUp' || key === 'ArrowDown';
+  const start = vertical ? 'top' : 'left';
+  const end = vertical ? 'bottom' : 'right';
+  let closest: HTMLElement | undefined = undefined;
+  let distance = Infinity;
+  for (const project of projects) {
+    const rect = project.getBoundingClientRect();
+    const inDirection = reverse
+      ? rect[end] <= from[start]
+      : rect[start] >= from[end];
+    const gap = Math.hypot(
+      rect.left + rect.width / 2 - (from.left + from.width / 2),
+      rect.top + rect.height / 2 - (from.top + from.height / 2)
+    );
+    if (inDirection && gap < distance) {
+      closest = project;
+      distance = gap;
     }
   }
-  function resetSearch() {
-    input.value = '';
-    filter();
-  }
-  function clearSearch() {
-    resetSearch();
-    input.focus();
-  }
-  input.addEventListener('input', filter);
-  clear.addEventListener('click', clearSearch);
-  panel.addEventListener('cancel', (event) => {
-    if (input.value) {
-      event.preventDefault();
-      clearSearch();
-    }
-  });
-  panel.addEventListener('keydown', (event) => {
-    // Keep editor shortcuts away from the search field inside the shadow root.
-    event.stopPropagation();
-    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) {
-      return;
-    }
-    const { key, target } = event;
-    if (target === input && key === 'Enter' && input.value.trim()) {
-      event.preventDefault();
-      matches[0]?.action.click();
-      return;
-    }
-    if (key !== 'ArrowDown' && key !== 'ArrowUp') {
-      return;
-    }
-    const index = matches.findIndex(({ action }) => action === target);
-    if (index === -1 && target !== input && target !== nav) {
-      return;
-    }
-    event.preventDefault();
-    const previous = index === -1 ? matches.length - 1 : index - 1;
-    const next = key === 'ArrowDown' ? index + 1 : previous;
-    (matches[next]?.action ?? input).focus();
-  });
-  return () => {
-    if (input.value) {
-      resetSearch();
-    }
-    // Leave the software keyboard closed until a touch user requests search.
-    nav.autofocus = panel.ownerDocument.defaultView!.matchMedia(
-      '(pointer: coarse), (max-width: 579px)'
-    ).matches;
-    input.autofocus = !nav.autofocus;
-  };
+  closest?.focus();
 }
 
 // An empty button gets the nine-dot grid by default.
@@ -257,10 +215,16 @@ export function createSurgeMenu(
     item
       .querySelector('.lucide-arrow-up-right')!
       .replaceWith(root.querySelector('template')!.content);
+    const visit = item.querySelector('.visit');
+    if (visit) {
+      visit.textContent = 'Back to studio';
+    }
     back.append(...item.childNodes);
     item.replaceWith(back);
   }
-  const prepareSearch = setupSearch(panel, nav);
+  nav.addEventListener('keydown', navigateProjects);
+  // Keep the host editor's shortcuts inactive while the dialog has focus.
+  panel.addEventListener('keydown', (event) => event.stopPropagation());
   doc.body.append(host);
 
   let active: AbortController | undefined = undefined;
@@ -297,7 +261,6 @@ export function createSurgeMenu(
     }
     // Give the dialog a stable focus target to restore on dismissal in Safari.
     button.focus({ preventScroll: true });
-    prepareSearch();
     panel.showModal();
     nav.scrollTop = 0;
     button.setAttribute('aria-expanded', 'true');
@@ -307,12 +270,6 @@ export function createSurgeMenu(
     const { signal } = active;
     const reposition = () => position(button, panel, options.align);
     reposition();
-    // Search changes the panel height, including when opening above a footer.
-    const resize = new view.ResizeObserver(reposition);
-    resize.observe(panel);
-    signal.addEventListener('abort', () => resize.disconnect(), { once: true });
-    view.visualViewport?.addEventListener('resize', reposition, { signal });
-    view.visualViewport?.addEventListener('scroll', reposition, { signal });
     view.addEventListener('resize', reposition, { signal });
     view.addEventListener('scroll', reposition, {
       capture: true,

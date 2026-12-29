@@ -449,7 +449,13 @@ async function verifyMenu(browser, kind) {
       );
       await expect(
         menu.locator('.project:has(.detail:visible) .name')
-      ).toHaveText(['Spark', 'Free Game Assets', 'Temploid', 'EV Native']);
+      ).toHaveText([
+        'Temploid',
+        'HUD',
+        'Spark',
+        'Free Game Assets',
+        'EV Native',
+      ]);
       await expect(
         menu.locator('.project:not(a, button[aria-current])')
       ).toHaveCount(0);
@@ -475,17 +481,15 @@ async function verifyMenu(browser, kind) {
         'data-project',
         'humans'
       );
-      const search = menu.getByRole('searchbox');
-      await search.fill('HUD');
+      await expect(menu.getByRole('searchbox')).toHaveCount(0);
       await expect(
-        menu.getByRole('navigation').getByRole('link')
+        menu.getByRole('link', { name: 'HUD', exact: true })
       ).toHaveAttribute('href', 'https://hud.surge.studio/');
-      // The full directory must still fit after resizing a filtered menu.
       await page.setViewportSize({ width: 1080, height });
-      await search.fill('');
       await expect(menu).toBeInViewport({ ratio: 1 });
-      await search.fill('humans');
-      await search.press('Enter');
+      await menu
+        .getByRole('button', { name: 'Return to Humans' })
+        .press('Enter');
       await expect(trigger).toBeFocused();
     }
     await checkHostDetection(page.locator('#symbol'), 640);
@@ -499,7 +503,7 @@ async function verifyMenu(browser, kind) {
     await page.getByRole('button', { name: 'Return to Spark' }).click();
     await expect(custom).toBeFocused();
     console.log(
-      `${kind} React and DOM project directory, search, host detection and trigger overrides passed.`
+      `${kind} React and DOM project directory, host detection and trigger overrides passed.`
     );
   } finally {
     await page.close();

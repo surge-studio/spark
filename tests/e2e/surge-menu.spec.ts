@@ -17,11 +17,7 @@ async function openDirectory(page: Page) {
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Surge projects' });
   await expect(dialog).toBeVisible();
-  return {
-    trigger,
-    dialog,
-    search: dialog.getByRole('searchbox', { name: 'Search projects' }),
-  };
+  return { trigger, dialog };
 }
 
 test('the project directory links every launch and returns to the existing edit', async ({
@@ -66,13 +62,23 @@ test('the project directory links every launch and returns to the existing edit'
   await open.click();
   const directory = dialog.getByRole('navigation');
   await expect(directory.getByRole('heading')).toHaveText([
-    '3D assets',
-    'Interface',
-    'More from Surge',
+    'Play',
+    'Create',
+    'Discover',
+  ]);
+  const sections = directory.getByRole('list');
+  await expect(sections).toHaveCount(3);
+  await expect(sections.first().locator('.name')).toHaveText(['Temploid']);
+  await expect(sections.nth(1).getByRole('listitem')).toHaveCount(12);
+  await expect(sections.last().locator('.name')).toHaveText([
+    'HUD',
+    'Spark',
+    'Free Game Assets',
+    'EV Native',
   ]);
   await expect(
-    directory.getByRole('list').first().getByRole('listitem')
-  ).toHaveCount(12);
+    directory.getByRole('link', { name: 'HUD', exact: true }).locator('.detail')
+  ).toHaveText('UI for games');
   await expect(directory.locator('.project .name')).toHaveText(
     ids.map((key) => projects[key].name)
   );
@@ -89,7 +95,7 @@ test('the project directory links every launch and returns to the existing edit'
     .filter((key) => key !== 'spark')
     .map((key) => projects[key].url);
   expect(links).toEqual(
-    [studio.url, ...urls].map((url) => [url, '_blank', true])
+    [...urls, studio.url].map((url) => [url, '_blank', true])
   );
   const back = dialog.getByRole('button', { name: 'Return to Spark' });
   await expect(back).toHaveAttribute('aria-current', 'location');
@@ -120,80 +126,79 @@ test('the project directory links every launch and returns to the existing edit'
   await expect(roughness).toHaveValue('74');
 });
 
-test('search narrows by name, description and group with keyboard access', async ({
+test('the arrow keys follow the desktop layout and Escape closes the menu', async ({
   page,
 }) => {
-  const { trigger, dialog, search } = await openDirectory(page);
-  await expect(search).toBeFocused();
-  const results = dialog.getByRole('navigation').getByRole('link');
-  const status = dialog.getByRole('status');
-  await search.fill('  CHARActer 3d ');
-  await expect(status).toHaveText('2 projects found');
-  await expect(results).toHaveCount(2);
-  await expect(dialog.locator('.detail:visible')).toHaveCount(0);
-  await search.press('ArrowDown');
-  await expect(dialog.getByRole('link', { name: 'Humans' })).toBeFocused();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { trigger, dialog } = await openDirectory(page);
+  const directory = dialog.getByRole('navigation');
+  await expect(directory).toBeFocused();
+  await expect(dialog.getByRole('searchbox')).toHaveCount(0);
+  await expect(dialog.locator('input')).toHaveCount(0);
+  async function move(key: string, name: string) {
+    await page.keyboard.press(key);
+    await expect(
+      directory.getByRole('link', { name, exact: true })
+    ).toBeFocused();
+  }
+  await move('ArrowDown', 'Temploid');
+  await move('ArrowRight', 'Skies');
+  await move('ArrowRight', 'Water');
+  await move('ArrowDown', 'Grass');
+  await move('ArrowLeft', 'Trees');
+  await move('ArrowLeft', 'HUD');
+  await move('End', 'EV Native');
+  await move('Home', 'Temploid');
+  await move('ArrowDown', 'HUD');
   await page.keyboard.press('ArrowDown');
-  await expect(dialog.getByRole('link', { name: 'Jellybeans' })).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(search).toHaveValue('');
-  await expect(search).toBeFocused();
-  await search.fill('3D assets');
-  await expect(results).toHaveCount(12);
-  await search.fill('Environment');
-  await expect(results).toHaveCount(6);
-  await search.fill('3D models');
-  await expect(results).toHaveCount(6);
-  await search.fill('armor');
-  await expect(results).toHaveAccessibleName('Armour');
-  await search.fill('Radio');
-  await expect(status).toHaveText('No projects found');
-  await expect(results).toHaveCount(0);
-  await search.press('Enter');
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Clear search' }).click();
-  await expect(search).toBeFocused();
-  await expect(results).toHaveCount(16);
-  await search.fill('spark');
-  await search.press('Enter');
+  await expect(
+    directory.getByRole('button', { name: 'Return to Spark' })
+  ).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await expect(search).toHaveValue('');
-  await expect(results).toHaveCount(16);
+  await expect(directory).toBeFocused();
   const scan = await new AxeBuilder({ page })
     .include('[data-surge-menu]')
     .analyze();
   expect(scan.violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
-test('the phone sheet keeps search in place and stays inside a shorter viewport', async ({
+test('the phone sheet keeps the close button visible while scrolling and reopens at the top', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const { dialog, search, trigger } = await openDirectory(page);
-  await expect(search).not.toBeFocused();
-  const top = (await search.boundingBox())!.y;
-  await search.fill('ui');
-  expect(Math.abs((await search.boundingBox())!.y - top)).toBeLessThan(1);
-  await expect(dialog.getByRole('status')).toHaveText('2 projects found');
-  await expect(dialog.locator('.detail:visible')).toHaveText([
-    'UI for creative tools',
-  ]);
+  const { dialog, trigger } = await openDirectory(page);
+  const first = dialog.getByRole('link', { name: 'Temploid' });
+  const last = dialog.getByRole('link', { name: 'EV Native' });
+  const close = dialog.getByRole('button', { name: 'Close projects' });
+  await page.keyboard.press('ArrowDown');
+  await expect(first).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(dialog.getByRole('link', { name: 'Skies' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog.getByRole('link', { name: 'Water' })).toBeFocused();
   await page.setViewportSize({ width: 390, height: 360 });
-  await search.fill('s');
   await expect(dialog).toBeInViewport({ ratio: 1 });
-  await search.press('ArrowUp');
-  await expect(
-    dialog.getByRole('navigation').getByRole('link').last()
-  ).toBeFocused();
-  await expect(search).toBeInViewport({ ratio: 1 });
-  await dialog.getByRole('button', { name: 'Close projects' }).click();
+  await page.keyboard.press('End');
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(first).not.toBeInViewport();
+  await expect(close).toBeInViewport({ ratio: 1 });
+  await close.click();
   await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await expect(last).not.toBeInViewport();
 });
 
 for (const [width, height] of [
   [320, 568],
+  [375, 667],
   [390, 844],
   [580, 390],
   [646, 720],
@@ -232,7 +237,13 @@ for (const [width, height] of [
     expect(metrics.x).toBe(0);
     expect(metrics.y).toBe(0);
     expect(metrics.clipped).toEqual([]);
-    expect(metrics.subtitles).toEqual(['spark', 'assets', 'temploid', 'ev']);
+    expect(metrics.subtitles).toEqual([
+      'temploid',
+      'hud',
+      'spark',
+      'assets',
+      'ev',
+    ]);
     expect(metrics.heights).toHaveLength(17);
     expect(Math.min(...metrics.heights)).toBeGreaterThanOrEqual(44);
     await (width < 580

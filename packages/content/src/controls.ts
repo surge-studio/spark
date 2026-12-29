@@ -148,7 +148,7 @@ export const controls = {
   ),
   'surge-menu': control(
     `<SurgeMenu current="spark" align="start" />`,
-    'Open the nine-dot grid to browse by group or search by name and description. Try “characters” to find Humans and Jellybeans. Use the up and down arrows to choose a result and Enter to open it. Escape clears a search or closes the menu. Choosing the current project keeps the open edit. Other destinations open in new tabs. For a plain DOM button, import createSurgeMenu from @surge-studio/spark/surge-menu-controller, call createSurgeMenu(button, options) and destroy the controller on unmount.',
+    'Open the nine-dot grid to browse Play, Create and Discover. Use the arrow keys to move between projects, Enter to open one and Escape to close the menu. Choosing the current project keeps the open edit. Other destinations open in new tabs. For a plain DOM button, import createSurgeMenu from @surge-studio/spark/surge-menu-controller, call createSurgeMenu(button, options) and destroy the controller on unmount.',
     [
       'current',
       'ProjectId',

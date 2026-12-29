@@ -13,11 +13,11 @@ The bottom bar switches between six sites, seven trigger examples and desktop or
 
 ## Directory and theme
 
-The **3D assets** group pairs 12 tools in two columns. **Interface** contains HUD and Spark. **More from Surge** links to Free Game Assets, Temploid and EV Native. The studio wordmark opens the studio homepage.
+**Play** opens Temploid. **Create** pairs 12 asset tools in two columns. **Discover** links to HUD, Spark, Free Game Assets and EV Native. The studio wordmark opens the studio homepage.
 
-Only Spark and the three websites show subtitles. In [projects.ts](projects.ts), set `showSummary` to display a project’s description. All descriptions remain searchable and available to screen readers on links. The terms “environment” and “models” still find their respective tools.
+HUD, Spark and the three websites show subtitles. In [projects.ts](projects.ts), set `showSummary` to display a project’s description. Screen readers can access descriptions on all project links.
 
-Search matches the start of words in names, descriptions, group headings and optional keywords. For example, “3D characters” finds Humans and Jellybeans. Press Enter to open the first match or use the up and down arrow keys to focus a result first. Escape clears a search, then closes the menu. On touch devices, tap the search field to bring up the keyboard.
+Use the arrow keys to move through the visible rows and columns. Home and End focus the first and last projects. Tab follows the section order and reaches the studio link. Press Enter to open a project or Escape to close the menu. On phones the studio link and close button stay above the list as you scroll.
 
 The panel uses scoped styles and embedded Inter. It reads shadcn CSS colours such as `--popover`, `--popover-foreground`, `--accent` and `--border` from the document and falls back to neutral dark greys. Use `panelClassName` to apply a workspace’s theme class to the panel mounted under `document.body`. The trigger inherits its surrounding text colour.
 
@@ -93,4 +93,4 @@ Set `label` to supply an accessible name. Positioning is automatic, with optiona
 
 The menu matches the page’s exact hostname against the directory. Set `current` to a [project ID](projects.ts) to override the match or mark a project on a preview domain. Unrecognised hosts have no selection by default. The current project has a check mark. Selecting it closes the menu and restores focus without loading another page. Other destinations open in new tabs.
 
-Edit [projects.ts](projects.ts) to update names, descriptions, keywords, order and destinations. Give each entry its canonical HTTPS URL and exactly one group. Run `pnpm registry:build` and `pnpm library:build` in the Spark root to refresh both install paths. The standalone preview has its own build step above.
+Edit [projects.ts](projects.ts) to update names, descriptions, order and destinations. Give each entry its canonical HTTPS URL and exactly one group. Run `pnpm registry:build` and `pnpm library:build` in the Spark root to refresh both install paths. The standalone preview has its own build step above.

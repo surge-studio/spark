@@ -157,7 +157,7 @@ Panels mounted under `document.body` inherit the document theme. To match a scop
 
 ### Project switcher and logo
 
-[The site and editor header](apps/docs/components/navigation/spark-brand.tsx) pairs two independent controls. `<SurgeMenu current="spark" />` opens the searchable project directory from a nine-dot grid. The adjacent home link carries Spark’s filled Lucide `Zap` and name. The host owns its home URL, icon and title.
+[The site and editor header](apps/docs/components/navigation/spark-brand.tsx) pairs two independent controls. `<SurgeMenu current="spark" />` opens the project directory from a nine-dot grid. The adjacent home link carries Spark’s filled Lucide `Zap` and name. The host owns its home URL, icon and title.
 
 SurgeMenu matches the page’s exact hostname against the [directory](experiments/surge-projects/projects.ts). Pass `current` to override that match, including on localhost, preview URLs and custom domains. Choosing the current project returns to the open edit. Other destinations open in new tabs.
 
