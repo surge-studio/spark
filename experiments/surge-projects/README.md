@@ -13,7 +13,9 @@ The bottom bar switches between six sites, seven trigger examples and desktop or
 
 ## Directory and theme
 
-Environment, 3D models and Interface group the creative tools by task. More from Surge keeps the other destinations together. The studio wordmark opens the studio homepage. Small screens show names and icons in two columns. Link descriptions remain available to assistive technology.
+The **3D assets** group pairs 12 tools in two columns. **Interface** contains HUD and Spark. **More from Surge** links to Free Game Assets, Temploid and EV Native. The studio wordmark opens the studio homepage.
+
+Only Spark and the three websites show subtitles. In [projects.ts](projects.ts), set `showSummary` to display a project’s description. All descriptions remain searchable and available to screen readers on links. The terms “environment” and “models” still find their respective tools.
 
 Search matches the start of words in names, descriptions, group headings and optional keywords. For example, “3D characters” finds Humans and Jellybeans. Press Enter to open the first match or use the up and down arrow keys to focus a result first. Escape clears a search, then closes the menu. On touch devices, tap the search field to bring up the keyboard.
 

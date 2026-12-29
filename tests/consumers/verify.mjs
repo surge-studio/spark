@@ -448,6 +448,9 @@ async function verifyMenu(browser, kind) {
         ids.map((id) => projects[id].name)
       );
       await expect(
+        menu.locator('.project:has(.detail:visible) .name')
+      ).toHaveText(['Spark', 'Free Game Assets', 'Temploid', 'EV Native']);
+      await expect(
         menu.locator('.project:not(a, button[aria-current])')
       ).toHaveCount(0);
       const back = menu.getByRole('button', { name: `Return to ${current}` });

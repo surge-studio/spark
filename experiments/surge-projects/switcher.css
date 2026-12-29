@@ -17,7 +17,7 @@ dialog {
   inset: var(--y, 12px) auto auto var(--x, 12px);
   margin: 0;
   padding: 0;
-  width: 760px;
+  width: 622px;
   max-width: calc(100% - 24px);
   max-height: calc(100dvh - 24px);
   border: 1px solid var(--line);
@@ -141,24 +141,27 @@ input::placeholder {
 nav {
   outline: none;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(204px, 1fr);
+  grid-template-columns: minmax(0, 1fr) 250px;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
 section {
-  padding: 14px 10px 10px;
+  padding: 12px 10px 8px;
+}
+nav:not(.filtered) section:first-of-type ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (min-width: 580px) {
-  nav:not(.filtered) section:nth-child(-n + 2) {
+  nav:not(.filtered) section:first-of-type {
     display: flex;
     flex-direction: column;
     grid-row: span 2;
     border-right: 1px solid var(--line);
   }
-  ul {
+  nav:not(.filtered) section:first-of-type ul {
     flex: 1;
-    align-content: space-between;
+    grid-auto-rows: 1fr;
   }
   nav:not(.filtered) section:last-of-type {
     border-top: 1px solid var(--line);
@@ -185,7 +188,8 @@ ul {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 54px;
+  height: 100%;
+  min-height: 44px;
   padding: 6px 10px;
   gap: 8px;
   border-radius: 9px;
@@ -210,7 +214,7 @@ a.project:is(:hover, :focus-visible),
   display: block;
   font-weight: 520;
 }
-.detail {
+.detail:not([hidden]) {
   display: block;
   margin-top: 1px;
   color: var(--subtle);
@@ -229,13 +233,6 @@ a.project:is(:hover, :focus-visible),
 .project:is(:hover, :focus-visible) .lucide-arrow-up-right {
   visibility: visible;
 }
-nav:not(.filtered) section:last-of-type .project {
-  min-height: 44px;
-}
-nav:not(.filtered) section:last-of-type .detail {
-  display: none;
-}
-
 /* Filter results keep their original links and tab order. */
 nav.filtered {
   display: block;
@@ -305,17 +302,12 @@ nav.filtered {
   }
 }
 
-/* Short windows and phones keep full-size targets and concise names. */
-@media (max-width: 759px), (max-height: 480px) {
+@media (max-width: 645px), (max-height: 420px) {
   section {
     padding: 10px 6px 6px;
   }
-  nav:not(.filtered) .detail {
-    display: none;
-  }
   .project {
     padding-inline: 8px;
-    min-height: 46px;
     font-size: 14px;
   }
   .project-icon {
@@ -343,9 +335,6 @@ nav.filtered {
   dialog::backdrop {
     background: rgb(0 0 0 / 36%);
   }
-  .toolbar {
-    padding: 6px 10px;
-  }
   input {
     font-size: 16px;
   }
@@ -372,8 +361,8 @@ nav.filtered {
   h2 {
     margin-bottom: 4px;
   }
-  ul {
-    grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr);
+  nav:not(.filtered) section:nth-of-type(2) ul {
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr);
   }
   .project {
     min-height: 48px;
@@ -382,9 +371,6 @@ nav.filtered {
   }
   nav.filtered {
     height: var(--list-height);
-  }
-  .filtered ul {
-    grid-template-columns: minmax(0, 1fr);
   }
   .filtered .text {
     display: block;
@@ -421,12 +407,12 @@ nav.filtered {
     }
   }
 }
-@media (max-height: 444px), (max-width: 579px) and (max-height: 684px) {
+@media (max-height: 420px), (max-width: 579px) and (max-height: 710px) {
   .toolbar {
     padding-block: 2px;
   }
   section {
-    padding-block: 3px;
+    padding-block: 2px;
   }
   h2 {
     margin-bottom: 0;

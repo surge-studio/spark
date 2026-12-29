@@ -55,7 +55,6 @@ test('the project directory links every launch and returns to the existing edit'
     'Free Game Assets': 'https://www.freegameassets.com/',
     Temploid: 'https://temploid.com/',
     'EV Native': 'https://www.evnative.com/',
-    Radio: 'https://radio.surge.studio/',
   });
   await page.goto('/editor');
   await page.getByRole('button', { name: 'Open editor', exact: true }).click();
@@ -66,7 +65,14 @@ test('the project directory links every launch and returns to the existing edit'
   const dialog = page.getByRole('dialog', { name: 'Surge projects' });
   await open.click();
   const directory = dialog.getByRole('navigation');
-  await expect(directory.getByRole('heading')).toHaveText(Object.keys(groups));
+  await expect(directory.getByRole('heading')).toHaveText([
+    '3D assets',
+    'Interface',
+    'More from Surge',
+  ]);
+  await expect(
+    directory.getByRole('list').first().getByRole('listitem')
+  ).toHaveCount(12);
   await expect(directory.locator('.project .name')).toHaveText(
     ids.map((key) => projects[key].name)
   );
@@ -101,7 +107,9 @@ test('the project directory links every launch and returns to the existing edit'
   );
   await open.click();
   const skies = dialog.getByRole('link', { name: 'Skies', exact: true });
-  await expect(skies).toHaveAccessibleDescription(/Opens in a new tab/u);
+  await expect(skies).toHaveAccessibleDescription(
+    /Clouds, weather and light.*Opens in a new tab/u
+  );
   const opened = page.waitForEvent('popup');
   await skies.click();
   const popup = await opened;
@@ -122,6 +130,7 @@ test('search narrows by name, description and group with keyboard access', async
   await search.fill('  CHARActer 3d ');
   await expect(status).toHaveText('2 projects found');
   await expect(results).toHaveCount(2);
+  await expect(dialog.locator('.detail:visible')).toHaveCount(0);
   await search.press('ArrowDown');
   await expect(dialog.getByRole('link', { name: 'Humans' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
@@ -129,23 +138,28 @@ test('search narrows by name, description and group with keyboard access', async
   await page.keyboard.press('Escape');
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
+  await search.fill('3D assets');
+  await expect(results).toHaveCount(12);
   await search.fill('Environment');
+  await expect(results).toHaveCount(6);
+  await search.fill('3D models');
   await expect(results).toHaveCount(6);
   await search.fill('armor');
   await expect(results).toHaveAccessibleName('Armour');
-  await search.fill('no such project');
+  await search.fill('Radio');
   await expect(status).toHaveText('No projects found');
+  await expect(results).toHaveCount(0);
   await search.press('Enter');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Clear search' }).click();
   await expect(search).toBeFocused();
-  await expect(results).toHaveCount(17);
+  await expect(results).toHaveCount(16);
   await search.fill('spark');
   await search.press('Enter');
   await expect(trigger).toBeFocused();
   await trigger.click();
   await expect(search).toHaveValue('');
-  await expect(results).toHaveCount(17);
+  await expect(results).toHaveCount(16);
   const scan = await new AxeBuilder({ page })
     .include('[data-surge-menu]')
     .analyze();
@@ -163,6 +177,9 @@ test('the phone sheet keeps search in place and stays inside a shorter viewport'
   await search.fill('ui');
   expect(Math.abs((await search.boundingBox())!.y - top)).toBeLessThan(1);
   await expect(dialog.getByRole('status')).toHaveText('2 projects found');
+  await expect(dialog.locator('.detail:visible')).toHaveText([
+    'UI for creative tools',
+  ]);
   await page.setViewportSize({ width: 390, height: 360 });
   await search.fill('s');
   await expect(dialog).toBeInViewport({ ratio: 1 });
@@ -178,6 +195,8 @@ test('the phone sheet keeps search in place and stays inside a shorter viewport'
 for (const [width, height] of [
   [320, 568],
   [390, 844],
+  [580, 390],
+  [646, 720],
   [760, 800],
   [768, 1024],
   [844, 390],
@@ -193,6 +212,11 @@ for (const [width, height] of [
     const metrics = await dialog.getByRole('navigation').evaluate((nav) => ({
       x: nav.scrollWidth - nav.clientWidth,
       y: nav.scrollHeight - nav.clientHeight,
+      subtitles: [...nav.querySelectorAll('.detail')]
+        .filter((label) => label.clientHeight > 0)
+        .map((label) =>
+          label.closest('[data-project]')?.getAttribute('data-project')
+        ),
       clipped: [...nav.querySelectorAll('.name, .detail')]
         .filter(
           (label) =>
@@ -208,7 +232,8 @@ for (const [width, height] of [
     expect(metrics.x).toBe(0);
     expect(metrics.y).toBe(0);
     expect(metrics.clipped).toEqual([]);
-    expect(metrics.heights).toHaveLength(18);
+    expect(metrics.subtitles).toEqual(['spark', 'assets', 'temploid', 'ev']);
+    expect(metrics.heights).toHaveLength(17);
     expect(Math.min(...metrics.heights)).toBeGreaterThanOrEqual(44);
     await (width < 580
       ? dialog.getByRole('button', { name: 'Close projects' }).click()

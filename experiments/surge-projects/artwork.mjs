@@ -55,14 +55,14 @@ function escapeHtml(text) {
 }
 
 function project(id, group) {
-  const { name, icon, url, summary, keywords = '' } = projects[id];
+  const { name, icon, url, summary, showSummary, keywords = '' } = projects[id];
   if (!url?.startsWith('https://')) {
     throw new Error(`Missing public URL for ${id}`);
   }
   return `<li data-keywords="${escapeHtml(`${group} ${keywords}`.trim())}"><a class="project" data-project="${id}" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-labelledby="name-${id}" aria-describedby="detail-${id} external">
     ${glyph(icon, { className: 'project-icon', 'aria-hidden': true, fill: id === 'spark' ? 'currentColor' : 'none' })}
     <span class="text"><span class="name" id="name-${id}">${escapeHtml(name)}</span>
-    <span class="detail" id="detail-${id}">${escapeHtml(summary)}</span></span>
+    <span class="detail" id="detail-${id}"${showSummary ? '' : ' hidden'}>${escapeHtml(summary)}</span></span>
     ${glyph('ArrowUpRight', { 'aria-hidden': true })}
   </a></li>`;
 }
