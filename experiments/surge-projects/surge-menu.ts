@@ -5,6 +5,7 @@ import type { ProjectId } from './projects.js';
 export type { ProjectId } from './projects.js';
 
 export interface SurgeMenuOptions {
+  /** Override the project inferred from the page's exact hostname. */
   current?: ProjectId;
   /** Defaults to the nine-dot grid. `dots` adds an ellipsis to the studio symbol. */
   trigger?: 'grid' | 'symbol' | 'dots' | 'fold' | 'wordmark';
@@ -45,6 +46,13 @@ function position(
 ) {
   const view = button.ownerDocument.defaultView!;
   if (view.matchMedia('(max-width: 579px)').matches) {
+    // On phones the software keyboard can cover part of the layout viewport.
+    const viewport = view.visualViewport;
+    if (viewport && viewport.scale === 1) {
+      const bottom = view.innerHeight - viewport.height - viewport.offsetTop;
+      panel.style.setProperty('--bottom', `${Math.max(0, bottom)}px`);
+      panel.style.setProperty('--available', `${viewport.height}px`);
+    }
     return;
   }
   const edge = 12;
@@ -81,6 +89,95 @@ function position(
       ' '
     )
   );
+}
+
+function setupSearch(panel: HTMLDialogElement, nav: HTMLElement) {
+  const input = panel.querySelector('input')!;
+  const clear = panel.querySelector<HTMLButtonElement>('.clear')!;
+  const status = panel.querySelector<HTMLElement>('[role="status"]')!;
+  const projects = [...nav.querySelectorAll('li')].map((row) => ({
+    row,
+    action: row.querySelector<HTMLElement>('.project')!,
+    words: `${row.dataset.keywords} ${row.textContent}`
+      .toLowerCase()
+      .split(/[\s,-]+/u),
+  }));
+  let matches = projects;
+
+  function filter() {
+    const query = input.value.trim().toLowerCase();
+    const terms = query.split(/[\s-]+/u);
+    if (query && !nav.classList.contains('filtered')) {
+      nav.style.setProperty('--list-height', `${nav.offsetHeight}px`);
+    }
+    matches = projects.filter(({ row, words }) => {
+      const match = terms.every((term) =>
+        words.some((word) => word.startsWith(term))
+      );
+      row.hidden = !match;
+      return match;
+    });
+    nav.classList.toggle('filtered', Boolean(query));
+    nav.scrollTop = 0;
+    clear.hidden = !input.value;
+    status.classList.toggle('empty', !matches.length);
+    const count =
+      matches.length === 1 ? '1 project' : `${matches.length} projects`;
+    status.textContent = query ? `${count} found` : '';
+    if (!matches.length) {
+      status.textContent = 'No projects found';
+    }
+  }
+  function resetSearch() {
+    input.value = '';
+    filter();
+  }
+  function clearSearch() {
+    resetSearch();
+    input.focus();
+  }
+  input.addEventListener('input', filter);
+  clear.addEventListener('click', clearSearch);
+  panel.addEventListener('cancel', (event) => {
+    if (input.value) {
+      event.preventDefault();
+      clearSearch();
+    }
+  });
+  panel.addEventListener('keydown', (event) => {
+    // Keep editor shortcuts away from the search field inside the shadow root.
+    event.stopPropagation();
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    const { key, target } = event;
+    if (target === input && key === 'Enter' && input.value.trim()) {
+      event.preventDefault();
+      matches[0]?.action.click();
+      return;
+    }
+    if (key !== 'ArrowDown' && key !== 'ArrowUp') {
+      return;
+    }
+    const index = matches.findIndex(({ action }) => action === target);
+    if (index === -1 && target !== input && target !== nav) {
+      return;
+    }
+    event.preventDefault();
+    const previous = index === -1 ? matches.length - 1 : index - 1;
+    const next = key === 'ArrowDown' ? index + 1 : previous;
+    (matches[next]?.action ?? input).focus();
+  });
+  return () => {
+    if (input.value) {
+      resetSearch();
+    }
+    // Leave the software keyboard closed until a touch user requests search.
+    nav.autofocus = panel.ownerDocument.defaultView!.matchMedia(
+      '(pointer: coarse), (max-width: 579px)'
+    ).matches;
+    input.autofocus = !nav.autofocus;
+  };
 }
 
 // An empty button gets the nine-dot grid by default.
@@ -142,24 +239,28 @@ export function createSurgeMenu(
   const panel = root.querySelector('dialog')!;
   const nav = root.querySelector('nav')!;
   // The current project returns to the open editor, even on a modified click.
-  const item = [...root.querySelectorAll<HTMLElement>('[data-project]')].find(
-    (element) => element.dataset.project === options.current
+  const item = [
+    ...root.querySelectorAll<HTMLAnchorElement>('a[data-project]'),
+  ].find((link) =>
+    options.current
+      ? link.dataset.project === options.current
+      : link.hostname === doc.location.hostname
   );
   if (item) {
     const back = doc.createElement('button');
     back.type = 'button';
     back.className = item.className;
-    back.dataset.project = options.current;
+    back.dataset.project = item.dataset.project;
     back.setAttribute('aria-current', 'location');
     const name = item.querySelector('.name')?.textContent ?? 'Surge Studio';
     back.setAttribute('aria-label', `Return to ${name}`);
-    const visit = item.querySelector('.visit');
-    if (visit) {
-      visit.textContent = 'Back to studio';
-    }
+    item
+      .querySelector('.lucide-arrow-up-right')!
+      .replaceWith(root.querySelector('template')!.content);
     back.append(...item.childNodes);
     item.replaceWith(back);
   }
+  const prepareSearch = setupSearch(panel, nav);
   doc.body.append(host);
 
   let active: AbortController | undefined = undefined;
@@ -196,6 +297,7 @@ export function createSurgeMenu(
     }
     // Give the dialog a stable focus target to restore on dismissal in Safari.
     button.focus({ preventScroll: true });
+    prepareSearch();
     panel.showModal();
     nav.scrollTop = 0;
     button.setAttribute('aria-expanded', 'true');
@@ -205,6 +307,12 @@ export function createSurgeMenu(
     const { signal } = active;
     const reposition = () => position(button, panel, options.align);
     reposition();
+    // Search changes the panel height, including when opening above a footer.
+    const resize = new view.ResizeObserver(reposition);
+    resize.observe(panel);
+    signal.addEventListener('abort', () => resize.disconnect(), { once: true });
+    view.visualViewport?.addEventListener('resize', reposition, { signal });
+    view.visualViewport?.addEventListener('scroll', reposition, { signal });
     view.addEventListener('resize', reposition, { signal });
     view.addEventListener('scroll', reposition, {
       capture: true,
@@ -243,7 +351,7 @@ export function createSurgeMenu(
   panel.addEventListener('click', (event) => {
     if (
       event.target === panel ||
-      (event.target as Element).closest('a, button')
+      (event.target as Element).closest('[data-project], .close')
     ) {
       close();
     }

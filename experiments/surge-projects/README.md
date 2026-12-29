@@ -2,7 +2,7 @@
 
 [Open the interactive preview](../../qa-artifacts/surge-switcher/surge-menu.html) directly in a browser. It starts with the nine-dot grid on Temploid. Click the grid or press Enter to open the menu. Choose Reveal to try the original Surge symbol and chevron.
 
-The bottom bar switches between six sites, seven trigger examples and desktop or phone sizes. The menu stays open or closed as you switch sites or screen sizes. The menu is live over screenshot backgrounds. Selecting a project with a captured scene switches the preview in place. Skies and Radio open their public sites in new tabs.
+The bottom bar switches between six sites, seven trigger examples and desktop or phone sizes. The menu stays open or closed as you switch sites or screen sizes. Selecting a project with a captured scene switches the preview in place. Other destinations open in new tabs.
 
 ## Placement
 
@@ -13,7 +13,9 @@ The bottom bar switches between six sites, seven trigger examples and desktop or
 
 ## Directory and theme
 
-Create, Resources and Explore group the live projects. Each row shows the name, a short description and an arrow for a new tab. The current project has a check mark and returns to the open workspace. Only published projects belong in the menu. Short screens prioritise project names and keep the descriptions available to assistive technology on links.
+Environment, 3D models and Interface group the creative tools by task. More from Surge keeps the other destinations together. The studio wordmark opens the studio homepage. Small screens show names and icons in two columns. Link descriptions remain available to assistive technology.
+
+Search matches the start of words in names, descriptions, group headings and optional keywords. For example, “3D characters” finds Humans and Jellybeans. Press Enter to open the first match or use the up and down arrow keys to focus a result first. Escape clears a search, then closes the menu. On touch devices, tap the search field to bring up the keyboard.
 
 The panel uses scoped styles and embedded Inter. It reads shadcn CSS colours such as `--popover`, `--popover-foreground`, `--accent` and `--border` from the document and falls back to neutral dark greys. Use `panelClassName` to apply a workspace’s theme class to the panel mounted under `document.body`. The trigger inherits its surrounding text colour.
 
@@ -85,8 +87,8 @@ The motion respects the device’s reduced motion preference.
 
 Inside a `<footer>` or `role="contentinfo"` container the logos stay still and chevron-free. For a custom footer or server-rendered logo, use `chevron={false}` in React or `chevron: false` in TypeScript. The grid always appears alone.
 
-Set `label` to supply an accessible name. Positioning is automatic, with optional `align` values of `start`, `center` and `end`. Near the footer the panel opens upward. On phones it becomes a bottom sheet. Escape and outside clicks dismiss it and focus returns to the trigger.
+Set `label` to supply an accessible name. Positioning is automatic, with optional `align` values of `start`, `center` and `end`. Near the footer the panel opens upward. On phones it becomes a bottom sheet. Dismissing the menu returns focus to the trigger.
 
-Set `current` to a [project ID](projects.ts) to mark the current project. Selecting it closes the menu and restores focus without loading another page. Other destinations open in new tabs.
+The menu matches the page’s exact hostname against the directory. Set `current` to a [project ID](projects.ts) to override the match or mark a project on a preview domain. Unrecognised hosts have no selection by default. The current project has a check mark. Selecting it closes the menu and restores focus without loading another page. Other destinations open in new tabs.
 
-Edit [projects.ts](projects.ts) to update names, descriptions, order and destinations. Add a project after its public launch, with a verified HTTPS URL and exactly one group. Omit `current` in a tool that has not launched. Run `pnpm registry:build` and `pnpm library:build` in the Spark root to refresh both install paths. The standalone preview has its own build step above.
+Edit [projects.ts](projects.ts) to update names, descriptions, keywords, order and destinations. Give each entry its canonical HTTPS URL and exactly one group. Run `pnpm registry:build` and `pnpm library:build` in the Spark root to refresh both install paths. The standalone preview has its own build step above.

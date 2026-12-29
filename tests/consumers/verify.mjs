@@ -17,6 +17,7 @@ import { pathToFileURL } from 'node:url';
 
 import { chromium, expect } from '@playwright/test';
 
+import { groups, projects } from '../../experiments/surge-projects/projects.ts';
 import { exampleSource } from '../../packages/content/src/example-source.ts';
 
 const workspace = resolve(import.meta.dirname, '../..');
@@ -415,9 +416,14 @@ async function verifyMenu(browser, kind) {
   });
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   try {
-    await page.setContent(
-      '<main></main><button id="plain"></button><button id="symbol"></button>'
+    // Exercise host detection without making a request to a launch domain.
+    await page.route('https://humans.surge.studio/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<main></main><button id="plain"></button><footer style="position:fixed;bottom:8px"><button id="symbol"></button></footer>',
+      })
     );
+    await page.goto('https://humans.surge.studio/editor');
     await page.addScriptTag({ content: outputFiles[0].text });
     await expect(
       page.getByRole('button', { name: 'Original' }).locator('.symbol')
@@ -435,21 +441,12 @@ async function verifyMenu(browser, kind) {
       await trigger.click();
       const menu = page.getByRole('dialog');
       await expect(menu).toBeVisible();
-      await expect(menu.getByRole('heading')).toHaveText([
-        'Create',
-        'Resources',
-        'Explore',
-      ]);
-      await expect(menu.getByRole('link')).toHaveCount(7);
-      await expect(menu.locator('.project .name')).toHaveText([
-        'Jellybeans',
-        'Skies',
-        'Spark',
-        'Free Game Assets',
-        'Temploid',
-        'EV Native',
-        'Radio',
-      ]);
+      const ids = Object.values(groups).flat();
+      await expect(menu.getByRole('heading')).toHaveText(Object.keys(groups));
+      await expect(menu.getByRole('link')).toHaveCount(ids.length);
+      await expect(menu.locator('.project .name')).toHaveText(
+        ids.map((id) => projects[id].name)
+      );
       await expect(
         menu.locator('.project:not(a, button[aria-current])')
       ).toHaveCount(0);
@@ -468,13 +465,38 @@ async function verifyMenu(browser, kind) {
     }
     await checkTrigger(triggers.first(), 'Surge Studio');
     await checkTrigger(triggers.last(), 'Jellybeans');
+    async function checkHostDetection(trigger, height) {
+      await trigger.click();
+      const menu = page.getByRole('dialog');
+      await expect(menu.locator('[aria-current]')).toHaveAttribute(
+        'data-project',
+        'humans'
+      );
+      const search = menu.getByRole('searchbox');
+      await search.fill('HUD');
+      await expect(
+        menu.getByRole('navigation').getByRole('link')
+      ).toHaveAttribute('href', 'https://hud.surge.studio/');
+      // The full directory must still fit after resizing a filtered menu.
+      await page.setViewportSize({ width: 1080, height });
+      await search.fill('');
+      await expect(menu).toBeInViewport({ ratio: 1 });
+      await search.fill('humans');
+      await search.press('Enter');
+      await expect(trigger).toBeFocused();
+    }
+    await checkHostDetection(page.locator('#symbol'), 640);
+    await checkHostDetection(
+      page.getByRole('button', { name: 'Original' }),
+      800
+    );
     const custom = page.getByRole('button', { name: 'More from Surge' });
     await expect(custom).toHaveClass('custom');
     await custom.click();
     await page.getByRole('button', { name: 'Return to Spark' }).click();
     await expect(custom).toBeFocused();
     console.log(
-      `${kind} React and DOM grid defaults, current projects, dismissal and symbol override passed.`
+      `${kind} React and DOM project directory, search, host detection and trigger overrides passed.`
     );
   } finally {
     await page.close();

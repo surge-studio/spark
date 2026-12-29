@@ -157,7 +157,9 @@ Panels mounted under `document.body` inherit the document theme. To match a scop
 
 ### Project switcher and logo
 
-[The site and editor header](apps/docs/components/navigation/spark-brand.tsx) pairs two independent controls. `<SurgeMenu current="spark" />` opens the directory from a nine-dot grid. The adjacent home link carries Spark’s filled Lucide `Zap` and name. Choosing the current project closes the menu and preserves the open edit. Other destinations open in new tabs. The host owns its home URL, icon and title. Only live projects with HTTPS links appear in the directory. Omit `current` until a tool is listed.
+[The site and editor header](apps/docs/components/navigation/spark-brand.tsx) pairs two independent controls. `<SurgeMenu current="spark" />` opens the searchable project directory from a nine-dot grid. The adjacent home link carries Spark’s filled Lucide `Zap` and name. The host owns its home URL, icon and title.
+
+SurgeMenu matches the page’s exact hostname against the [directory](experiments/surge-projects/projects.ts). Pass `current` to override that match, including on localhost, preview URLs and custom domains. Choosing the current project returns to the open edit. Other destinations open in new tabs.
 
 The original animated studio symbol remains available with `trigger="symbol"` or `trigger="fold"`. The `dots` option is the studio symbol with an ellipsis. The standard trigger is the dot grid.
 

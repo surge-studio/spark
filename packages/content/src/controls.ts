@@ -148,11 +148,11 @@ export const controls = {
   ),
   'surge-menu': control(
     `<SurgeMenu current="spark" align="start" />`,
-    'The nine-dot grid opens the project switcher as a panel or a phone sheet. Set current to return to the open workspace. Other destinations open in new tabs. Keep the project home link beside the grid. For a plain DOM button, import createSurgeMenu from @surge-studio/spark/surge-menu-controller, call createSurgeMenu(button, options) and destroy the controller on unmount.',
+    'Open the nine-dot grid to browse by group or search by name and description. Try “characters” to find Humans and Jellybeans. Use the up and down arrows to choose a result and Enter to open it. Escape clears a search or closes the menu. Choosing the current project keeps the open edit. Other destinations open in new tabs. For a plain DOM button, import createSurgeMenu from @surge-studio/spark/surge-menu-controller, call createSurgeMenu(button, options) and destroy the controller on unmount.',
     [
       'current',
       'ProjectId',
-      'Mark the current published project. Omit this prop in a tool that has not launched.',
+      'Override the exact hostname match with a project ID such as “humans” or “hud”. Useful on localhost and preview domains.',
     ],
     [
       'trigger',

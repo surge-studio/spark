@@ -54,35 +54,42 @@ function escapeHtml(text) {
     .replaceAll('"', '&quot;');
 }
 
-function project(id) {
-  const { name, icon, url, summary } = projects[id];
+function project(id, group) {
+  const { name, icon, url, summary, keywords = '' } = projects[id];
   if (!url?.startsWith('https://')) {
     throw new Error(`Missing public URL for ${id}`);
   }
-  return `<li><a class="project" data-project="${id}" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-labelledby="name-${id}" aria-describedby="detail-${id} external">
-    ${glyph(icon, { className: 'project-icon', 'aria-hidden': true })}
+  return `<li data-keywords="${escapeHtml(`${group} ${keywords}`.trim())}"><a class="project" data-project="${id}" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-labelledby="name-${id}" aria-describedby="detail-${id} external">
+    ${glyph(icon, { className: 'project-icon', 'aria-hidden': true, fill: id === 'spark' ? 'currentColor' : 'none' })}
     <span class="text"><span class="name" id="name-${id}">${escapeHtml(name)}</span>
     <span class="detail" id="detail-${id}">${escapeHtml(summary)}</span></span>
-    ${glyph('ArrowUpRight')}
-    ${glyph('Check')}
+    ${glyph('ArrowUpRight', { 'aria-hidden': true })}
   </a></li>`;
 }
 
 const sections = Object.entries(groups).map(
   ([name, ids]) =>
-    `<section><h2>${escapeHtml(name)}</h2><ul role="list">${ids.map(project).join('')}</ul></section>`
+    `<section><h2>${escapeHtml(name)}</h2><ul role="list">${ids.map((id) => project(id, name)).join('')}</ul></section>`
 );
 const panelMarkup = `<style>${file('switcher.css')}</style>
   <dialog aria-label="Surge projects" closedby="any">
     <span hidden id="external">Opens in a new tab.</span>
-    <nav aria-label="Projects" tabindex="-1" autofocus>${sections.join('')}</nav>
-    <div class="studio-bar">
-    <a class="studio" data-project="${studio.id}" href="${escapeHtml(studio.url)}" target="_blank" rel="noopener" aria-label="Visit ${escapeHtml(studio.name)}" aria-describedby="external">
-      ${wordmark}
-      <span class="visit">Visit studio ${glyph('ArrowUpRight')}</span>
-    </a>
-    <button type="button" class="close" aria-label="Close projects">${glyph('X')}</button>
+    <div class="toolbar">
+      <div class="search">
+        ${glyph('Search', { 'aria-hidden': true })}
+        <input type="text" role="searchbox" aria-label="Search projects" placeholder="Search projects" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="projects">
+        <button type="button" class="clear" aria-label="Clear search" hidden>${glyph('CircleX')}</button>
+      </div>
+      <a class="studio" data-project="${studio.id}" href="${escapeHtml(studio.url)}" target="_blank" rel="noopener" aria-label="Visit ${escapeHtml(studio.name)}" aria-describedby="external">
+        ${wordmark} ${glyph('ArrowUpRight', { 'aria-hidden': true })}
+      </a>
+      <button type="button" class="close" aria-label="Close projects">${glyph('X')}</button>
     </div>
+    <nav id="projects" aria-label="Projects" tabindex="-1">
+      ${sections.join('')}
+      <div role="status"></div>
+    </nav>
+    <template>${glyph('Check', { 'aria-hidden': true })}</template>
   </dialog>`;
 const font = `url(data:font/woff2;base64,${readFileSync(join(source, 'art/inter.woff2')).toString('base64')}) format("woff2")`;
 const license = `/*!\n${file('art/LICENSE-Lucide.txt')}\n${file('art/OFL-Inter.txt')}*/`;
