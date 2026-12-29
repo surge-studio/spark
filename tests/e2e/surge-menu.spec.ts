@@ -178,6 +178,7 @@ test('the phone sheet keeps search in place and stays inside a shorter viewport'
 for (const [width, height] of [
   [320, 568],
   [390, 844],
+  [760, 800],
   [768, 1024],
   [844, 390],
 ]) {
@@ -192,19 +193,21 @@ for (const [width, height] of [
     const metrics = await dialog.getByRole('navigation').evaluate((nav) => ({
       x: nav.scrollWidth - nav.clientWidth,
       y: nav.scrollHeight - nav.clientHeight,
-      clipped: [...nav.querySelectorAll('.name, .detail')].some(
-        (label) =>
-          label.scrollWidth > label.clientWidth ||
-          label.clientHeight >
-            Number.parseFloat(getComputedStyle(label).lineHeight) + 1
-      ),
+      clipped: [...nav.querySelectorAll('.name, .detail')]
+        .filter(
+          (label) =>
+            label.scrollWidth > label.clientWidth ||
+            label.clientHeight >
+              Number.parseFloat(getComputedStyle(label).lineHeight) + 1
+        )
+        .map((label) => label.textContent),
       heights: [...nav.querySelectorAll('.project')].map(
         (link) => link.getBoundingClientRect().height
       ),
     }));
     expect(metrics.x).toBe(0);
     expect(metrics.y).toBe(0);
-    expect(metrics.clipped).toBe(false);
+    expect(metrics.clipped).toEqual([]);
     expect(metrics.heights).toHaveLength(18);
     expect(Math.min(...metrics.heights)).toBeGreaterThanOrEqual(44);
     await (width < 580

@@ -36,7 +36,8 @@ export const projects = {
   },
   grass: {
     name: 'Grass',
-    summary: 'Meadows and wildflowers',
+    summary: 'Windblown meadows',
+    keywords: 'wildflowers flowers',
     icon: 'Sprout',
     url: 'https://grass.surge.studio/',
   },
