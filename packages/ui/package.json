@@ -1,13 +1,13 @@
 {
   "name": "@surge-studio/spark",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "React components for Surge Studio creative tools, built on shadcn/ui.",
   "homepage": "https://spark.surge.studio",
   "bugs": {
     "url": "https://github.com/surge-studio/spark/issues"
   },
-  "license": "ISC",
-  "author": "Hayden Barnett",
+  "license": "MIT",
+  "author": "Surge Studio",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/surge-studio/spark.git",
@@ -15,6 +15,7 @@
   },
   "files": [
     "dist",
+    "LICENSE",
     "tailwind.css"
   ],
   "type": "module",

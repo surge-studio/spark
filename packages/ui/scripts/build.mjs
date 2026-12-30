@@ -82,6 +82,8 @@ try {
   );
   if (!typecheck) {
     const output = join(staging, 'dist');
+    // The package is packed separately from the repository root.
+    copyFileSync(resolve(root, '../../LICENSE'), join(root, 'LICENSE'));
     for (const file of notices) {
       copyFileSync(join(source, file), join(output, basename(file)));
     }

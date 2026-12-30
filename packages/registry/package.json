@@ -88,7 +88,7 @@
     "./typography": "./registry/default/ui/typography.tsx"
   },
   "scripts": {
-    "build": "node scripts/prepare-menu.mjs && shadcn build",
+    "build": "node scripts/prepare-menu.mjs && shadcn build && node scripts/add-license.mjs",
     "check": "node scripts/verify-registry.mjs",
     "sync": "node scripts/sync-registry-public.mjs",
     "typecheck": "node scripts/prepare-menu.mjs && tsc --noEmit"
@@ -112,7 +112,7 @@
   "devDependencies": {
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "shadcn": "^4.18.0"
+    "shadcn": "^4.24.1"
   },
   "peerDependencies": {
     "react": "^19.2.8",
