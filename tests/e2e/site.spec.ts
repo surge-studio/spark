@@ -372,7 +372,14 @@ test('registry and discovery endpoints are published', async ({ request }) => {
   const robotsResponse = await request.get('/robots.txt');
 
   expect(registryResponse.ok()).toBe(true);
-  expect((await registryResponse.json()).items).toEqual(registry.items);
+  const notice = {
+    path: 'registry/spark.LICENSE.txt',
+    type: 'registry:file',
+    target: '@components/spark.LICENSE.txt',
+  };
+  expect((await registryResponse.json()).items).toEqual(
+    registry.items.map((item) => ({ ...item, files: [...item.files, notice] }))
+  );
   expect(sitemapResponse.ok()).toBe(true);
   const sitemap = await sitemapResponse.text();
   await Promise.all(
@@ -381,7 +388,11 @@ test('registry and discovery endpoints are published', async ({ request }) => {
       expect(response.ok(), item.name).toBe(true);
       const result = await response.json();
       expect(result.name).toBe(item.name);
-      expect(result.files).toHaveLength(item.files.length);
+      expect(result.files).toHaveLength(item.files.length + 1);
+      expect(result.files.at(-1)).toMatchObject({
+        ...notice,
+        content: expect.stringContaining('Copyright (c) 2026 Surge Studio'),
+      });
       for (const file of result.files) {
         expect(file.content, file.path).toBeTruthy();
       }

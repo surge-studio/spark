@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "homepage": "https://spark.surge.studio",
-  "author": "Hayden Barnett <hello@haydenbarnett.com>",
+  "license": "MIT",
+  "author": "Surge Studio",
   "repository": {
     "type": "git",
     "url": "https://github.com/surge-studio/spark.git"

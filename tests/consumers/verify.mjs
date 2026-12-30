@@ -20,6 +20,7 @@ import { chromium, expect } from '@playwright/test';
 import { exampleSource } from '../../packages/content/src/example-source.ts';
 
 const workspace = resolve(import.meta.dirname, '../..');
+const license = readFileSync(join(workspace, 'LICENSE'), 'utf8').trim();
 const manifest = JSON.parse(
   readFileSync(join(workspace, 'packages/ui/package.json'), 'utf8')
 );
@@ -159,6 +160,12 @@ function install(kind) {
     );
     assert.equal(installed.name, manifest.name);
     assert.equal(installed.version, manifest.version);
+    assert.equal(installed.author, 'Surge Studio');
+    assert.equal(installed.license, 'MIT');
+    assert.equal(
+      readFileSync(join(packageRoot, 'LICENSE'), 'utf8').trim(),
+      license
+    );
     assert.notEqual(installed.private, true);
     assert.equal(installed.publishConfig.access, 'public');
     assert.ok(!JSON.stringify(installed).includes('workspace:'));
@@ -195,6 +202,8 @@ function install(kind) {
     );
   } else {
     run(dir, 'npm', 'install', '--ignore-scripts');
+    const hostLicense = join(dir, 'LICENSE');
+    writeFileSync(hostLicense, 'Host project licence\n');
     // Install the examples separately to catch missing dependencies.
     for (const name of examples) {
       if (name === 'preset-browser') {
@@ -209,6 +218,12 @@ function install(kind) {
       const source = join(root, `${name}.json`);
       cpSync(join(registry, `${name}.json`), source);
       run(dir, shadcn, 'add', source, '--yes');
+      assert.equal(
+        readFileSync(join(dir, 'components/spark.LICENSE.txt'), 'utf8').trim(),
+        license,
+        `Missing or altered Spark licence after installing ${name}`
+      );
+      assert.equal(readFileSync(hostLicense, 'utf8'), 'Host project licence\n');
       modify(
         join(dir, 'main.tsx'),
         name === 'slider-field'

@@ -79,4 +79,8 @@ Use `<SurgeMenu current="spark" />` for the default nine-dot switcher. The direc
 
 For an existing DOM button, import `createSurgeMenu` from `@surge-studio/spark/surge-menu-controller` and call `destroy()` on the returned controller during teardown. This subpath has no React runtime imports.
 
+## Licence
+
+Spark’s own code is available under the [MIT licence](https://github.com/surge-studio/spark/blob/main/LICENSE) © 2026 Surge Studio. The package includes `LICENSE` at its root. Registry installs place `spark.LICENSE.txt` in your components directory.
+
 The package includes the shadcn/ui and Flow Background notices under `dist`. The generated SurgeMenu artwork retains its font and icon notices.

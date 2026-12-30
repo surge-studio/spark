@@ -71,6 +71,24 @@ test('accepts registry artifacts that match their source', () => {
   }
 });
 
+test('rejects a registry install that lost the Spark licence', () => {
+  const fixture = createRegistryFixture();
+  try {
+    const path = join(fixture, 'public/r/slider-field.json');
+    const item = JSON.parse(readFileSync(path, 'utf8'));
+    item.files = item.files.filter(
+      (file) => file.target !== '@components/spark.LICENSE.txt'
+    );
+    writeFileSync(path, JSON.stringify(item));
+    assert.throws(
+      () => verifyRegistry({ registryPackageDirectoryPath: fixture }),
+      /Spark licence mismatch for slider-field/u
+    );
+  } finally {
+    rmSync(fixture, { force: true, recursive: true });
+  }
+});
+
 test('rejects generated component payloads after their source becomes stale', () => {
   const fixtureDirectoryPath = createRegistryFixture();
   const sourceFilePath = join(
