@@ -38,7 +38,6 @@ test('the project directory links every launch and returns to the existing edit'
     'Grass',
     'Water',
     'Vehicles',
-    'Humans',
     'Armour',
     'HUD',
   ];
@@ -69,7 +68,7 @@ test('the project directory links every launch and returns to the existing edit'
   const sections = directory.getByRole('list');
   await expect(sections).toHaveCount(3);
   await expect(sections.first().locator('.name')).toHaveText(['Temploid']);
-  await expect(sections.nth(1).getByRole('listitem')).toHaveCount(12);
+  await expect(sections.nth(1).getByRole('listitem')).toHaveCount(11);
   await expect(sections.last().locator('.name')).toHaveText([
     'HUD',
     'Spark',
@@ -146,6 +145,14 @@ test('the arrow keys follow the desktop layout and Escape closes the menu', asyn
   await move('ArrowRight', 'Water');
   await move('ArrowDown', 'Grass');
   await move('ArrowLeft', 'Trees');
+  await move('ArrowRight', 'Grass');
+  await move('ArrowDown', 'Textures');
+  await move('ArrowDown', 'Weapons');
+  await move('ArrowDown', 'Vehicles');
+  await move('ArrowDown', 'Jellybeans');
+  await move('Home', 'Temploid');
+  await move('ArrowRight', 'Skies');
+  await move('ArrowDown', 'Trees');
   await move('ArrowLeft', 'HUD');
   await move('End', 'EV Native');
   await move('Home', 'Temploid');
@@ -244,8 +251,13 @@ for (const [width, height] of [
       'assets',
       'ev',
     ]);
-    expect(metrics.heights).toHaveLength(17);
+    expect(metrics.heights).toHaveLength(16);
     expect(Math.min(...metrics.heights)).toBeGreaterThanOrEqual(44);
+    const create = dialog.locator('[data-group="Create"] ul');
+    const last = create.locator('.project').last();
+    expect((await last.boundingBox())?.width).toBeCloseTo(
+      (await create.boundingBox())!.width
+    );
     await (width < 580
       ? dialog.getByRole('button', { name: 'Close projects' }).click()
       : page.keyboard.press('Escape'));

@@ -50,12 +50,6 @@ export const projects = {
     icon: 'Layers',
     url: 'https://textures.surge.studio/',
   },
-  humans: {
-    name: 'Humans',
-    summary: 'Realistic 3D characters',
-    icon: 'ScanFace',
-    url: 'https://humans.surge.studio/',
-  },
   jellybeans: {
     name: 'Jellybeans',
     summary: 'Playful 3D characters',
@@ -135,12 +129,11 @@ export const groups = {
     'grass',
     'rocks',
     'textures',
-    'humans',
-    'jellybeans',
     'armour',
     'weapons',
     'buildings',
     'vehicles',
+    'jellybeans',
   ],
   Discover: ['hud', 'spark', 'assets', 'ev'],
 } as const satisfies Record<string, readonly (keyof typeof projects)[]>;

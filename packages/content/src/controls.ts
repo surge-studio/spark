@@ -152,7 +152,7 @@ export const controls = {
     [
       'current',
       'ProjectId',
-      'Override the exact hostname match with a project ID such as “humans” or “hud”. Useful on localhost and preview domains.',
+      'Override the exact hostname match with a project ID such as “vehicles” or “hud”. Useful on localhost and preview domains.',
     ],
     [
       'trigger',

@@ -486,13 +486,13 @@ async function verifyMenu(browser, kind) {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   try {
     // Exercise host detection without making a request to a launch domain.
-    await page.route('https://humans.surge.studio/**', (route) =>
+    await page.route('https://vehicles.surge.studio/**', (route) =>
       route.fulfill({
         contentType: 'text/html',
         body: '<main></main><button id="plain"></button><footer style="position:fixed;bottom:8px"><button id="symbol"></button></footer>',
       })
     );
-    await page.goto('https://humans.surge.studio/editor');
+    await page.goto('https://vehicles.surge.studio/editor');
     await page.addScriptTag({ content: outputFiles[0].text });
     await expect(
       page.getByRole('button', { name: 'Original' }).locator('.symbol')
@@ -548,7 +548,7 @@ async function verifyMenu(browser, kind) {
       const menu = page.getByRole('dialog');
       await expect(menu.locator('[aria-current]')).toHaveAttribute(
         'data-project',
-        'humans'
+        'vehicles'
       );
       await expect(menu.getByRole('searchbox')).toHaveCount(0);
       await expect(
@@ -557,7 +557,7 @@ async function verifyMenu(browser, kind) {
       await page.setViewportSize({ width: 1080, height });
       await expect(menu).toBeInViewport({ ratio: 1 });
       await menu
-        .getByRole('button', { name: 'Return to Humans' })
+        .getByRole('button', { name: 'Return to Vehicles' })
         .press('Enter');
       await expect(trigger).toBeFocused();
     }
