@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { licenseFile, notice } from './add-license.mjs';
+
 const metadataFields = [
   'categories',
   'dependencies',
@@ -49,7 +51,12 @@ const verifyItemFiles = ({
   sourceItem,
 }) => {
   const sourceFiles = sourceItem.files ?? [];
-  const publicFiles = publicItem.files ?? [];
+  const publicFiles = [...(publicItem.files ?? [])];
+  assertJsonEqual(
+    publicFiles.pop(),
+    licenseFile,
+    `Spark licence mismatch for ${sourceItem.name}`
+  );
 
   if (sourceFiles.length === 0) {
     throw new Error(
@@ -140,6 +147,12 @@ export const verifyRegistry = ({
   );
 
   for (const sourceItem of sourceItems) {
+    const listed = publicItems.find((item) => item.name === sourceItem.name);
+    assertJsonEqual(
+      listed.files,
+      [...sourceItem.files, notice],
+      `Registry file list mismatch for ${sourceItem.name}`
+    );
     const publicItem = readJson(
       join(publicRegistryDir, `${sourceItem.name}.json`)
     );

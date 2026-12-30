@@ -50,5 +50,6 @@ yarn-error.log*
 next-env.d.ts
 
 /packages/ui/dist/
+/packages/ui/LICENSE
 /packages/ui/.build-*/
 /packages/registry/registry/default/surge-menu/

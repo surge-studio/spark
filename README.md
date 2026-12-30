@@ -272,4 +272,10 @@ The npm [trusted publisher](https://docs.npmjs.com/trusted-publishers/) uses own
 
 To add a component, register its files and runtime dependencies with the same version ranges in both distributions, expose its source in `packages/registry/package.json` and its JS and type subpath in `packages/ui/package.json`. Add the guide, category and preview. Run all three verification commands before release.
 
-The shadcn/ui primitives use the Base UI Vega style from [Spark’s configuration](apps/docs/components.json). Their [MIT notice](packages/registry/registry/default/ui/shadcn.LICENSE.txt) travels with the components. The existing Flow Background and SurgeMenu notices are retained.
+The shadcn/ui primitives use the Base UI Vega style from [Spark’s configuration](apps/docs/components.json).
+
+## Licence
+
+Spark’s own code is available under the [MIT licence](LICENSE) © 2026 Surge Studio. The npm package includes `LICENSE` at its root. Each registry install adds the same notice as `spark.LICENSE.txt` in your components directory.
+
+Keep the applicable third-party notices with the code and assets you redistribute. Spark includes the [shadcn/ui notice](packages/registry/registry/default/ui/shadcn.LICENSE.txt), the [Flow Background shader licence](packages/registry/registry/default/flow-background/flow-background.LICENSE.txt) and the [Lucide](experiments/surge-projects/art/LICENSE-Lucide.txt) and [Inter](experiments/surge-projects/art/OFL-Inter.txt) notices in SurgeMenu.
