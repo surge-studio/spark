@@ -38,6 +38,33 @@ test('command filters, announces an empty list and executes the highlighted item
   ).toHaveText('Selected Duplicate layer');
 });
 
+test('combobox keeps an early search and its caret when the guide hydrates', async ({
+  page,
+}) => {
+  const scripts = Promise.withResolvers<void>();
+  await page.route('**/_next/static/**/*.js*', async (route) => {
+    await scripts.promise;
+    await route.continue();
+  });
+  const input = page.getByRole('combobox', { name: 'Find a material' });
+  try {
+    await page.goto('/components/combobox', { waitUntil: 'commit' });
+    await input.fill('brus');
+    await input.press('ArrowLeft');
+    await expect(input).toHaveJSProperty('selectionStart', 3);
+  } finally {
+    scripts.resolve();
+  }
+
+  await expect(page.getByRole('option')).toHaveText('Brushed steel');
+  await expect(input).toHaveValue('brus');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveJSProperty('selectionStart', 3);
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(input).toHaveValue('Brushed steel');
+});
+
 test('combobox supports typing, selection and clearing without leaving the field', async ({
   page,
 }) => {
