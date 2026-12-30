@@ -75,11 +75,14 @@ test('combobox supports typing, selection and clearing without leaving the field
   await input.press('ArrowDown');
   await input.press('Enter');
   await expect(input).toHaveValue('Brushed steel');
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
   await sample.getByRole('button', { name: 'Clear selection' }).click();
   await expect(input).toHaveValue('');
   await sample.getByRole('button', { name: 'Show options' }).click();
+  await expect(input).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('option')).toHaveCount(5);
   await page.keyboard.press('Escape');
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('listbox')).toBeHidden();
 });
 

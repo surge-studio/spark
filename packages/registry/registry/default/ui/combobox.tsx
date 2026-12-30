@@ -70,9 +70,6 @@ function useComboboxInputRef(ref: React.Ref<HTMLInputElement> | undefined) {
       selectionEnd: end,
       selectionDirection: direction,
     } = input;
-    if (start === null || end === null) {
-      return;
-    }
 
     // React tracks the edited text on mount. Reset it to the server value.
     // Replay the native edit after Base UI attaches its handlers.
@@ -81,15 +78,18 @@ function useComboboxInputRef(ref: React.Ref<HTMLInputElement> | undefined) {
       if (inputRef.current !== input || input.value !== defaultValue) {
         return;
       }
-      input.setRangeText(value, 0, defaultValue.length);
-      input.setSelectionRange(start, end, direction ?? 'none');
+      const focused = input.matches(':focus');
+      // Use the native setter so React sees the edit on the input event.
+      // WebKit's setRangeText would steal focus from a different field.
+      Reflect.set(HTMLInputElement.prototype, 'value', value, input);
+      if (focused && start !== null && end !== null) {
+        input.setSelectionRange(start, end, direction ?? 'none');
+      }
       // Base UI treats replacement text like autofill, without opening the list.
       input.dispatchEvent(
         new InputEvent('input', {
           bubbles: true,
-          inputType: input.matches(':focus')
-            ? 'insertText'
-            : 'insertReplacementText',
+          inputType: focused ? 'insertText' : 'insertReplacementText',
         })
       );
     });
