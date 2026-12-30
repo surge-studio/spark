@@ -23,7 +23,7 @@ Check `/editor` by picking Cobalt, changing Roughness and undoing once. Check `/
 ## Where to work
 
 - Author controls in `packages/registry/registry/default/ui` with Base UI, Vega and Tailwind 4. Register each public entry in `packages/registry/registry.json`, `packages/registry/package.json` and `packages/ui/package.json`. Both installs share that source.
-- Edit SurgeMenu’s published projects in `experiments/surge-projects/projects.ts`. The registry build regenerates its adapter. Leave generated `dist` and `public/r` files out of commits.
+- Edit SurgeMenu beside SurgeLogo in `packages/registry/registry/default/surge-menu`. Change the directory in `surge-menu-projects.ts`. Leave generated `surge-menu-artwork.ts`, `dist` and `public/r` files out of commits.
 - Update the catalogue in `packages/content/src` and live examples in `apps/docs/components/previews`. Follow [the docs app instructions](apps/docs/AGENTS.md) when editing Next.js code.
 
 ## Verify and release

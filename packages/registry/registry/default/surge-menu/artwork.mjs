@@ -1,24 +1,19 @@
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
-import { groups, projects, studio } from './projects.ts';
+import * as icons from 'lucide-react';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import { groups, projects, studio } from './surge-menu-projects.ts';
 
 const source = import.meta.dirname;
-const require = createRequire(
-  join(source, '../../packages/registry/package.json')
-);
-const { createElement } = require('react');
-const { renderToStaticMarkup } = require('react-dom/server');
-const icons = require('lucide-react');
 const file = (name) => readFileSync(join(source, name), 'utf8');
 const glyph = (name, props) =>
   renderToStaticMarkup(createElement(icons[name], props));
 
 // Use the exact vector paths from Spark. Only the built SVGs reach the browser.
-const logoSource = file(
-  '../../packages/registry/registry/default/surge-logo/surge-logo.tsx'
-);
+const logoSource = file('../surge-logo/surge-logo.tsx');
 function logo(variant) {
   const body = logoSource.split(`const ${variant}:`)[1].split('</svg>')[0];
   const box = body.match(/viewBox="[^"]+"/)[0];

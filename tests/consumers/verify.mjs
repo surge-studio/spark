@@ -17,8 +17,11 @@ import { pathToFileURL } from 'node:url';
 
 import { chromium, expect } from '@playwright/test';
 
-import { groups, projects } from '../../experiments/surge-projects/projects.ts';
 import { exampleSource } from '../../packages/content/src/example-source.ts';
+import {
+  groups,
+  projects,
+} from '../../packages/registry/registry/default/surge-menu/surge-menu-projects.ts';
 
 const workspace = resolve(import.meta.dirname, '../..');
 const license = readFileSync(join(workspace, 'LICENSE'), 'utf8').trim();

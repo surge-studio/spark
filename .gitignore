@@ -52,4 +52,4 @@ next-env.d.ts
 /packages/ui/dist/
 /packages/ui/LICENSE
 /packages/ui/.build-*/
-/packages/registry/registry/default/surge-menu/
+/packages/registry/registry/default/surge-menu/surge-menu-artwork.ts

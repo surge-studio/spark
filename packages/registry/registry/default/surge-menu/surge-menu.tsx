@@ -13,7 +13,7 @@ import {
   createSurgeMenu,
   triggerArtwork,
   type SurgeMenuOptions,
-} from './surge-menu.js';
+} from './surge-menu-controller';
 
 export type SurgeMenuProps = SurgeMenuOptions & {
   children?: ReactNode;
@@ -108,3 +108,10 @@ export function SurgeMenu({
     </button>
   );
 }
+
+export {
+  createSurgeMenu,
+  type ProjectId,
+  type SurgeMenuController,
+  type SurgeMenuOptions,
+} from './surge-menu-controller';
