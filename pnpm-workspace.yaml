@@ -1,3 +1,7 @@
 packages:
   - apps/*
   - packages/*
+
+# Remove this override when oxfmt is upgraded to 0.67 or newer.
+overrides:
+  'oxfmt@0.63.0>tinypool': 2.1.2
