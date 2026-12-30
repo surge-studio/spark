@@ -11,7 +11,7 @@ Use [the component guide](https://spark.surge.studio/components/surge-menu) to t
 
 ## Directory and theme
 
-**Play** opens Temploid. **Create** lists 11 asset tools in two columns. **Discover** links to HUD, Spark, Free Game Assets and EV Native. The studio wordmark opens the studio homepage.
+**Play** opens Temploid. **Create** lists 11 asset tools in two columns. **Discover** links to Free Game Assets, HUD, Spark and EV Native. The studio wordmark opens the studio homepage.
 
 HUD, Spark and the three websites show subtitles. In [surge-menu-projects.ts](surge-menu-projects.ts), set `showSummary` to display a project’s description. Screen readers can access descriptions on all project links.
 

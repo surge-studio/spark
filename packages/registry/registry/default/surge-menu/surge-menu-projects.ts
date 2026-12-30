@@ -135,5 +135,5 @@ export const groups = {
     'vehicles',
     'jellybeans',
   ],
-  Discover: ['hud', 'spark', 'assets', 'ev'],
+  Discover: ['assets', 'hud', 'spark', 'ev'],
 } as const satisfies Record<string, readonly (keyof typeof projects)[]>;

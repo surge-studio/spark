@@ -70,9 +70,9 @@ test('the project directory links every launch and returns to the existing edit'
   await expect(sections.first().locator('.name')).toHaveText(['Temploid']);
   await expect(sections.nth(1).getByRole('listitem')).toHaveCount(11);
   await expect(sections.last().locator('.name')).toHaveText([
+    'Free Game Assets',
     'HUD',
     'Spark',
-    'Free Game Assets',
     'EV Native',
   ]);
   await expect(
@@ -153,9 +153,10 @@ test('the arrow keys follow the desktop layout and Escape closes the menu', asyn
   await move('Home', 'Temploid');
   await move('ArrowRight', 'Skies');
   await move('ArrowDown', 'Trees');
-  await move('ArrowLeft', 'HUD');
+  await move('ArrowLeft', 'Free Game Assets');
   await move('End', 'EV Native');
   await move('Home', 'Temploid');
+  await move('ArrowDown', 'Free Game Assets');
   await move('ArrowDown', 'HUD');
   await page.keyboard.press('ArrowDown');
   await expect(
@@ -246,9 +247,9 @@ for (const [width, height] of [
     expect(metrics.clipped).toEqual([]);
     expect(metrics.subtitles).toEqual([
       'temploid',
+      'assets',
       'hud',
       'spark',
-      'assets',
       'ev',
     ]);
     expect(metrics.heights).toHaveLength(16);

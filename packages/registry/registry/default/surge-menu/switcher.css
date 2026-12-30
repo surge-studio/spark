@@ -314,7 +314,8 @@ a.project:is(:hover, :focus-visible),
     [data-group='Discover'] ul {
       grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr);
     }
-    [data-group='Discover'] li:nth-child(n + 3) {
+    [data-group='Discover']
+      li:has([data-project='assets'], [data-project='ev']) {
       grid-column: 1 / -1;
     }
     .project {

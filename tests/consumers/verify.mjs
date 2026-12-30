@@ -520,9 +520,9 @@ async function verifyMenu(browser, kind) {
         menu.locator('.project:has(.detail:visible) .name')
       ).toHaveText([
         'Temploid',
+        'Free Game Assets',
         'HUD',
         'Spark',
-        'Free Game Assets',
         'EV Native',
       ]);
       await expect(
