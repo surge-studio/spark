@@ -53,7 +53,52 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   );
 }
 
+function useComboboxInputRef(ref: React.Ref<HTMLInputElement> | undefined) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => inputRef.current!, []);
+  React.useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!input || input.disabled || input.readOnly) {
+      return;
+    }
+    const { value, defaultValue } = input;
+    if (value === defaultValue) {
+      return;
+    }
+    const {
+      selectionStart: start,
+      selectionEnd: end,
+      selectionDirection: direction,
+    } = input;
+
+    // React tracks the edited text on mount. Reset it to the server value.
+    // Replay the native edit after Base UI attaches its handlers.
+    input.value = defaultValue;
+    queueMicrotask(() => {
+      if (inputRef.current !== input || input.value !== defaultValue) {
+        return;
+      }
+      const focused = input.matches(':focus');
+      // Use the native setter so React sees the edit on the input event.
+      // WebKit's setRangeText would steal focus from a different field.
+      Reflect.set(HTMLInputElement.prototype, 'value', value, input);
+      if (focused && start !== null && end !== null) {
+        input.setSelectionRange(start, end, direction ?? 'none');
+      }
+      // Base UI treats replacement text like autofill, without opening the list.
+      input.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          inputType: focused ? 'insertText' : 'insertReplacementText',
+        })
+      );
+    });
+  }, []);
+  return inputRef;
+}
+
 function ComboboxInput({
+  ref,
   className,
   children,
   disabled = false,
@@ -68,9 +113,11 @@ function ComboboxInput({
   triggerLabel?: string;
   clearLabel?: string;
 }) {
+  const inputRef = useComboboxInputRef(ref);
   return (
     <InputGroup className={cn('w-auto', className)}>
       <ComboboxPrimitive.Input
+        ref={inputRef}
         render={<InputGroupInput disabled={disabled} />}
         {...props}
       />
@@ -275,11 +322,14 @@ function ComboboxChip({
 }
 
 function ComboboxChipsInput({
+  ref,
   className,
   ...props
 }: ComboboxPrimitive.Input.Props) {
+  const inputRef = useComboboxInputRef(ref);
   return (
     <ComboboxPrimitive.Input
+      ref={inputRef}
       data-slot="combobox-chip-input"
       className={cn('min-w-16 flex-1 outline-none', className)}
       {...props}
