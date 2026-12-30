@@ -312,6 +312,57 @@ function installCatalog(kind) {
   console.log(`Installed and compiled all ${items.length} items in ${kind}.`);
 }
 
+async function verifyComboboxHydration(browser, kind) {
+  const dir = join(root, kind);
+  const fromConsumer = createRequire(join(dir, 'package.json'));
+  const { buildSync } = fromConsumer('esbuild');
+  const bundle = (code, options) =>
+    buildSync({
+      absWorkingDir: dir,
+      stdin: {
+        contents: `
+          import Example from './examples/combobox';
+          const fields = <><Example /><Example /></>;
+          ${code}
+        `,
+        resolveDir: dir,
+        loader: 'tsx',
+      },
+      jsx: 'automatic',
+      define: { 'process.env.NODE_ENV': '"production"' },
+      bundle: true,
+      ...options,
+    });
+  bundle(
+    "import { renderToString } from 'react-dom/server'; module.exports = renderToString(fields);",
+    { platform: 'node', outfile: 'combobox.cjs' }
+  );
+  const client = bundle(
+    "import { hydrateRoot } from 'react-dom/client'; hydrateRoot(document.querySelector('main'), fields);",
+    { write: false }
+  );
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<main>${fromConsumer('./combobox.cjs')}</main>`);
+    // The open popup hides other inputs from the accessibility tree.
+    const fields = page.locator('input[role="combobox"]');
+    await expect(fields).toHaveCount(2);
+    await fields.first().fill('copp');
+    await fields.last().fill('brus');
+    await page.addScriptTag({ content: client.outputFiles[0].text });
+
+    await expect(page.getByRole('option')).toHaveText(['Brushed steel']);
+    await expect(fields.last()).toBeFocused();
+    await expect(fields.first()).toHaveValue('copp');
+    await expect(fields.first()).toHaveAttribute('aria-expanded', 'false');
+    await fields.last().press('Escape');
+    await fields.first().click();
+    await expect(page.getByRole('option')).toHaveText(['Copper']);
+  } finally {
+    await page.close();
+  }
+}
+
 async function verifyFoundation(browser, kind) {
   const dir = join(root, kind);
   const { buildSync } = createRequire(join(dir, 'package.json'))('esbuild');
@@ -955,6 +1006,10 @@ try {
     console.log(
       `All ${items.length} component declarations match in npm and the Base UI Vega registry install.`
     );
+    await Promise.all([
+      verifyComboboxHydration(browser, 'npm'),
+      verifyComboboxHydration(browser, 'registry'),
+    ]);
     const [packaged, editable] = await Promise.all([
       verifyFoundation(browser, 'npm'),
       verifyFoundation(browser, 'registry'),
