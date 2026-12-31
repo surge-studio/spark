@@ -292,23 +292,24 @@ function Studio() {
   );
 }
 
-const examples: Record<string, React.ReactNode> = {
-  '?presets': <Presets />,
-  '?inspector': <Inspector />,
-  '?theme': (
+const examples = new Map<string, React.ReactNode>([
+  ['?presets', <Presets />],
+  ['?inspector', <Inspector />],
+  [
+    '?theme',
     <div className="flex items-center justify-center gap-4 py-6">
       <ThemeSwitcher />
       <ThemeSwitcher variant="toggle" />
-    </div>
-  ),
-};
+    </div>,
+  ],
+]);
 
 createRoot(document.querySelector('main')!).render(
   location.search === '?studio' ? (
     <Studio />
   ) : (
     <ThemeProvider defaultTheme="system">
-      {examples[location.search] ?? <Consumer />}
+      {examples.get(location.search) ?? <Consumer />}
     </ThemeProvider>
   )
 );

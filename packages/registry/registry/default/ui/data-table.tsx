@@ -29,6 +29,10 @@ export type DataTableProps<TData, TValue = unknown> = {
   getRowId?: TableOptions<TData>['getRowId'];
 } & Omit<React.ComponentProps<typeof Table>, 'children'>;
 
+function isTextHeader(header: unknown): header is string {
+  return typeof header === 'string';
+}
+
 function DataTable<TData, TValue = unknown>({
   data,
   columns,
@@ -64,7 +68,7 @@ function DataTable<TData, TValue = unknown>({
               const label = column.columnDef.header;
 
               const sortable =
-                typeof label === 'string' &&
+                isTextHeader(label) &&
                 column.getCanSort() &&
                 !column.columns.length;
 

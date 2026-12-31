@@ -235,19 +235,19 @@ export const materials: Material[] = [
   },
 ];
 
-export const shapes = ['Knot', 'Sphere', 'Torus', 'Tile'] as const;
+export const previewModels = ['Knot', 'Sphere', 'Torus', 'Tile'] as const;
 
-export type Shape = (typeof shapes)[number];
+export type PreviewModel = (typeof previewModels)[number];
 
 export interface View {
-  shape: Shape;
+  model: PreviewModel;
   yaw: number;
   pitch: number;
   zoom: number;
 }
 
 export const defaultView: View = {
-  shape: 'Knot',
+  model: 'Knot',
   yaw: -0.22,
   pitch: 0.24,
   zoom: 100,

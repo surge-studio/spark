@@ -35,8 +35,10 @@ test('the project directory links only live apps and returns to the existing edi
   ).toHaveCount(0);
 
   const links = await dialog.getByRole('link').evaluateAll((anchors) =>
-    anchors.map((node) => {
-      const link = node as HTMLAnchorElement;
+    anchors.map((link) => {
+      if (!(link instanceof HTMLAnchorElement)) {
+        throw new Error('Expected a native link for each external project');
+      }
 
       return [link.href, link.target, link.relList.contains('noopener')];
     })

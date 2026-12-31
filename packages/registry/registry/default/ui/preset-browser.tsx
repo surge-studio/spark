@@ -125,7 +125,8 @@ export interface PresetBrowserProps {
 
 function validFavorites(input: unknown): input is string[] {
   return (
-    Array.isArray(input) && input.every((item) => typeof item === 'string')
+    Array.isArray(input) &&
+    input.every((item): item is string => typeof item === 'string')
   );
 }
 
@@ -256,6 +257,16 @@ export function PresetBrowser({
   const fullGridWidths = width >= 670 ? [156, 208, 280] : [105, 134, 198];
   const gridWidths = full ? fullGridWidths : [68, 92, 136];
   const sizeIndex = ['small', 'medium', 'large'].indexOf(thumbnailSize);
+  const thumbSizes = full ? [40, 60, 80] : [32, 44, 64];
+
+  const style: React.CSSProperties & {
+    '--preset-min': string;
+    '--preset-thumb': string;
+  } = {
+    '--preset-min': `${gridWidths[sizeIndex]}px`,
+    '--preset-thumb': `${thumbSizes[sizeIndex]}px`,
+  };
+
   const wide = full && width >= 1024;
 
   function change(partial: Partial<PresetBrowserState>) {
@@ -451,12 +462,7 @@ export function PresetBrowser({
       data-variant={variant}
       data-thumbnail-size={thumbnailSize}
       aria-label={`${title} library`}
-      style={
-        {
-          '--preset-min': `${gridWidths[sizeIndex]}px`,
-          '--preset-thumb': `${(full ? [40, 60, 80] : [32, 44, 64])[sizeIndex]}px`,
-        } as React.CSSProperties
-      }
+      style={style}
       className={cn('flex h-full min-h-0 min-w-0', className)}
     >
       {inlineFilters && (

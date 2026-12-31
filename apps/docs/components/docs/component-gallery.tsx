@@ -19,7 +19,7 @@ import {
   Layers3,
   LayoutGrid,
   Search,
-  Shapes,
+  'Shapes' as PrimitivesIcon,
   SlidersHorizontal,
   Sparkles,
   Wrench,
@@ -124,11 +124,15 @@ function SampleFrame({ slug }: { slug: string }) {
 const icons = {
   all: LayoutGrid,
   studio: SlidersHorizontal,
-  primitives: Shapes,
+  primitives: PrimitivesIcon,
   surge: Zap,
   effects: Sparkles,
   utilities: Wrench,
 };
+
+function hasCategoryIcon(id: string): id is keyof typeof icons {
+  return Object.hasOwn(icons, id);
+}
 
 const all = {
   id: 'all',
@@ -253,10 +257,7 @@ export function ComponentGallery() {
               Categories
             </p>
             {filtered.map(({ group, items }) => {
-              const Icon =
-                group.id in icons
-                  ? icons[group.id as keyof typeof icons]
-                  : null;
+              const Icon = hasCategoryIcon(group.id) ? icons[group.id] : null;
 
               return (
                 <Button

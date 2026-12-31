@@ -27,7 +27,7 @@ function foreground(hex: string) {
 export function ThemeExample() {
   const [primary, setPrimary] = useState(neutral);
 
-  const vars = {
+  const vars: CSSProperties & Record<`--${string}`, string> = {
     '--primary': primary,
     '--primary-foreground': foreground(primary),
     '--ring': 'var(--primary)',
@@ -44,7 +44,7 @@ export function ThemeExample() {
       className="grid grid-cols-1 gap-3 md:grid-cols-2"
     >
       <div
-        style={vars as CSSProperties}
+        style={vars}
         className="dark bg-card text-card-foreground grid content-center gap-4 rounded-lg border p-4"
       >
         <ColorField

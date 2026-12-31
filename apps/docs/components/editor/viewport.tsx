@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 
 import {
   defaultView,
-  shapes,
+  previewModels,
   type Finish,
   type Material,
   type View,
@@ -49,12 +49,17 @@ export function Viewport({
   const [size, setSize] = useState(0);
   const [orbiting, setOrbiting] = useState(false);
   const gesture = useRef<{ x: number; y: number; initial: View } | null>(null);
-  const tile = view.shape === 'Tile';
+
+  const stageStyle: CSSProperties & { '--zoom': number } = {
+    '--zoom': view.zoom / 100,
+  };
+
+  const tile = view.model === 'Tile';
 
   const zoom = (delta: number) =>
     setView({ ...view, zoom: Math.max(50, Math.min(240, view.zoom + delta)) });
 
-  const reset = () => setView({ ...defaultView, shape: view.shape });
+  const reset = () => setView({ ...defaultView, model: view.model });
 
   const angle = (initial: View, x: number, y: number) =>
     setView({ ...initial, yaw: initial.yaw + x, pitch: initial.pitch + y });
@@ -107,7 +112,7 @@ export function Viewport({
       ref={stage}
       aria-label="Material preview"
       className="stage relative isolate h-full min-h-0 min-w-0 overflow-hidden select-none"
-      style={{ '--zoom': view.zoom / 100 } as CSSProperties}
+      style={stageStyle}
     >
       <div
         className={cn(
@@ -206,7 +211,7 @@ export function Viewport({
             <canvas
               ref={live}
               role="img"
-              aria-label={`${material.name} ${view.shape.toLowerCase()} preview`}
+              aria-label={`${material.name} ${view.model.toLowerCase()} preview`}
               className={cn('model', tile && 'tile')}
             />
           }
@@ -242,20 +247,20 @@ export function Viewport({
                   type="button"
                   size="sm"
                   variant="ghost"
-                  aria-label={`Preview shape, ${view.shape}`}
+                  aria-label={`Preview shape, ${view.model}`}
                   className="hover:bg-muted gap-1.5 px-2"
                 />
               }
             >
               <Box />
-              <span className="max-[375px]:hidden">{view.shape}</span>
+              <span className="max-[375px]:hidden">{view.model}</span>
               <ChevronDown className="text-muted-foreground size-3.5" />
             </DropdownMenuTrigger>
             <MenuContent align="start">
               <Choices
-                value={view.shape}
-                options={shapes}
-                onChoose={(shape) => setView({ ...defaultView, shape })}
+                value={view.model}
+                options={previewModels}
+                onChoose={(model) => setView({ ...defaultView, model })}
               />
             </MenuContent>
           </DropdownMenu>

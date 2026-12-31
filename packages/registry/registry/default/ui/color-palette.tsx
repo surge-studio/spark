@@ -8,7 +8,10 @@ import { useStudioPreference } from './studio-preference';
 function validColors(value: unknown): value is string[] {
   return (
     Array.isArray(value) &&
-    value.every((color) => typeof color === 'string' && hex(color) === color)
+    value.every(
+      (color): color is string =>
+        typeof color === 'string' && hex(color) === color
+    )
   );
 }
 

@@ -5,20 +5,31 @@ export type Edit =
   | { type: 'undo' | 'redo' | 'reset' };
 
 export function identical(a: Finish, b: Finish) {
-  return (Object.keys(a) as (keyof Finish)[]).every((key) => a[key] === b[key]);
+  // SAFETY: Both snapshots come from plain material presets and edits keyed by Finish.
+  const keys = Object.keys(a) as (keyof Finish)[];
+
+  return keys.every((key) => a[key] === b[key]);
 }
 
-export function initialHistory(material: Material) {
+interface EditHistory {
+  original: Finish;
+  saved: Finish;
+  live: Finish;
+  past: Finish[];
+  future: Finish[];
+}
+
+export function initialHistory(material: Material): EditHistory {
   return {
     original: material.finish,
     saved: material.finish,
     live: material.finish,
-    past: [] as Finish[],
-    future: [] as Finish[],
+    past: [],
+    future: [],
   };
 }
 
-export function edit(history: ReturnType<typeof initialHistory>, action: Edit) {
+export function edit(history: EditHistory, action: Edit) {
   const { saved, past, future, original, live } = history;
   let next = original;
 

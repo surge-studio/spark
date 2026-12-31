@@ -87,6 +87,9 @@ function Carousel({
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
 
+    const TargetElement =
+      event.currentTarget.ownerDocument.defaultView?.Element ?? Element;
+
     // Leave arrow keys to embedded controls and text selection.
     if (
       event.defaultPrevented ||
@@ -94,7 +97,8 @@ function Carousel({
       event.metaKey ||
       event.ctrlKey ||
       event.shiftKey ||
-      (event.target as Element).closest(
+      !(event.target instanceof TargetElement) ||
+      event.target.closest(
         'input, textarea, select, [contenteditable], [role="slider"], [role="spinbutton"]'
       )
     ) {

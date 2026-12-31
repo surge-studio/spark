@@ -101,9 +101,11 @@ test('Escape, lost pointer capture and returning to the start discard the label 
     node.addEventListener(
       'pointerdown',
       (event) => {
-        (node as HTMLElement).dataset.pointer = String(
-          (event as PointerEvent).pointerId
-        );
+        if (!(event instanceof PointerEvent)) {
+          throw new Error('Expected a pointerdown event on the label');
+        }
+
+        node.dataset.pointer = String(event.pointerId);
       },
       { once: true }
     )
@@ -111,7 +113,7 @@ test('Escape, lost pointer capture and returning to the start discard the label 
   await dragLabel(page, 'Roughness', -60);
   await expect(roughness).toHaveValue('0');
   await grip.evaluate((node) =>
-    node.releasePointerCapture(Number((node as HTMLElement).dataset.pointer))
+    node.releasePointerCapture(Number(node.dataset.pointer))
   );
   const rect = await bounds(grip);
   await page.mouse.move(rect.x + 17, rect.y + 10);

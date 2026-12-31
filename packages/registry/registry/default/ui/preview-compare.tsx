@@ -32,6 +32,10 @@ export function PreviewCompare({
   const [own, setOwn] = useState(defaultValue);
   const percent = Math.max(0, Math.min(100, value ?? own));
 
+  const style: CSSProperties & { '--split': string } = {
+    '--split': `${percent}%`,
+  };
+
   return (
     <div
       data-slot="preview-compare"
@@ -39,7 +43,7 @@ export function PreviewCompare({
         'relative isolate aspect-video overflow-hidden select-none',
         className
       )}
-      style={{ '--split': `${percent}%` } as CSSProperties}
+      style={style}
     >
       <div
         data-slot="preview-after"

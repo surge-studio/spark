@@ -287,7 +287,8 @@ export function createSurgeMenu(
   panel.addEventListener('click', (event) => {
     if (
       event.target === panel ||
-      (event.target as Element).closest('a, button')
+      (event.target instanceof view.Element &&
+        event.target.closest('a, button'))
     ) {
       close();
     }

@@ -51,6 +51,12 @@ function useSidebar() {
   return context;
 }
 
+function isOpenUpdater(
+  value: React.SetStateAction<boolean>
+): value is (open: boolean) => boolean {
+  return typeof value === 'function';
+}
+
 function SidebarProvider({
   defaultOpen = true,
   keyboardShortcut = SIDEBAR_KEYBOARD_SHORTCUT,
@@ -77,8 +83,8 @@ function SidebarProvider({
   const open = openProp ?? _open;
 
   const setOpen = React.useCallback(
-    (value: boolean | ((value: boolean) => boolean)) => {
-      const openState = typeof value === 'function' ? value(open) : value;
+    (value: React.SetStateAction<boolean>) => {
+      const openState = isOpenUpdater(value) ? value(open) : value;
 
       if (setOpenProp) {
         setOpenProp(openState);
@@ -149,17 +155,20 @@ function SidebarProvider({
     [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
   );
 
+  const dimensions: React.CSSProperties & {
+    '--sidebar-width': string;
+    '--sidebar-width-icon': string;
+  } = {
+    '--sidebar-width': SIDEBAR_WIDTH,
+    '--sidebar-width-icon': SIDEBAR_WIDTH_ICON,
+    ...style,
+  };
+
   return (
     <SidebarContext.Provider value={contextValue}>
       <div
         data-slot="sidebar-wrapper"
-        style={
-          {
-            '--sidebar-width': SIDEBAR_WIDTH,
-            '--sidebar-width-icon': SIDEBAR_WIDTH_ICON,
-            ...style,
-          } as React.CSSProperties
-        }
+        style={dimensions}
         className={cn(
           'group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full',
           className
@@ -203,6 +212,10 @@ function Sidebar({
   }
 
   if (isMobile) {
+    const dimensions: React.CSSProperties & { '--sidebar-width': string } = {
+      '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
+    };
+
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
         <SheetContent
@@ -211,11 +224,7 @@ function Sidebar({
           data-slot="sidebar"
           data-mobile="true"
           className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
-          style={
-            {
-              '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
-            } as React.CSSProperties
-          }
+          style={dimensions}
           side={side}
         >
           <SheetHeader className="sr-only">
@@ -519,6 +528,12 @@ const sidebarMenuButtonVariants = cva(
   }
 );
 
+function isTooltipText(
+  tooltip: string | React.ComponentProps<typeof TooltipContent>
+): tooltip is string {
+  return typeof tooltip === 'string';
+}
+
 function SidebarMenuButton({
   render,
   isActive = false,
@@ -556,11 +571,7 @@ function SidebarMenuButton({
     return comp;
   }
 
-  if (typeof tooltip === 'string') {
-    tooltip = {
-      children: tooltip,
-    };
-  }
+  const tooltipProps = isTooltipText(tooltip) ? { children: tooltip } : tooltip;
 
   return (
     <Tooltip>
@@ -569,7 +580,7 @@ function SidebarMenuButton({
         side="right"
         align="center"
         hidden={state !== 'collapsed' || isMobile}
-        {...tooltip}
+        {...tooltipProps}
       />
     </Tooltip>
   );
@@ -629,7 +640,9 @@ function SidebarMenuSkeleton({
 }: React.ComponentProps<'div'> & {
   showIcon?: boolean;
 }) {
-  const width = '75%';
+  const dimensions: React.CSSProperties & { '--skeleton-width': string } = {
+    '--skeleton-width': '75%',
+  };
 
   return (
     <div
@@ -647,11 +660,7 @@ function SidebarMenuSkeleton({
       <Skeleton
         className="h-4 max-w-(--skeleton-width) flex-1"
         data-sidebar="menu-skeleton-text"
-        style={
-          {
-            '--skeleton-width': width,
-          } as React.CSSProperties
-        }
+        style={dimensions}
       />
     </div>
   );

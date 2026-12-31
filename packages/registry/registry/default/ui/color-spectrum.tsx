@@ -115,7 +115,9 @@ export function ColorSpectrum({
         .querySelector('input')
         ?.focus({ preventScroll: true });
 
-      if (!(event.target as Element).hasAttribute('data-color-thumb')) {
+      if (
+        event.target !== event.currentTarget.querySelector('[data-color-thumb]')
+      ) {
         move(event);
       }
     }

@@ -28,14 +28,13 @@ function GuideNavigation({ path }: { path: string }) {
   const [query, setQuery] = useState('');
   const list = useRef<HTMLDivElement>(null);
 
-  const results = groups
-    .map((group) => ({
-      title: group.title,
-      links: group.links.filter((item) =>
-        matchesSearch(query, item.title, group.title)
-      ),
-    }))
-    .filter((group) => group.links.length > 0);
+  const results = groups.flatMap(({ title, links }) => {
+    const matches = links.filter((item) =>
+      matchesSearch(query, item.title, title)
+    );
+
+    return matches.length ? [{ title, links: matches }] : [];
+  });
 
   useEffect(() => {
     const container = list.current;

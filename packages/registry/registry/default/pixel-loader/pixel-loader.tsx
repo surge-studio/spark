@@ -98,15 +98,13 @@ const pixelLoaderStyles = `
 `;
 
 const getNumericSize = (size: PixelLoaderSize) => {
-  if (typeof size === 'number' && Number.isFinite(size)) {
-    return Math.min(96, Math.max(8, size));
-  }
-
-  if (typeof size === 'string') {
+  if (size === 'sm' || size === 'md' || size === 'lg') {
     return namedSizes[size];
   }
 
-  return namedSizes.md;
+  return Number.isFinite(size)
+    ? Math.min(96, Math.max(8, size))
+    : namedSizes.md;
 };
 
 const getNumericGridSize = (gridSize: number) => {

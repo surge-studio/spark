@@ -253,10 +253,12 @@ test('shape, orbit, zoom, focus and both local exports work', async ({
   }
 
   const json = await exportFile('Settings JSON');
-  expect(JSON.parse(json.toString())).toMatchObject({
+  const settings = JSON.parse(json.toString());
+  expect(settings).toHaveProperty('view.shape', 'Sphere');
+  expect(settings).toMatchObject({
     preset: 'patina',
     finish: { roughness: 62 },
-    view: { shape: 'Sphere', zoom: 100 },
+    view: { zoom: 100 },
   });
   const png = await exportFile('Preview PNG');
   expect(png.toString('ascii', 1, 4)).toBe('PNG');
@@ -281,7 +283,11 @@ test('vertical orbit follows the pointer and arrow keys without changing horizon
     await page.getByRole('menuitem', { name: 'Settings JSON' }).click();
     const json = await readFile(await (await pending).path(), 'utf8');
 
-    return JSON.parse(json).view as { pitch: number; yaw: number };
+    const { pitch, yaw } = JSON.parse(json).view;
+    expect(Number.isFinite(pitch)).toBe(true);
+    expect(Number.isFinite(yaw)).toBe(true);
+
+    return { pitch, yaw };
   };
 
   const start = await view();

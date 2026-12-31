@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type ComponentPropsWithRef,
   type ReactElement,
+  type Ref,
 } from 'react';
 
 import {
@@ -23,7 +24,32 @@ export type SurgeMenuProps = SurgeMenuOptions & {
   render?: ReactElement<ComponentPropsWithRef<'button'>>;
 };
 
-// React 19 callback refs handle button replacement and Strict Mode remounts.
+function isRefCleanup(result: unknown): result is () => void {
+  return typeof result === 'function';
+}
+
+// React 19 callback refs can supply their own cleanup in place of a null update.
+function attachButton(
+  ref: Ref<HTMLButtonElement> | undefined,
+  button: HTMLButtonElement
+) {
+  if (!ref) {
+    return;
+  }
+
+  if ('current' in ref) {
+    ref.current = button;
+
+    return () => {
+      ref.current = null;
+    };
+  }
+
+  const cleanup = ref(button);
+
+  return isRefCleanup(cleanup) ? cleanup : () => ref(null);
+}
+
 export function SurgeMenu({
   current,
   align,
@@ -53,22 +79,11 @@ export function SurgeMenu({
         panelClassName,
       });
 
-      const cleanup = typeof ref === 'function' ? ref(button) : undefined;
-
-      if (ref && typeof ref !== 'function') {
-        ref.current = button;
-      }
+      const detach = attachButton(ref, button);
 
       return () => {
         menu.destroy();
-
-        if (typeof cleanup === 'function') {
-          cleanup();
-        } else if (typeof ref === 'function') {
-          ref(null);
-        } else if (ref) {
-          ref.current = null;
-        }
+        detach?.();
       };
     },
     [current, align, label, trigger, chevron, panelClassName, ref]

@@ -22,13 +22,15 @@ function validPreferences(data: unknown): data is Preferences {
     return false;
   }
 
-  const settings = data as Preferences;
-
   return (
-    Number.isFinite(settings.sidebarWidth) &&
-    Number.isFinite(settings.inspectorWidth) &&
-    typeof settings.sidebarCollapsed === 'boolean' &&
-    typeof settings.inspectorCollapsed === 'boolean'
+    'sidebarWidth' in data &&
+    Number.isFinite(data.sidebarWidth) &&
+    'inspectorWidth' in data &&
+    Number.isFinite(data.inspectorWidth) &&
+    'sidebarCollapsed' in data &&
+    typeof data.sidebarCollapsed === 'boolean' &&
+    'inspectorCollapsed' in data &&
+    typeof data.inspectorCollapsed === 'boolean'
   );
 }
 

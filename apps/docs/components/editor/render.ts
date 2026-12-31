@@ -30,7 +30,7 @@ export function renderer() {
       return;
     }
 
-    const key = [size, view.shape, view.yaw, view.pitch].join('/');
+    const key = [size, view.model, view.yaw, view.pitch].join('/');
 
     if (cache?.key !== key) {
       cache = {
@@ -110,7 +110,7 @@ function thumbnail(
   ) {
     const source = document.createElement('canvas');
     thumb(source, canvas.width, {
-      view: { ...defaultView, shape: 'Sphere', pitch: 0, yaw: 0 },
+      view: { ...defaultView, model: 'Sphere', pitch: 0, yaw: 0 },
       material,
       finish,
     });
@@ -126,7 +126,7 @@ function thumbnail(
 export function download(scene: Scene, format: 'json' | 'png') {
   const { material, finish, view } = scene;
   const link = document.createElement('a');
-  link.download = `${material.id}-${view.shape.toLowerCase()}.${format}`;
+  link.download = `${material.id}-${view.model.toLowerCase()}.${format}`;
 
   const save = (file: Blob) => {
     link.href = URL.createObjectURL(file);
@@ -135,11 +135,20 @@ export function download(scene: Scene, format: 'json' | 'png') {
   };
 
   if (format === 'json') {
+    // Keep the field name used by existing settings files.
+    const modelKey = 'shape';
+    const { model, ...camera } = view;
+
+    const settings = {
+      preset: material.id,
+      finish,
+      view: { [modelKey]: model, ...camera },
+    };
+
     save(
-      new Blob(
-        [JSON.stringify({ preset: material.id, finish, view }, null, 2)],
-        { type: 'application/json' }
-      )
+      new Blob([JSON.stringify(settings, null, 2)], {
+        type: 'application/json',
+      })
     );
   } else {
     const canvas = document.createElement('canvas');

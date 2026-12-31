@@ -228,6 +228,16 @@ function CommandEmpty(props: React.ComponentProps<'div'>) {
   );
 }
 
+type ListChildren = React.ComponentProps<
+  typeof CommandPrimitive.List
+>['children'];
+
+function isItemRenderer(
+  children: ListChildren
+): children is Exclude<ListChildren, React.ReactNode> {
+  return typeof children === 'function';
+}
+
 function CommandList({
   className,
   children,
@@ -236,18 +246,17 @@ function CommandList({
   // Preserve the shadcn composition while keeping live text outside the listbox.
   let empty: React.ReactNode = null;
 
-  const options =
-    typeof children === 'function'
-      ? children
-      : React.Children.map(children, (child) => {
-          if (React.isValidElement(child) && child.type === CommandEmpty) {
-            empty = child;
+  const options = isItemRenderer(children)
+    ? children
+    : React.Children.map(children, (child) => {
+        if (React.isValidElement(child) && child.type === CommandEmpty) {
+          empty = child;
 
-            return null;
-          }
+          return null;
+        }
 
-          return child;
-        });
+        return child;
+      });
 
   return (
     <>
@@ -320,7 +329,7 @@ function CommandItem({
   const { query, filter } = useCommand();
 
   const text = React.Children.toArray(children)
-    .filter((child) => typeof child === 'string')
+    .filter((child): child is string => typeof child === 'string')
     .join(' ')
     .trim();
 

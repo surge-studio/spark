@@ -1,4 +1,4 @@
-import type { Shape, View } from './materials';
+import type { PreviewModel, View } from './materials';
 
 interface Point {
   x: number;
@@ -92,12 +92,12 @@ function tube(knot: boolean, segments: number, sides: number) {
   return points;
 }
 
-const meshCache = new Map<Shape, Vertex[]>();
+const meshCache = new Map<PreviewModel, Vertex[]>();
 
 // Store normals, texture coordinates and occlusion separately from the finish.
 // A slider edit reuses this buffer and only shades the visible pixels.
 export function project(size: number, view: View) {
-  const { shape, yaw, pitch } = view;
+  const { model, yaw, pitch } = view;
   const pitchCos = cos(pitch);
   const pitchSin = sin(pitch);
   const yawCos = cos(yaw);
@@ -120,8 +120,8 @@ export function project(size: number, view: View) {
   const v = new Float32Array(pixels);
   const shade = new Float32Array(pixels);
 
-  if (shape === 'Sphere' || shape === 'Tile') {
-    const sphere = shape === 'Sphere';
+  if (model === 'Sphere' || model === 'Tile') {
+    const sphere = model === 'Sphere';
     const inverseRadius = 2 / max(1, sphere ? size - 2 : size);
 
     for (let row = 0; row < size; row++) {
@@ -157,14 +157,14 @@ export function project(size: number, view: View) {
     return { nx, ny, u, v, shade, wrapU: sphere ? 3 : 0, wrapV: 0 };
   }
 
-  const knot = shape === 'Knot';
+  const knot = model === 'Knot';
   const segments = 288;
   const sides = 64;
-  let mesh = meshCache.get(shape);
+  let mesh = meshCache.get(model);
 
   if (!mesh) {
     mesh = tube(knot, segments, sides);
-    meshCache.set(shape, mesh);
+    meshCache.set(model, mesh);
   }
 
   const scale = (size - 2) / (knot ? 7.54 : 7.2);
