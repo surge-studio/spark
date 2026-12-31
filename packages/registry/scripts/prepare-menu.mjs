@@ -7,7 +7,10 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { format } from 'oxfmt';
+
 import { artworkSource } from '../../../experiments/surge-projects/artwork.mjs';
+import formatConfig from '../../../oxfmt.config.mts';
 
 const source = resolve(
   import.meta.dirname,
@@ -21,15 +24,20 @@ const destination = resolve(
 
 // The standalone project switcher remains the source for both the DOM and
 // React entry points. A shadcn installation places its files side by side.
-function stage(file, content) {
+async function stage(file, sourceText) {
   const target = join(destination, file);
+  const { code, errors } = await format(target, sourceText, formatConfig);
 
-  if (existsSync(target) && readFileSync(target, 'utf8') === content) {
+  if (errors.length) {
+    throw new Error(`Could not format ${file}: ${errors[0].message}`);
+  }
+
+  if (existsSync(target) && readFileSync(target, 'utf8') === code) {
     return;
   }
 
   const temp = `${target}.${process.pid}.tmp`;
-  writeFileSync(temp, content);
+  writeFileSync(temp, code);
   renameSync(temp, target);
 }
 
@@ -39,13 +47,13 @@ function read(file) {
 
 mkdirSync(destination, { recursive: true });
 
-stage('surge-menu-artwork.ts', artworkSource);
+await stage('surge-menu-artwork.ts', artworkSource);
 
-stage('surge-menu-bolt.ts', read('bolt.ts'));
+await stage('surge-menu-bolt.ts', read('bolt.ts'));
 
-stage('surge-menu-projects.ts', read('projects.ts'));
+await stage('surge-menu-projects.ts', read('projects.ts'));
 
-stage(
+await stage(
   'surge-menu-controller.ts',
   read('surge-menu.ts')
     .replaceAll('./generated/artwork.js', './surge-menu-artwork')
@@ -53,7 +61,7 @@ stage(
     .replaceAll('./projects.js', './surge-menu-projects')
 );
 
-stage(
+await stage(
   'surge-menu.tsx',
   `${read('react.tsx').replaceAll('./surge-menu.js', './surge-menu-controller')}
 export {

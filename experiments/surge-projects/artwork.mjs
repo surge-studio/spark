@@ -102,10 +102,14 @@ const panelMarkup = `<style>${file('switcher.css')}</style>
 const font = `url(data:font/woff2;base64,${readFileSync(join(source, 'art/inter.woff2')).toString('base64')}) format("woff2")`;
 const license = `/*!\n${file('art/LICENSE-Lucide.txt')}\n${file('art/OFL-Inter.txt')}*/`;
 
+// Group the assets so TypeScript infers strings and keeps the data out of .d.ts files.
 export const artworkSource = `${license}
 export const artwork: Record<'symbol' | 'wordmark' | 'grid' | 'triggerStyles' | 'reveal' | 'dots' | 'caret', string> = ${JSON.stringify(artwork)};
-export const font: string = ${JSON.stringify(font)};
-export const panelMarkup: string = ${JSON.stringify(panelMarkup)};
+
+const embedded = ${JSON.stringify({ font, panelMarkup })};
+
+export const font = embedded.font;
+export const panelMarkup = embedded.panelMarkup;
 `;
 
 export { font, symbol, glyph };
