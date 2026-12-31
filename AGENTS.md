@@ -33,3 +33,16 @@ Check `/editor` by picking Cobalt, changing Roughness and undoing once. Check `/
 - Install the browser with `pnpm exec playwright install chromium` or use `pnpm exec playwright install --with-deps chromium` on a Linux image that needs system libraries and permits installation. The download needs access to Playwright’s CDN.
 - Run `pnpm run ci` for the full suite, including Chromium and clean npm and registry installs. Consumer tests fetch packages from npm. Test output stays under `qa-artifacts/`.
 - For changes to the public library, include a Changeset. Follow the [release workflow](README.md#release-checks) when authorised to ship. GitHub Actions verifies the package and publishes the tested archive on the release merge. Vercel builds the docs and registry from the same commit.
+
+## Cross-project wishlist
+
+Track each cross-project request in one GitHub issue in the repository that owns the change. At task start and before handoff, read relevant issues and replies in both searches, including unlabelled requests.
+
+- Incoming — `repo:surge-studio/spark is:issue is:open`
+- Outgoing — `org:surge-studio is:issue is:open in:title "SPARK-"`
+
+1. Search open and closed issues by topic and ID before filing. Reuse existing threads and IDs. Compare installed and available versions. Prioritise blockers and shared needs.
+2. For a new request from Spark, use `SPARK-NNN · Short need` with the next unused number. Include the recipient, need, versions, acceptance test and fallback. Use the `wishlist` label and add `blocker` or `shared` where applicable.
+3. Reply on that issue under the same ID with a tested recipe, version or commit and the results. Mark `unreleased` work clearly. Use `awaiting-verification` when ready. The requester tests and closes the issue or reports what still fails. Avoid automatic closure on merge.
+
+Keep private details out of public issues. Use labels when available and state the status in plain text otherwise. Keep working with the fallback where possible. If GitHub is unavailable, flag pending updates at handoff. Use old wishlists only for reference.
