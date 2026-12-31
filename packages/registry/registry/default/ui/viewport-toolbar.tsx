@@ -47,6 +47,7 @@ function maximize(target: HTMLElement) {
   const style = target.style;
   const doc = target.ownerDocument;
   const bodyOverflow = doc.body.style.overflow;
+
   const saved = ['position', 'inset', 'z-index', 'width', 'height'].map(
     (name) => ({
       name,
@@ -54,6 +55,7 @@ function maximize(target: HTMLElement) {
       priority: style.getPropertyPriority(name),
     })
   );
+
   Object.assign(style, {
     position: 'fixed',
     inset: '0',
@@ -63,6 +65,7 @@ function maximize(target: HTMLElement) {
   });
   doc.body.style.overflow = 'hidden';
   const inactive: HTMLElement[] = [];
+
   for (
     let el: HTMLElement | null = target;
     el && el !== doc.body;
@@ -75,11 +78,14 @@ function maximize(target: HTMLElement) {
       }
     }
   }
+
   return () => {
     doc.body.style.overflow = bodyOverflow;
+
     for (const { name, value, priority } of saved) {
       style.setProperty(name, value, priority);
     }
+
     for (const sibling of inactive) {
       sibling.inert = false;
     }
@@ -100,20 +106,25 @@ function useViewportFullscreen(
   }, [onChange]);
   useEffect(() => {
     const el = target?.current;
+
     if (!el) {
       return;
     }
+
     const doc = el.ownerDocument;
     active.current = doc.fullscreenElement === el;
     setExpanded(active.current);
+
     function sync() {
       const live = doc.fullscreenElement === el || Boolean(restore.current);
+
       if (active.current !== live) {
         active.current = live;
         setExpanded(live);
         notify.current?.(live);
       }
     }
+
     function escape(event: KeyboardEvent) {
       if (
         !active.current ||
@@ -129,7 +140,9 @@ function useViewportFullscreen(
       ) {
         return;
       }
+
       event.preventDefault();
+
       if (restore.current) {
         restore.current();
         restore.current = null;
@@ -138,13 +151,16 @@ function useViewportFullscreen(
         void doc.exitFullscreen().catch(sync);
       }
     }
+
     doc.addEventListener('fullscreenchange', sync);
     doc.addEventListener('keydown', escape);
+
     return () => {
       doc.removeEventListener('fullscreenchange', sync);
       doc.removeEventListener('keydown', escape);
       restore.current?.();
       restore.current = null;
+
       if (doc.fullscreenElement === el) {
         void doc.exitFullscreen().catch(() => {});
       }
@@ -153,19 +169,25 @@ function useViewportFullscreen(
 
   async function toggle() {
     const el = target?.current;
+
     if (!el || busy.current) {
       return;
     }
+
     const doc = el.ownerDocument;
+
     if (restore.current) {
       restore.current();
       restore.current = null;
       active.current = false;
       setExpanded(false);
       notify.current?.(false);
+
       return;
     }
+
     busy.current = true;
+
     try {
       if (doc.fullscreenElement === el) {
         await doc.exitFullscreen().catch(() => {});
@@ -173,11 +195,13 @@ function useViewportFullscreen(
         if (doc.fullscreenEnabled && el.requestFullscreen) {
           try {
             await el.requestFullscreen();
+
             return;
           } catch {
             // Try an in-page viewport when an iframe denies fullscreen.
           }
         }
+
         if (el.isConnected && target?.current === el) {
           restore.current = maximize(el);
           active.current = true;
@@ -189,6 +213,7 @@ function useViewportFullscreen(
       busy.current = false;
     }
   }
+
   return { expanded, toggle };
 }
 
@@ -232,13 +257,16 @@ export function ViewportToolbar({
   portalContainer,
 }: ViewportToolbarProps) {
   const { ref, width } = useStudioSize();
+
   const { expanded, toggle } = useViewportFullscreen(
     fullscreenTarget,
     onFullscreenChange
   );
+
   const container = usePortalContainer(
     portalContainer ?? (expanded ? fullscreenTarget : undefined)
   );
+
   const top = position.startsWith('top');
   const centered = position === 'top' || position === 'bottom';
   const title = expanded ? fullscreenLabels.exit : fullscreenLabels.enter;
@@ -264,7 +292,7 @@ export function ViewportToolbar({
           aria-label={label}
           data-compact={compact || undefined}
           className={cn(
-            'bg-background/90 text-foreground border-border pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto overscroll-contain rounded-lg border p-1 whitespace-nowrap shadow-sm backdrop-blur-md [scrollbar-width:none]',
+            'bg-background/90 text-foreground border-border pointer-events-auto flex max-w-full [scrollbar-width:none] items-center gap-1 overflow-x-auto overscroll-contain rounded-lg border p-1 whitespace-nowrap shadow-sm backdrop-blur-md',
             className
           )}
         >

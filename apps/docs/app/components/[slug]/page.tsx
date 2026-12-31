@@ -54,6 +54,7 @@ export default async function ComponentPage({ params }: ComponentPageProps) {
   }
 
   const { Preview } = getComponentPreviewBySlug(component.slug);
+
   // Only read a catalogued filename. Copy the rendered example verbatim,
   // With the internal registry aliases replaced by public imports.
   const source =

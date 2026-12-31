@@ -11,6 +11,7 @@ export default function CanvasTools() {
   const stage = useRef<HTMLDivElement>(null);
   const [angle, rotate] = useState(0);
   const [grid, showGrid] = useState(true);
+
   const button =
     'hover:bg-accent aria-pressed:bg-muted grid size-8 place-items-center rounded-md';
 

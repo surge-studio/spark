@@ -56,14 +56,19 @@ function InputGroupAddon({
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
       onClick={(e) => {
+        const TargetElement =
+          e.currentTarget.ownerDocument.defaultView?.Element ?? Element;
+
         if (
           e.defaultPrevented ||
-          (e.target as Element).closest(
+          !(e.target instanceof TargetElement) ||
+          e.target.closest(
             'button, a, [role="button"], input, textarea, select'
           )
         ) {
           return;
         }
+
         e.currentTarget.parentElement
           ?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
             'input:not([type="hidden"]), textarea'

@@ -7,23 +7,30 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 type EditorPanel = 'sidebar' | 'inspector';
+
 const defaults = {
   sidebarWidth: 264,
   inspectorWidth: 328,
   sidebarCollapsed: false,
   inspectorCollapsed: false,
 };
+
 type Preferences = typeof defaults;
+
 function validPreferences(data: unknown): data is Preferences {
   if (!data || typeof data !== 'object') {
     return false;
   }
-  const settings = data as Preferences;
+
   return (
-    Number.isFinite(settings.sidebarWidth) &&
-    Number.isFinite(settings.inspectorWidth) &&
-    typeof settings.sidebarCollapsed === 'boolean' &&
-    typeof settings.inspectorCollapsed === 'boolean'
+    'sidebarWidth' in data &&
+    Number.isFinite(data.sidebarWidth) &&
+    'inspectorWidth' in data &&
+    Number.isFinite(data.inspectorWidth) &&
+    'sidebarCollapsed' in data &&
+    typeof data.sidebarCollapsed === 'boolean' &&
+    'inspectorCollapsed' in data &&
+    typeof data.inspectorCollapsed === 'boolean'
   );
 }
 
@@ -55,6 +62,7 @@ function Divider({
 }: DividerProps) {
   const [resizing, setResizing] = useState(false);
   const direction = side === 'sidebar' ? 1 : -1;
+
   const drag = useFieldDrag<{
     x: number;
     start: number;
@@ -63,10 +71,12 @@ function Divider({
   }>(false, (gesture, cancelled) => {
     setResizing(false);
     onPreview();
+
     if (!cancelled && gesture.width !== gesture.start) {
       onCommit(gesture.width);
     }
   });
+
   return (
     <div
       data-slot="editor-divider"
@@ -86,6 +96,7 @@ function Divider({
       {...drag.handlers}
       onPointerDown={(event) => {
         const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+
         if (
           drag.begin(event, {
             x: event.clientX,
@@ -99,9 +110,11 @@ function Divider({
       }}
       onPointerMove={(event) => {
         const gesture = drag.active.current;
+
         if (gesture?.id !== event.pointerId) {
           return;
         }
+
         const data = gesture.data;
         data.width = clamp(
           Math.round(data.start + data.direction * (event.clientX - data.x)),
@@ -114,27 +127,33 @@ function Divider({
       onKeyDown={(event) => {
         const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
         const amount = direction * (rtl ? -1 : 1) * (event.shiftKey ? 40 : 8);
+
         switch (event.key) {
           case 'ArrowLeft': {
             onCommit(clamp(value - amount, min, max));
             break;
           }
+
           case 'ArrowRight': {
             onCommit(clamp(value + amount, min, max));
             break;
           }
+
           case 'Home': {
             onCommit(min);
             break;
           }
+
           case 'End': {
             onCommit(max);
             break;
           }
+
           default: {
             return;
           }
         }
+
         event.preventDefault();
       }}
     />
@@ -145,22 +164,28 @@ function Divider({
 export function useMaterialPanels(full: boolean, expanded: boolean) {
   const { ref, width, height } = useStudioSize();
   const [tab, setTab] = useState<EditorPanel | null>('inspector');
+
   const [saved, save] = useStudioPreference(
     'spark.materials.layout',
     defaults,
     validPreferences
   );
+
   const [draft, setDraft] = useState<Partial<Preferences>>();
   const current = { ...saved, ...draft };
   const compact = width > 0 && width < 1024;
+
   const left =
     full ||
     (!expanded && (compact ? tab === 'sidebar' : !current.sidebarCollapsed));
+
   const right =
     !full &&
     !expanded &&
     (compact ? tab === 'inspector' : !current.inspectorCollapsed);
+
   const budget = (width || 1280) - 362;
+
   const sidebarWidth = left
     ? clamp(
         current.sidebarWidth,
@@ -168,6 +193,7 @@ export function useMaterialPanels(full: boolean, expanded: boolean) {
         Math.min(496, budget - (right ? 280 : 0))
       )
     : 0;
+
   const inspectorWidth = right
     ? clamp(current.inspectorWidth, 280, Math.min(520, budget - sidebarWidth))
     : 0;
@@ -175,9 +201,11 @@ export function useMaterialPanels(full: boolean, expanded: boolean) {
   function divider(side: EditorPanel) {
     const first = side === 'sidebar';
     const key = first ? 'sidebarWidth' : 'inspectorWidth';
+
     const max = first
       ? Math.min(496, budget - inspectorWidth)
       : Math.min(520, budget - sidebarWidth);
+
     return (
       <Divider
         side={side}
@@ -194,15 +222,19 @@ export function useMaterialPanels(full: boolean, expanded: boolean) {
       />
     );
   }
+
   function toggle(side: EditorPanel) {
     const first = side === 'sidebar';
     const label = first ? 'Materials' : 'Inspector';
     const open = first ? left : right;
+
     const panelIcons = compact
       ? { sidebar: Layers, inspector: SlidersHorizontal }
       : { sidebar: PanelLeft, inspector: PanelRight };
+
     const Icon = panelIcons[side];
     const name = compact ? label : `${open ? 'Hide' : 'Show'} ${label}`;
+
     return (
       <button
         key={side}
@@ -238,19 +270,24 @@ export function useMaterialPanels(full: boolean, expanded: boolean) {
     if (full || expanded) {
       return `"${full ? 'sidebar' : 'viewport'}" minmax(0,1fr) / minmax(0,1fr)`;
     }
+
     if (!compact) {
       return `"sidebar start viewport end inspector" minmax(0,1fr) / ${sidebarWidth}px ${left ? 1 : 0}px minmax(0,1fr) ${right ? 1 : 0}px ${inspectorWidth}px`;
     }
+
     if (!tab) {
       return '"viewport" minmax(0,1fr) "controls" auto / minmax(0,1fr)';
     }
+
     if (height < 420 && width >= 510) {
       return `"viewport controls" auto "viewport ${tab}" minmax(0,1fr) / minmax(0,1fr) min(45%,22rem)`;
     }
+
     return `"viewport" minmax(8rem,42%) "controls" auto "${tab}" minmax(0,1fr) / minmax(0,1fr)`;
   }
 
   const editing = !full && !expanded;
+
   return {
     ref,
     tab,

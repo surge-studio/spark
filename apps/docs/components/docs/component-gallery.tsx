@@ -19,7 +19,7 @@ import {
   Layers3,
   LayoutGrid,
   Search,
-  Shapes,
+  'Shapes' as PrimitivesIcon,
   SlidersHorizontal,
   Sparkles,
   Wrench,
@@ -41,6 +41,7 @@ function Sample({ slug }: { slug: string }) {
     case 'surge-logo': {
       return <SurgeLogo />;
     }
+
     case 'surge-menu': {
       return (
         <div className="flex items-center gap-6">
@@ -53,6 +54,7 @@ function Sample({ slug }: { slug: string }) {
         </div>
       );
     }
+
     case 'pixel-loader': {
       return (
         <div className="flex items-center gap-8">
@@ -62,6 +64,7 @@ function Sample({ slug }: { slug: string }) {
         </div>
       );
     }
+
     case 'flow-background': {
       return (
         <FlowBackground className="grid h-60 w-full place-items-center rounded-lg">
@@ -69,13 +72,16 @@ function Sample({ slug }: { slug: string }) {
         </FlowBackground>
       );
     }
+
     default: {
       if (isControlName(slug)) {
         return <ControlPreview name={slug} />;
       }
+
       if (isFoundationName(slug)) {
         return <FoundationPreview name={slug} />;
       }
+
       throw new Error(`Missing component sample for ${slug}`);
     }
   }
@@ -89,6 +95,7 @@ function SampleFrame({ slug }: { slug: string }) {
     if (visible || !frame.current) {
       return;
     }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -98,9 +105,12 @@ function SampleFrame({ slug }: { slug: string }) {
       },
       { rootMargin: '400px 0px' }
     );
+
     observer.observe(frame.current);
+
     return () => observer.disconnect();
   }, [visible]);
+
   return (
     <div
       ref={frame}
@@ -114,22 +124,29 @@ function SampleFrame({ slug }: { slug: string }) {
 const icons = {
   all: LayoutGrid,
   studio: SlidersHorizontal,
-  primitives: Shapes,
+  primitives: PrimitivesIcon,
   surge: Zap,
   effects: Sparkles,
   utilities: Wrench,
 };
+
+function hasCategoryIcon(id: string): id is keyof typeof icons {
+  return Object.hasOwn(icons, id);
+}
+
 const all = {
   id: 'all',
   title: 'All components',
   items: componentGroups.flatMap((group) => group.items),
 } as const;
+
 const categories = [
   all,
   componentGroups[0],
   primitiveGroup,
   ...componentGroups.slice(1),
 ];
+
 type Category = (typeof categories)[number];
 
 export function ComponentGallery() {
@@ -145,8 +162,10 @@ export function ComponentGallery() {
       setActiveId(params.get('category') ?? all.id);
       setQuery(params.get('q') ?? '');
     };
+
     restore();
     globalThis.addEventListener('popstate', restore);
+
     return () => globalThis.removeEventListener('popstate', restore);
   }, []);
 
@@ -154,16 +173,19 @@ export function ComponentGallery() {
     setActiveId(next.id);
     setQuery(search);
     const url = new URL(globalThis.location.href);
+
     if (next === all) {
       url.searchParams.delete('category');
     } else {
       url.searchParams.set('category', next.id);
     }
+
     if (search) {
       url.searchParams.set('q', search);
     } else {
       url.searchParams.delete('q');
     }
+
     globalThis.history.replaceState(null, '', url);
     globalThis.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -180,9 +202,11 @@ export function ComponentGallery() {
       )
     ),
   }));
+
   const results = filtered.find(
     (entry) => entry.group.id === category.id
   )!.items;
+
   return (
     <div className="mx-auto grid w-full max-w-[1360px] grid-cols-[minmax(0,1fr)] gap-7 px-4 py-6 sm:px-7 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 lg:py-10 xl:gap-12">
       <aside
@@ -233,10 +257,8 @@ export function ComponentGallery() {
               Categories
             </p>
             {filtered.map(({ group, items }) => {
-              const Icon =
-                group.id in icons
-                  ? icons[group.id as keyof typeof icons]
-                  : null;
+              const Icon = hasCategoryIcon(group.id) ? icons[group.id] : null;
+
               return (
                 <Button
                   key={group.id}
@@ -250,6 +272,7 @@ export function ComponentGallery() {
                   )}
                   onClick={() => {
                     update(group, query);
+
                     if (expanded) {
                       setExpanded(false);
                       disclosure.current?.focus();

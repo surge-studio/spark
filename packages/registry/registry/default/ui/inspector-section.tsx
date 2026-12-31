@@ -55,12 +55,15 @@ export function InspectorSection({
     defaultOpen,
     isBoolean
   );
+
   const [localEnabled, setEnabled] = useState(defaultEnabled ?? true);
   const active = enabled ?? localEnabled;
+
   const toggle =
     enabled !== undefined ||
     defaultEnabled !== undefined ||
     onEnabledChange !== undefined;
+
   return (
     <Collapsible.Root
       data-slot="inspector-section"
@@ -69,6 +72,7 @@ export function InspectorSection({
       open={open ?? localOpen}
       onOpenChange={(next, details) => {
         onOpenChange?.(next, details);
+
         if (open === undefined && !details.isCanceled) {
           setOpen(next);
         }
@@ -149,6 +153,7 @@ export function InspectorSection({
                   if (enabled === undefined) {
                     setEnabled(next);
                   }
+
                   onEnabledChange?.(next);
                 }}
               />

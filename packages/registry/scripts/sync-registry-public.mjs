@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptDirectoryPath = dirname(fileURLToPath(import.meta.url));
 const registryPackageDirectoryPath = join(scriptDirectoryPath, '..');
 const sourceDirectoryPath = join(registryPackageDirectoryPath, 'public', 'r');
+
 const destinationDirectoryPath = join(
   registryPackageDirectoryPath,
   '..',
@@ -22,7 +23,9 @@ if (!existsSync(sourceDirectoryPath)) {
 }
 
 rmSync(destinationDirectoryPath, { force: true, recursive: true });
+
 mkdirSync(destinationDirectoryPath, { recursive: true });
+
 cpSync(sourceDirectoryPath, destinationDirectoryPath, { recursive: true });
 
 console.log(`Synced registry assets to ${destinationDirectoryPath}`);

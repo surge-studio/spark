@@ -13,6 +13,38 @@ type NativeDropper = new () => {
   open: (options: { signal: AbortSignal }) => Promise<{ sRGBHex: string }>;
 };
 
+function supportsEyeDropper(
+  scope: typeof globalThis
+): scope is typeof globalThis & { EyeDropper: NativeDropper } {
+  return 'EyeDropper' in scope && typeof scope.EyeDropper === 'function';
+}
+
+function resolveSampler(
+  setting: boolean | ColorSampler,
+  scope = globalThis
+): ColorSampler | undefined {
+  if (setting !== true) {
+    return setting || undefined;
+  }
+
+  if (!supportsEyeDropper(scope)) {
+    return;
+  }
+
+  const { EyeDropper } = scope;
+
+  return async (signal) => (await new EyeDropper().open({ signal })).sRGBHex;
+}
+
+function wasCancelled(error: unknown): error is { name: 'AbortError' } {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    error.name === 'AbortError'
+  );
+}
+
 export function EyeDropperButton({
   sampler,
   onSample,
@@ -25,52 +57,52 @@ export function EyeDropperButton({
   const [unavailable, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
-  const NativeEyeDropper = (
-    globalThis as typeof globalThis & { EyeDropper?: NativeDropper }
-  ).EyeDropper;
+
+  const readColor = resolveSampler(sampler);
+
   useEffect(() => () => active.current?.abort(), []);
-  if (!sampler || (!NativeEyeDropper && typeof sampler !== 'function')) {
+
+  if (!readColor) {
     return null;
   }
 
-  async function sample() {
+  const sample = async () => {
     if (active.current || disabled) {
       return;
     }
+
     const controller = new AbortController();
     active.current = controller;
     const { signal } = controller;
     setBusy(true);
     setError(false);
+
     try {
-      const result =
-        typeof sampler === 'function'
-          ? await sampler(signal)
-          : NativeEyeDropper &&
-            (await new NativeEyeDropper().open({ signal })).sRGBHex;
+      const result = await readColor(signal);
+
       if (signal.aborted || !result) {
         return;
       }
+
       const color = hex(result);
+
       if (color) {
         onSample(color);
       } else {
         setError(true);
       }
     } catch (error) {
-      if (
-        !signal.aborted &&
-        (error as { name?: string } | null)?.name !== 'AbortError'
-      ) {
+      if (!signal.aborted && !wasCancelled(error)) {
         setError(true);
       }
     } finally {
       active.current = null;
+
       if (!signal.aborted) {
         setBusy(false);
       }
     }
-  }
+  };
 
   return (
     <>

@@ -5,6 +5,7 @@ async function preview(page: Page, name: string) {
   await page.goto(`/components/${name}`);
   const sample = page.locator(`[data-preview="${name}"]`);
   await expect(sample).toBeVisible();
+
   return sample;
 }
 
@@ -18,9 +19,11 @@ test('command filters, announces an empty list and executes the highlighted item
     sample.locator('[aria-live="polite"]').getByText('No actions found')
   ).toBeVisible();
   await expect(sample.getByRole('listbox')).toBeHidden();
+
   const results = await new AxeBuilder({ page })
     .include('[data-preview="command"]')
     .analyze();
+
   expect(results.violations).toEqual([]);
   await expect(sample.getByText('Layers')).toBeHidden();
   await input.fill('la');
@@ -47,6 +50,7 @@ test('combobox keeps an early search and its caret when the guide hydrates', asy
     await route.continue();
   });
   const input = page.getByRole('combobox', { name: 'Find a material' });
+
   try {
     await page.goto('/components/combobox', { waitUntil: 'commit' });
     await input.fill('brus');
@@ -107,6 +111,7 @@ test('checkbox, radio and select follow standard keyboard behaviour', async ({
   const checkbox = (await preview(page, 'checkbox')).getByRole('checkbox', {
     name: 'Keep proportions',
   });
+
   await expect(checkbox).toBeChecked();
   await checkbox.press('Space');
   await expect(checkbox).not.toBeChecked();
@@ -115,9 +120,11 @@ test('checkbox, radio and select follow standard keyboard behaviour', async ({
   await expect(
     radios.getByRole('radio', { name: '4K textures' })
   ).toBeChecked();
+
   const selection = (await preview(page, 'select')).getByRole('combobox', {
     name: 'Blend mode',
   });
+
   await selection.press('Enter');
   await expect(page.getByRole('listbox')).toBeVisible();
   await page.keyboard.press('ArrowDown');
@@ -201,6 +208,7 @@ test('sheet, drawer and confirmation dialog dismiss and retain their state', asy
   const sheet = (await preview(page, 'sheet')).getByRole('button', {
     name: 'View settings',
   });
+
   await sheet.click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('checkbox', { name: 'Contact shadows' }).uncheck();
@@ -210,16 +218,20 @@ test('sheet, drawer and confirmation dialog dismiss and retain their state', asy
   await expect(dialog.getByRole('checkbox')).not.toBeChecked();
   await dialog.getByRole('button', { name: 'Done' }).click();
   await expect(dialog).toBeHidden();
+
   const drawer = (await preview(page, 'drawer')).getByRole('button', {
     name: /Resolution/u,
   });
+
   await drawer.click();
   await dialog.getByRole('button', { name: '4K' }).click();
   await expect(drawer).toContainText('4K');
   await expect(drawer).toBeFocused();
+
   const clear = (await preview(page, 'alert-dialog')).getByRole('button', {
     name: 'Clear history',
   });
+
   await clear.click();
   await page
     .getByRole('alertdialog')
@@ -301,11 +313,14 @@ test('the gallery keeps previews aligned, filters a subsection and defers distan
   const calendar = page.locator('[data-preview="calendar"]');
   await expect(calendar.getByRole('grid')).toBeVisible();
   const headings = page.locator('main section >h2');
+
   const rows = await headings.evaluateAll((nodes) =>
     nodes.slice(0, 3).map((node) => node.getBoundingClientRect().y)
   );
+
   expect(new Set(rows).size).toBe(1);
   await expect(page.locator('[data-preview="carousel"]')).toBeVisible();
+
   const overflow = await page
     .locator('main section:has(> h2)')
     .evaluateAll((sections) =>
@@ -313,6 +328,7 @@ test('the gallery keeps previews aligned, filters a subsection and defers distan
         .filter((section) => section.scrollWidth > section.clientWidth + 1)
         .map((section) => section.lastElementChild?.textContent)
     );
+
   expect(overflow).toEqual([]);
   await page
     .getByRole('searchbox', { name: 'Search components' })
@@ -342,10 +358,12 @@ test('arrow keys page through finishes and adjust the split view', async ({
   const panels = await preview(page, 'resizable');
   const separator = panels.getByRole('separator', { name: 'Resize layers' });
   await expect(separator).toBeVisible();
+
   const width = () =>
     panels
       .getByText('Layers', { exact: true })
       .evaluate((el) => el.clientWidth);
+
   const initial = await width();
   await separator.press('ArrowRight');
   await expect.poll(width).toBeGreaterThan(initial);

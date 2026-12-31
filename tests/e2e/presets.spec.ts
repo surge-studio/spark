@@ -3,10 +3,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
+
 const search = (page: Page) =>
   page.getByRole('searchbox', { name: 'Search materials' });
+
 const gallery = (page: Page) =>
   page.getByRole('group', { name: 'Material presets', exact: true });
+
 const roughness = (page: Page) =>
   page.getByRole('spinbutton', { name: 'Roughness' });
 
@@ -46,6 +49,7 @@ test('the preset gallery opens on the first visit and the editor groups view con
   await expect(page.getByRole('radio', { name: 'Carrara' })).toBeChecked();
   const controls = page.getByRole('group', { name: 'View controls' });
   await expect(button(page, 'Focus preview')).toHaveCount(1);
+
   const actions = [
     'Preview shape, Knot',
     'Zoom out',
@@ -55,14 +59,17 @@ test('the preset gallery opens on the first visit and the editor groups view con
     'Focus preview',
     'Shortcuts',
   ];
+
   await Promise.all(
     actions.map((name) =>
       expect(controls.getByRole('button', { name, exact: true })).toBeVisible()
     )
   );
+
   const stage = await page
     .getByRole('region', { name: 'Material preview' })
     .boundingBox();
+
   const bar = await controls.boundingBox();
   expect(bar!.y).toBeGreaterThan(stage!.y + stage!.height * 0.8);
   await button(page, 'Focus preview').click();

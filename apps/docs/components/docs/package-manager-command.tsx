@@ -26,6 +26,7 @@ export function PackageManagerCommand(props: PackageManagerCommandProps) {
 
   const [origin, setOrigin] = useState<string>();
   useEffect(() => setOrigin(globalThis.location.origin), []);
+
   const commands =
     'registryItem' in props
       ? getInstallCommands(props.registryItem, origin)

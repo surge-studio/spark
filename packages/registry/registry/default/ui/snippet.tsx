@@ -54,8 +54,10 @@ export function Snippet({ cmd }: SnippetProps) {
       await navigator.clipboard.writeText(cmd);
     } catch {
       setManual(true);
+
       return;
     }
+
     setManual(false);
     setCopied(true);
     clearTimeout(resetTimeout.current);

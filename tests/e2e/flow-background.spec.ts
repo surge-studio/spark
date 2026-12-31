@@ -10,21 +10,39 @@ test('flow renders a still frame for reduced motion and draws a pointer trail wh
   await expect(canvas).toHaveCSS('opacity', '1');
 
   const base = await canvas.evaluateHandle((element: HTMLCanvasElement) => {
-    const gl = element.getContext('webgl2')!;
-    return {
-      gl,
-      program: gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram,
-      texture: gl.getParameter(gl.TEXTURE_BINDING_2D) as WebGLTexture,
-    };
+    const gl = element.getContext('webgl2');
+
+    if (!gl) {
+      throw new Error('The preview has no WebGL 2 context');
+    }
+
+    const program = gl.getParameter(gl.CURRENT_PROGRAM);
+    const texture = gl.getParameter(gl.TEXTURE_BINDING_2D);
+
+    if (!(program instanceof WebGLProgram && texture instanceof WebGLTexture)) {
+      throw new Error('The preview must bind a program and a texture');
+    }
+
+    const clock = gl.getUniformLocation(program, 'uTime');
+
+    if (!clock) {
+      throw new Error('The flow shader has no uTime uniform');
+    }
+
+    return { gl, program, texture, clock };
   });
+
   const time = () =>
-    base.evaluate(
-      ({ gl, program }) =>
-        gl.getUniform(
-          program,
-          gl.getUniformLocation(program, 'uTime')!
-        ) as number
-    );
+    base.evaluate(({ gl, program, clock }) => {
+      const value = gl.getUniform(program, clock);
+
+      if (!Number.isFinite(value)) {
+        throw new Error('The flow clock must be a finite number');
+      }
+
+      return value;
+    });
+
   expect(await time()).toBe(0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect.poll(time).toBeGreaterThan(0);

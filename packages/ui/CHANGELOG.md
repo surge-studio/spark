@@ -1,5 +1,11 @@
 # @surge-studio/spark
 
+## 1.2.2
+
+### Patch Changes
+
+- 1310121: Keep searches and text selections made in a server-rendered combobox while the page loads. Show matching options only if the field still has focus.
+
 ## 1.2.1
 
 ### Patch Changes

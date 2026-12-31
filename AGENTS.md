@@ -28,6 +28,7 @@ Check `/editor` by picking Cobalt, changing Roughness and undoing once. Check `/
 
 ## Verify and release
 
+- Use `pnpm fix` for Ultracite's Oxfmt and Oxlint fixes. Review the diff, then run `pnpm exec ultracite check`. Keep the anti-slop preset enabled. Narrow external values with type guards and explain any necessary assertion with a specific `SAFETY:` comment.
 - Run `pnpm check` for the static checks, registry and release tests, and production build.
 - Install the browser with `pnpm exec playwright install chromium` or use `pnpm exec playwright install --with-deps chromium` on a Linux image that needs system libraries and permits installation. The download needs access to Playwright’s CDN.
 - Run `pnpm run ci` for the full suite, including Chromium and clean npm and registry installs. Consumer tests fetch packages from npm. Test output stays under `qa-artifacts/`.

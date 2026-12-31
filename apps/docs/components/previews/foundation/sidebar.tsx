@@ -12,6 +12,7 @@ import {
 } from '@spark/registry/sidebar';
 import { Box, Layers, Sun } from 'lucide-react';
 import { useState } from 'react';
+
 const panels = [
   { name: 'Scene', icon: Box },
   { name: 'Layers', icon: Layers },
@@ -20,6 +21,7 @@ const panels = [
 
 export default function SidebarExample() {
   const [active, setActive] = useState('Scene');
+
   return (
     <SidebarProvider
       keyboardShortcut={false}

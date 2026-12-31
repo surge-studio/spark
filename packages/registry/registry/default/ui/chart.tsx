@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 const THEMES = { light: '', dark: '.dark' } as const;
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const;
+
 type TooltipNameType = number | string;
 
 export type ChartConfig = Record<
@@ -96,9 +97,10 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
 ${prefix} [data-chart="${id.replace(/[^\w-]/gu, '')}"] {
 ${colorConfig
   .map(([key, itemConfig]) => {
+    // SAFETY: Object.entries(THEMES) supplies exactly the keys in a series theme.
     const color =
-      itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??
-      itemConfig.color;
+      itemConfig.theme?.[theme as keyof typeof THEMES] ?? itemConfig.color;
+
     return color && !/[<>{};]/u.test(color)
       ? `  --color-${key}: ${color};`
       : null;
@@ -108,10 +110,19 @@ ${colorConfig
 `
     )
     .join('\n');
+
   return <style>{rules}</style>;
 };
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
+
+function isSeriesLabel(value: unknown): value is string {
+  return typeof value === 'string';
+}
+
+function isNumericValue(value: TooltipValueType): value is number {
+  return typeof value === 'number';
+}
 
 function ChartTooltipContent({
   active,
@@ -150,9 +161,10 @@ function ChartTooltipContent({
 
     const [item] = payload;
     const key = `${labelKey ?? item?.dataKey ?? item?.name ?? 'value'}`;
-    const itemConfig = getPayloadConfigFromPayload(config, item, key);
+    const itemConfig = getSeriesConfig(config, item, key);
+
     const value =
-      !labelKey && typeof label === 'string'
+      !labelKey && isSeriesLabel(label)
         ? (config[label]?.label ?? label)
         : itemConfig?.label;
 
@@ -198,8 +210,16 @@ function ChartTooltipContent({
           .filter((item) => item.type !== 'none')
           .map((item, index) => {
             const key = `${nameKey ?? item.name ?? item.dataKey ?? 'value'}`;
-            const itemConfig = getPayloadConfigFromPayload(config, item, key);
+            const itemConfig = getSeriesConfig(config, item, key);
             const indicatorColor = color ?? item.payload?.fill ?? item.color;
+
+            const indicatorStyle: React.CSSProperties & {
+              '--color-bg': string | undefined;
+              '--color-border': string | undefined;
+            } = {
+              '--color-bg': indicatorColor,
+              '--color-border': indicatorColor,
+            };
 
             return (
               <div
@@ -228,12 +248,7 @@ function ChartTooltipContent({
                               'my-0.5': nestLabel && indicator === 'dashed',
                             }
                           )}
-                          style={
-                            {
-                              '--color-bg': indicatorColor,
-                              '--color-border': indicatorColor,
-                            } as React.CSSProperties
-                          }
+                          style={indicatorStyle}
                         />
                       )
                     )}
@@ -251,7 +266,7 @@ function ChartTooltipContent({
                       </div>
                       {item.value != null && (
                         <span className="text-foreground font-mono font-medium tabular-nums">
-                          {typeof item.value === 'number'
+                          {isNumericValue(item.value)
                             ? item.value.toLocaleString()
                             : String(item.value)}
                         </span>
@@ -297,7 +312,7 @@ function ChartLegendContent({
         .filter((item) => item.type !== 'none')
         .map((item, index) => {
           const key = `${nameKey ?? item.dataKey ?? 'value'}`;
-          const itemConfig = getPayloadConfigFromPayload(config, item, key);
+          const itemConfig = getSeriesConfig(config, item, key);
 
           return (
             <div
@@ -324,40 +339,31 @@ function ChartLegendContent({
   );
 }
 
-function getPayloadConfigFromPayload(
+function isSeriesData(value: unknown): value is object {
+  return typeof value === 'object' && value !== null;
+}
+
+function seriesLabel<T extends object>(entry: T, key: string) {
+  if (!(key in entry)) {
+    return;
+  }
+
+  // SAFETY: The key exists on this entry. Only string labels can select a series.
+  const value = entry[key as keyof T];
+
+  return isSeriesLabel(value) ? value : undefined;
+}
+
+function getSeriesConfig(
   config: ChartConfig,
-  payload: unknown,
+  item: RechartsPrimitive.TooltipPayloadEntry | RechartsPrimitive.LegendPayload,
   key: string
 ) {
-  if (typeof payload !== 'object' || payload === null) {
-    return undefined;
-  }
+  const label =
+    seriesLabel(item, key) ??
+    (isSeriesData(item.payload) ? seriesLabel(item.payload, key) : undefined);
 
-  const payloadPayload =
-    'payload' in payload &&
-    typeof payload.payload === 'object' &&
-    payload.payload !== null
-      ? payload.payload
-      : undefined;
-
-  let configLabelKey: string = key;
-
-  if (
-    key in payload &&
-    typeof payload[key as keyof typeof payload] === 'string'
-  ) {
-    configLabelKey = payload[key as keyof typeof payload] as string;
-  } else if (
-    payloadPayload &&
-    key in payloadPayload &&
-    typeof payloadPayload[key as keyof typeof payloadPayload] === 'string'
-  ) {
-    configLabelKey = payloadPayload[
-      key as keyof typeof payloadPayload
-    ] as string;
-  }
-
-  return configLabelKey in config ? config[configLabelKey] : config[key];
+  return label !== undefined && label in config ? config[label] : config[key];
 }
 
 export {

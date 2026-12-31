@@ -39,10 +39,12 @@ function GithubBadge() {
 
 export function SiteHeader() {
   const pathname = usePathname();
+
   function current(href: string) {
     if (pathname === href) {
       return 'page';
     }
+
     return pathname.startsWith(`${href}/`) ? 'location' : undefined;
   }
 

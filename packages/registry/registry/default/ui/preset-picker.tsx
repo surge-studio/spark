@@ -53,6 +53,7 @@ export function PresetPicker({
 }: PresetPickerProps) {
   const grid = layout === 'grid';
   const nameId = useId();
+
   const root = {
     'data-slot': 'preset-picker',
     'data-layout': layout,
@@ -65,10 +66,13 @@ export function PresetPicker({
       className
     ),
   };
+
   const items = options.map((option, index) => {
     const { value, label: name, description, disabled, preview } = option;
+
     const descriptionId =
       description == null ? undefined : `${nameId}-detail-${index}`;
+
     const attributes = {
       'data-slot': 'preset-option',
       'aria-label': name,
@@ -82,6 +86,7 @@ export function PresetPicker({
           : 'hover:bg-muted aria-checked:bg-accent aria-[current=true]:bg-accent gap-3 p-2'
       ),
     };
+
     const content = (
       <>
         <span
@@ -116,6 +121,7 @@ export function PresetPicker({
         )}
       </>
     );
+
     const item = props.onActivate ? (
       <Button
         key={value}
@@ -153,9 +159,11 @@ export function PresetPicker({
         </Radio.Indicator>
       </Radio.Root>
     );
+
     if (!renderAction) {
       return item;
     }
+
     return (
       <div
         key={value}
@@ -170,6 +178,7 @@ export function PresetPicker({
       </div>
     );
   });
+
   if (props.onActivate) {
     return (
       <div {...root} role="group">
@@ -177,6 +186,7 @@ export function PresetPicker({
       </div>
     );
   }
+
   return (
     <RadioGroup {...root} {...props}>
       {items}

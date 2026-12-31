@@ -16,11 +16,13 @@ export function createFlowRenderer(canvas: HTMLCanvasElement) {
     stencil: false,
     powerPreference: 'low-power',
   });
+
   if (!gl) {
     return null;
   }
 
   let release: (() => void) | null = null;
+
   try {
     const gpu = flowResources(gl);
     release = gpu.dispose;
@@ -37,6 +39,7 @@ export function createFlowRenderer(canvas: HTMLCanvasElement) {
     const lightSize = distortion.location('uResolution');
     const time = distortion.location('uTime');
     const halfFloat = Boolean(gl.getExtension('EXT_color_buffer_float'));
+
     const textureLimit = Math.max(
       1,
       Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE) / 4)
@@ -45,6 +48,7 @@ export function createFlowRenderer(canvas: HTMLCanvasElement) {
     const base = gpu.target();
     const lit = gpu.target();
     const history = [gpu.target(halfFloat), gpu.target(halfFloat)] as const;
+
     type Target = typeof base;
 
     const allocate = (target: Target, width: number, height: number) => {
@@ -70,25 +74,32 @@ export function createFlowRenderer(canvas: HTMLCanvasElement) {
         target.texture,
         0
       );
+
       if (
         gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE
       ) {
         throw new Error('Flow framebuffer is incomplete.');
       }
+
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
     };
+
     let feedbackFrames = 0;
+
     const resize = () => {
       const width = Math.max(1, canvas.clientWidth);
       const height = Math.max(1, canvas.clientHeight);
+
       if (base.width && width === canvas.width && height === canvas.height) {
         return;
       }
+
       canvas.width = width;
       canvas.height = height;
       const halfWidth = Math.max(1, Math.floor(width / 2));
       const halfHeight = Math.max(1, Math.floor(height / 2));
+
       for (const target of [base, lit]) {
         allocate(
           target,
@@ -96,11 +107,14 @@ export function createFlowRenderer(canvas: HTMLCanvasElement) {
           Math.min(textureLimit, halfHeight)
         );
       }
+
       const feedbackWidth = Math.min(textureLimit, width);
       const feedbackHeight = Math.min(textureLimit, height);
+
       for (const target of history) {
         allocate(target, feedbackWidth, feedbackHeight);
       }
+
       feedback.use();
       gl.uniform2f(trailSize, canvas.width, canvas.height);
       distortion.use();
@@ -111,6 +125,7 @@ export function createFlowRenderer(canvas: HTMLCanvasElement) {
     };
 
     resize();
+
     return {
       resize,
       dispose: gpu.dispose,
@@ -118,7 +133,9 @@ export function createFlowRenderer(canvas: HTMLCanvasElement) {
         if (from[0] !== to[0] || from[1] !== to[1]) {
           feedbackFrames = 120;
         }
+
         let source = base;
+
         if (feedbackFrames > 0) {
           const next = history[frame % 2];
           const previous = history[(frame + 1) % 2];
@@ -135,6 +152,7 @@ export function createFlowRenderer(canvas: HTMLCanvasElement) {
           // Stop simulating once the trail has faded.
           feedbackFrames--;
         }
+
         distortion.use();
         gpu.sample(0, source.texture);
         gl.uniform1f(time, frame * 0.15);
@@ -143,6 +161,7 @@ export function createFlowRenderer(canvas: HTMLCanvasElement) {
     };
   } catch {
     release?.();
+
     return null;
   }
 }

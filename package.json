@@ -11,11 +11,12 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:registry && pnpm test:release && pnpm build",
+    "check": "ultracite check --max-warnings=0 && pnpm typecheck && pnpm test:registry && pnpm test:release && pnpm build",
     "ci": "pnpm check && pnpm test:e2e && pnpm test:consumers",
     "dev": "turbo run dev --filter=@spark/docs",
     "dev:cloud": "pnpm --filter @spark/docs dev --hostname 0.0.0.0",
     "docs:dev": "pnpm --filter @spark/docs dev",
+    "fix": "ultracite fix --max-warnings=0",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "library:build": "pnpm --filter @surge-studio/spark build",
@@ -39,10 +40,11 @@
     "@changesets/cli": "3.0.3",
     "@playwright/test": "^1.62.1",
     "@types/node": "^24.13.3",
-    "oxfmt": "^0.63.0",
-    "oxlint": "^1.78.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
     "turbo": "^2.10.10",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "ultracite": "8.4.4"
   },
   "engines": {
     "node": ">=24 <25"

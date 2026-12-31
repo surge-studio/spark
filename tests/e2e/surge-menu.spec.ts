@@ -9,14 +9,17 @@ import {
 
 async function openDirectory(page: Page) {
   await page.goto('/docs');
+
   const trigger = page.getByRole('button', {
     name: 'Surge projects',
     exact: true,
   });
+
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Surge projects' });
   await expect(dialog).toBeVisible();
+
   return { trigger, dialog };
 }
 
@@ -26,6 +29,7 @@ test('the project directory links every launch and returns to the existing edit'
 }) => {
   const ids = Object.values(groups).flat();
   expect(ids.toSorted()).toEqual(Object.keys(projects).toSorted());
+
   const tools = [
     'Spark',
     'Textures',
@@ -41,6 +45,7 @@ test('the project directory links every launch and returns to the existing edit'
     'Armour',
     'HUD',
   ];
+
   expect(
     Object.fromEntries(ids.map((id) => [projects[id].name, projects[id].url]))
   ).toEqual({
@@ -84,15 +89,21 @@ test('the project directory links every launch and returns to the existing edit'
   await expect(
     directory.locator('.project:not(a, button[aria-current])')
   ).toHaveCount(0);
+
   const links = await dialog.getByRole('link').evaluateAll((anchors) =>
-    anchors.map((node) => {
-      const link = node as HTMLAnchorElement;
+    anchors.map((link) => {
+      if (!(link instanceof HTMLAnchorElement)) {
+        throw new Error('Project links must use native anchors');
+      }
+
       return [link.href, link.target, link.relList.contains('noopener')];
     })
   );
-  const urls = ids
-    .filter((key) => key !== 'spark')
-    .map((key) => projects[key].url);
+
+  const urls = ids.flatMap((key) =>
+    key === 'spark' ? [] : [projects[key].url]
+  );
+
   expect(links).toEqual(
     [...urls, studio.url].map((url) => [url, '_blank', true])
   );
@@ -134,12 +145,14 @@ test('the arrow keys follow the desktop layout and Escape closes the menu', asyn
   await expect(directory).toBeFocused();
   await expect(dialog.getByRole('searchbox')).toHaveCount(0);
   await expect(dialog.locator('input')).toHaveCount(0);
+
   async function move(key: string, name: string) {
     await page.keyboard.press(key);
     await expect(
       directory.getByRole('link', { name, exact: true })
     ).toBeFocused();
   }
+
   await move('ArrowDown', 'Temploid');
   await move('ArrowRight', 'Skies');
   await move('ArrowRight', 'Water');
@@ -166,9 +179,11 @@ test('the arrow keys follow the desktop layout and Escape closes the menu', asyn
   await expect(trigger).toBeFocused();
   await trigger.click();
   await expect(directory).toBeFocused();
+
   const scan = await new AxeBuilder({ page })
     .include('[data-surge-menu]')
     .analyze();
+
   expect(scan.violations).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -222,26 +237,31 @@ for (const [width, height] of [
     const { dialog } = await openDirectory(page);
     await expect(dialog).toBeInViewport({ ratio: 1 });
     await page.evaluate(() => document.fonts.ready);
+
     const metrics = await dialog.getByRole('navigation').evaluate((nav) => ({
       x: nav.scrollWidth - nav.clientWidth,
       y: nav.scrollHeight - nav.clientHeight,
-      subtitles: [...nav.querySelectorAll('.detail')]
-        .filter((label) => label.clientHeight > 0)
-        .map((label) =>
-          label.closest('[data-project]')?.getAttribute('data-project')
-        ),
-      clipped: [...nav.querySelectorAll('.name, .detail')]
-        .filter(
-          (label) =>
-            label.scrollWidth > label.clientWidth ||
-            label.clientHeight >
-              Number.parseFloat(getComputedStyle(label).lineHeight) + 1
-        )
-        .map((label) => label.textContent),
+      subtitles: [...nav.querySelectorAll('.detail')].flatMap((label) =>
+        label.clientHeight > 0
+          ? [label.closest('[data-project]')?.getAttribute('data-project')]
+          : []
+      ),
+      clipped: [...nav.querySelectorAll('.name, .detail')].flatMap((label) => {
+        const lineHeight = Number.parseFloat(
+          getComputedStyle(label).lineHeight
+        );
+
+        const clipped =
+          label.scrollWidth > label.clientWidth ||
+          label.clientHeight > lineHeight + 1;
+
+        return clipped ? [label.textContent] : [];
+      }),
       heights: [...nav.querySelectorAll('.project')].map(
         (link) => link.getBoundingClientRect().height
       ),
     }));
+
     expect(metrics.x).toBe(0);
     expect(metrics.y).toBe(0);
     expect(metrics.clipped).toEqual([]);

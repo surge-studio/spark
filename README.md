@@ -36,9 +36,9 @@ The inspector uses Vega’s default `h-9` for inputs, buttons and filled or comp
 
 The material editor now consumes Spark’s public controls. The renderer, preset data, undo history and export commands stay in the host. Two runnable guides show the integration in smaller pieces.
 
-| Guide                                                                         | Try it                                                                                      |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [Preset Browser](apps/docs/components/previews/studio/preset-browser.tsx)     | Star a sky, search for `#warm`, then change the thumbnail size or switch to a list.         |
+| Guide | Try it |
+| --- | --- |
+| [Preset Browser](apps/docs/components/previews/studio/preset-browser.tsx) | Star a sky, search for `#warm`, then change the thumbnail size or switch to a list. |
 | [Viewport Toolbar](apps/docs/components/previews/studio/viewport-toolbar.tsx) | Rotate the artwork, resize the container and open the secondary grid control in fullscreen. |
 
 The editor saves pane widths, collapsed sections, recent colours and favourite IDs under separate `spark.materials.*` keys. Committed values and undo history stay in memory. For a new tool, give each preference its own key, and pass a controlled value when the preference belongs to a project file.
@@ -200,8 +200,8 @@ Use the import for your chosen installation path. Update the live value on every
 ```tsx
 'use client';
 
-import { useState } from 'react';
 import { SliderField } from '@surge-studio/spark';
+import { useState } from 'react';
 
 export function Rotation({ save }: { save: (degrees: number) => void }) {
   const [degrees, setDegrees] = useState(45);
@@ -223,12 +223,12 @@ export function Rotation({ save }: { save: (degrees: number) => void }) {
 
 SliderField supports four layouts with the same range and event contract.
 
-| Layout              | When to use it                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| `stacked` (default) | A property needs a number input and the full width of the track.                         |
-| `inline`            | A short label, track and number input fit on one line, as in RGB channels.               |
-| `filled`            | A prominent setting benefits from a larger target and an editable readout above the bar. |
-| `compact`           | A dense inspector needs the label and value inside one bar. The range is the sole input. |
+| Layout | When to use it |
+| --- | --- |
+| `stacked` (default) | A property needs a number input and the full width of the track. |
+| `inline` | A short label, track and number input fit on one line, as in RGB channels. |
+| `filled` | A prominent setting benefits from a larger target and an editable readout above the bar. |
+| `compact` | A dense inspector needs the label and value inside one bar. The range is the sole input. |
 
 Use `ticks` for visible stops. For example, `min={-2} max={2} step={0.5} ticks` marks half stops. The step determines the legal values in every layout. Use `scrub={false}` to disable dragging on external labels.
 
@@ -236,15 +236,17 @@ ColorField uses the same change and commit callbacks with uppercase six-digit he
 
 ## Development
 
-| Command               | Result                                                                                                                                                                                               |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm registry:build` | Prepare SurgeMenu, generate and verify the shadcn files and sync them to the docs app.                                                                                                               |
-| `pnpm registry:check` | Compare generated content, paths and metadata with the source.                                                                                                                                       |
-| `pnpm library:build`  | Compile the same public files to ESM and TypeScript declarations.                                                                                                                                    |
-| `pnpm library:pack`   | Create the npm release tarball under `qa-artifacts/` with workspace references resolved.                                                                                                             |
-| `pnpm build`          | Produce the registry, package and production Next.js site.                                                                                                                                           |
-| `pnpm check`          | Run formatting, linting, type checks, registry tests and the production build.                                                                                                                       |
-| `pnpm test:e2e`       | After a build, run Chromium interaction tests and axe checks on the site and editor.                                                                                                                 |
+Spark uses [Ultracite](https://www.ultracite.ai/docs/presets) with Oxfmt and Oxlint. The formatter keeps Spark’s single quotes and Tailwind class sorting. Oxlint applies the full anti-slop preset alongside Spark’s existing rules. Run `pnpm fix` to apply automatic fixes or `pnpm exec ultracite check` to check without writing files. The same checks run in CI through `pnpm check`.
+
+| Command | Result |
+| --- | --- |
+| `pnpm registry:build` | Prepare SurgeMenu, generate and verify the shadcn files and sync them to the docs app. |
+| `pnpm registry:check` | Compare generated content, paths and metadata with the source. |
+| `pnpm library:build` | Compile the same public files to ESM and TypeScript declarations. |
+| `pnpm library:pack` | Create the npm release tarball under `qa-artifacts/` with workspace references resolved. |
+| `pnpm build` | Produce the registry, package and production Next.js site. |
+| `pnpm check` | Run formatting, linting, type checks, registry tests and the production build. |
+| `pnpm test:e2e` | After a build, run Chromium interaction tests and axe checks on the site and editor. |
 | `pnpm test:consumers` | Check the npm package and the Base UI Vega registry install in temporary projects. Compare types, behaviour and light and dark screenshots. Bundle items in isolation and type-check each catalogue. |
 
 Run `pnpm run ci` for the repository checks, production browser tests and clean installs. The standard type check includes the browser tests.

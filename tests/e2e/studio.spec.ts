@@ -3,16 +3,21 @@ import { expect, test, type Page, type Locator } from '@playwright/test';
 
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 320, height: 568 };
+
 const button = (page: Page | Locator, name: string) =>
   page.getByRole('button', { name, exact: true });
+
 const field = (page: Page, name: string) =>
   page.getByRole('spinbutton', { name, exact: true });
+
 const preview = (page: Page) =>
   page.getByRole('region', { name: 'Material preview' });
+
 const slot = (page: Page | Locator, name: string) =>
   page.locator(`[data-slot="${name}"]`);
 
 test.use({ viewport: desktop });
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
@@ -108,10 +113,12 @@ test('gallery favourites, thumbnail sizing and filters survive the switch to the
   page,
 }) => {
   await page.goto('/editor');
+
   const star = page.getByRole('checkbox', {
     name: 'Favorite Bronze',
     exact: true,
   });
+
   await star.check();
   await expect(star).toBeChecked();
   await expect(button(page, 'Open editor')).toBeVisible();
@@ -252,11 +259,13 @@ test.describe('touching a slider field', () => {
     expect(Number(value)).toBeLessThan(-85);
     expect(Number(value)).toBeGreaterThan(-95);
     await expect(page.getByText(`Committed ${value}°`)).toBeVisible();
+
     const hit = await page.evaluate(
       (point) =>
         document.elementFromPoint(point.x, point.y)?.getAttribute('data-slot'),
       { x, y }
     );
+
     expect(hit).toBe('slider-control');
   });
 
@@ -268,9 +277,11 @@ test.describe('touching a slider field', () => {
     const track = slot(group, 'slider-track');
     await track.scrollIntoViewIfNeeded();
     const box = (await track.boundingBox())!;
+
     const tap = async (fraction: number, value: string) => {
       const x = box.x + box.width * fraction;
       const y = box.y + box.height / 2;
+
       const target = () =>
         page.evaluate(
           (point) =>
@@ -279,12 +290,14 @@ test.describe('touching a slider field', () => {
               ?.getAttribute('data-slot'),
           { x, y }
         );
+
       const before = await target();
       await page.touchscreen.tap(x, y);
       await expect(field(page, 'Balance')).toHaveValue(value);
       // A changing hit target can make WebKit cancel the tap.
       expect(await target()).toBe(before);
     };
+
     await tap(0.74, '0.50');
     await tap(0.26, '-0.50');
     await tap(0.51, '0.00');
@@ -330,12 +343,15 @@ test('a sampled colour is committed once and appears in the shared palette of th
       value: class {
         async open() {
           count += 1;
+
           if (count === 1) {
             throw new DOMException('Cancelled', 'AbortError');
           }
+
           if (count === 2) {
             throw new DOMException('Unavailable', 'NotAllowedError');
           }
+
           return { sRGBHex: '#cc7799' };
         }
       },
@@ -417,14 +433,17 @@ for (const native of [true, false]) {
         Object.defineProperty(document, 'fullscreenEnabled', { value: false });
       });
     }
+
     await edit(page);
     const stage = preview(page);
     const enter = button(page, 'Focus preview');
     const exit = button(page, 'Exit focus mode');
     const original = await stage.elementHandle();
+
     const initialOverflow = await page.evaluate(
       () => document.body.style.overflow
     );
+
     await enter.click();
     await expect(exit).toBeVisible();
     await expect
@@ -436,6 +455,7 @@ for (const native of [true, false]) {
       .poll(() =>
         stage.evaluate((el) => {
           const rect = el.getBoundingClientRect();
+
           return [rect.x, rect.y, rect.width, rect.height];
         })
       )
@@ -473,6 +493,7 @@ test('overflow keeps small toolbars usable after a landscape resize', async ({
   await edit(page);
   const more = button(page, 'More view controls');
   const bar = slot(page, 'viewport-toolbar');
+
   async function checkToolbar(size: typeof phone) {
     await page.setViewportSize(size);
     await expect(more).toBeVisible();
@@ -481,6 +502,7 @@ test('overflow keeps small toolbars usable after a landscape resize', async ({
       .toBe(0);
     await expect(button(page, 'Focus preview')).toHaveCount(1);
   }
+
   await checkToolbar(phone);
   await checkToolbar({ width: 568, height: 320 });
   await checkToolbar({ width: 390, height: 844 });

@@ -6,6 +6,7 @@ import test from 'node:test';
 function read(file) {
   return readFileSync(new URL(file, import.meta.url), 'utf8');
 }
+
 const { items } = JSON.parse(read('../registry.json'));
 const registry = JSON.parse(read('../package.json'));
 const library = JSON.parse(read('../../ui/package.json'));
@@ -87,6 +88,7 @@ test('every foundation guide, npm subpath and editable item uses the same source
     assert.equal(registry.exports[`./${name}`], `./${file.path}`);
     assert.equal(library.exports[`./${name}`]?.default, `./dist/${name}.js`);
     assert.equal(library.exports[`./${name}`]?.types, `./dist/${name}.d.ts`);
+
     if (!['form', 'typography'].includes(name)) {
       assert.ok(
         item.files.some((entry) => entry.path.endsWith('/shadcn.LICENSE.txt')),
@@ -101,6 +103,7 @@ test('Vega components use one foundation and matching dependency versions', () =
     assert.doesNotMatch(name, /^(?:@radix-ui\/|radix-ui$|cmdk$|cn$)/u);
     assert.equal(registry.dependencies[name], range, name);
   }
+
   for (const item of items.filter((entry) =>
     entry.categories.includes('primitives')
   )) {
@@ -110,6 +113,7 @@ test('Vega components use one foundation and matching dependency versions', () =
       /IconPlaceholder|@\/registry\/|@radix-ui\/|from ['"](?:cn|cmdk|radix-ui)['"]/u,
       item.name
     );
+
     for (const specifier of item.dependencies ?? []) {
       const split = specifier.lastIndexOf('@');
       const name = specifier.slice(0, split);

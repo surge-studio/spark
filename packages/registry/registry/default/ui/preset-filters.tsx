@@ -47,10 +47,13 @@ export function matches(item: BrowserPreset, filters: PresetFilters) {
   if (filters.category && item.category !== filters.category) {
     return false;
   }
+
   const tags = item.tags ?? [];
+
   if (!filters.tags.every((tag) => tags.includes(tag))) {
     return false;
   }
+
   const haystack = [
     item.label,
     item.category,
@@ -59,6 +62,7 @@ export function matches(item: BrowserPreset, filters: PresetFilters) {
   ]
     .join(' ')
     .toLowerCase();
+
   return filters.query
     .toLowerCase()
     .trim()
@@ -119,9 +123,11 @@ export function BrowserFilters({
           >
             {['', ...categories].map((category) => {
               const name = category || `All ${plural}`;
+
               const count = options.filter((item) =>
                 matches(item, { ...filters, category })
               ).length;
+
               return (
                 <ToggleGroupItem
                   key={category}
@@ -173,6 +179,7 @@ export function BrowserFilters({
             {tags.map((tag) => {
               const active = filters.tags.includes(tag);
               const next = toggleTag(filters, tag);
+
               return (
                 <Button
                   type="button"
@@ -205,6 +212,7 @@ const compact = globalThis.matchMedia?.('(width < 48rem)');
 
 function subscribe(listener: () => void) {
   compact?.addEventListener('change', listener);
+
   return () => compact?.removeEventListener('change', listener);
 }
 
@@ -238,6 +246,7 @@ function FilterOverlay({
 }: MenuProps & { sheet: boolean }) {
   const [open, setOpen] = useState(false);
   const active = Boolean(filters.category || filters.tags.length);
+
   const trigger = (
     <Button
       type="button"
@@ -248,6 +257,7 @@ function FilterOverlay({
       className={cn(!active && 'text-muted-foreground')}
     />
   );
+
   const content = (
     <>
       <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-4">
@@ -279,6 +289,7 @@ function FilterOverlay({
       </div>
     </>
   );
+
   if (sheet) {
     return (
       <Dialog open={open} onOpenChange={setOpen}>
@@ -294,6 +305,7 @@ function FilterOverlay({
       </Dialog>
     );
   }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={trigger}>
@@ -316,9 +328,11 @@ export function AppliedFilters({ filters, onChange }: FilterProps) {
     ...(filters.category ? [{ label: filters.category, category: true }] : []),
     ...filters.tags.map((label) => ({ label, category: false })),
   ];
+
   if (!tokens.length) {
     return null;
   }
+
   return (
     <div
       role="group"

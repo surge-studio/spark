@@ -5,6 +5,7 @@ import { useId } from 'react';
 
 export default function LabelExample() {
   const id = useId();
+
   return (
     <div className="grid w-full max-w-60 gap-2">
       <Label htmlFor={id}>Asset name</Label>

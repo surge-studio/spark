@@ -24,26 +24,35 @@ export function mountFold(svg: SVGSVGElement) {
   group.setAttribute('stroke', 'currentColor');
   group.setAttribute('stroke-linecap', 'round');
   group.setAttribute('stroke-linejoin', 'round');
+
   const strokes = bolt.map((points) => {
     const path = doc.createElementNS('http://www.w3.org/2000/svg', 'polyline');
     path.setAttribute('points', points.join(' '));
     group.append(path);
+
     return path;
   });
+
   let progress = 0;
   let expanded = false;
   let frame = 0;
+
   function render(value: number) {
     progress = value;
+
     // Restore the original vector, including its exact stroke weight, at rest.
     if (value === 0) {
       svg.replaceChildren(...original);
+
       return;
     }
+
     if (group.parentNode !== svg) {
       svg.replaceChildren(group);
     }
+
     group.setAttribute('stroke-width', String(2.5 + 2.1 * value));
+
     for (const [i, points] of bolt.entries()) {
       const next = points.map((p, j) => p + (folded[i][j] - p) * value);
       strokes[i].setAttribute('points', next.join(' '));
@@ -54,23 +63,30 @@ export function mountFold(svg: SVGSVGElement) {
     if (open === expanded) {
       return;
     }
+
     expanded = open;
     view.cancelAnimationFrame(frame);
     const target = open ? 1 : 0;
     const from = progress;
+
     if (target === from || reduced.matches) {
       render(target);
+
       return;
     }
+
     const began = view.performance.now();
     const duration = 250;
+
     function tick(now: number) {
       const t = Math.min(1, Math.max(0, (now - began) / duration));
       render(from + (target - from) * (1 - (1 - t) ** 3));
+
       if (t < 1) {
         frame = view.requestAnimationFrame(tick);
       }
     }
+
     frame = view.requestAnimationFrame(tick);
   }
 

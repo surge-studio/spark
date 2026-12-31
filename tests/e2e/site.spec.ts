@@ -28,8 +28,10 @@ test.describe('server-rendered catalogue', () => {
 
   test('preview switches have names before hydration', async ({ page }) => {
     await page.goto('/components');
+
     const toggle = (name: string) =>
       page.getByRole('switch', { name, exact: true });
+
     await expect(toggle('Inline layout')).toBeVisible();
     await expect(toggle('Show grid')).toBeVisible();
   });
@@ -51,15 +53,19 @@ test('the dot grid switches projects and the separate Spark bolt goes home', asy
   await expect(bolt).toHaveAttribute('fill', 'currentColor');
   await expect(home).toHaveText('Spark');
   await page.evaluate(() => document.fonts.ready);
+
   async function checkWidth(width: number) {
     await page.setViewportSize({ width, height: 740 });
     const link = await home.boundingBox();
+
     const theme = await header
       .getByRole('button', { name: 'Dark mode' })
       .boundingBox();
+
     expect(link!.width).toBeGreaterThan(50);
     expect(theme!.x - link!.x - link!.width).toBeGreaterThanOrEqual(8);
   }
+
   await checkWidth(320);
   await checkWidth(344);
   await checkWidth(390);
@@ -86,9 +92,11 @@ test('the setup guide specifies Base UI and Vega for a new project', async ({
   page,
 }) => {
   await page.goto('/docs');
+
   const setup = page.locator('section').filter({
     has: page.getByRole('heading', { name: 'Set up your project' }),
   });
+
   await expect(setup.locator('code')).toContainText(
     'shadcn@latest init --base base --preset vega'
   );
@@ -132,6 +140,7 @@ test('component install commands switch package managers and copy', async ({
   const packageManagerGroup = page.getByRole('group', {
     name: 'Package manager',
   });
+
   await packageManagerGroup
     .getByRole('button', { name: 'npm', exact: true })
     .click();
@@ -150,9 +159,11 @@ test('the catalogue filters working previews and links both install methods to t
   page,
 }) => {
   await page.goto('/components');
+
   const currentSection = page
     .getByRole('navigation', { name: 'Primary navigation' })
     .getByRole('link', { name: 'Components' });
+
   await expect(currentSection).toHaveAttribute('aria-current', 'page');
   await expect(
     page.getByRole('link', { name: 'Open editor', exact: true })
@@ -177,6 +188,7 @@ test('the catalogue filters working previews and links both install methods to t
   const packagePanel = page.getByRole('tabpanel', { name: 'npm package' });
   const example = packagePanel.locator('section pre');
   const release = `${spark.name}@${spark.version}`;
+
   async function checkInstall(manager: string) {
     await packagePanel
       .getByRole('button', { name: manager, exact: true })
@@ -190,6 +202,7 @@ test('the catalogue filters working previews and links both install methods to t
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))
       .toBe(command);
   }
+
   await checkInstall('pnpm');
   await checkInstall('npm');
   await checkInstall('yarn');
@@ -227,13 +240,16 @@ test('phone installation examples leave space for copying without horizontal scr
   const panel = page.getByRole('tabpanel', { name: 'npm package' });
   await panel.getByRole('button', { name: 'npm', exact: true }).click();
   await page.evaluate(() => document.fonts.ready);
+
   async function checkLayout(width: number) {
     await page.setViewportSize({ width, height: 844 });
+
     const results = await panel
       .locator('code:not(pre code), pre')
       .evaluateAll((blocks) =>
         blocks.map((block) => {
           const button = block.parentElement!.querySelector('button')!;
+
           return (
             block.scrollWidth <= block.clientWidth + 1 &&
             block.getBoundingClientRect().right <
@@ -241,10 +257,13 @@ test('phone installation examples leave space for copying without horizontal scr
           );
         })
       );
+
     expect(results).toEqual([true, true, true]);
+
     const pkg = panel
       .locator('code span')
       .filter({ hasText: '@surge-studio/spark' });
+
     await expect(pkg).toHaveText(`${spark.name}@${spark.version}`);
     expect(
       await pkg.evaluate(
@@ -254,6 +273,7 @@ test('phone installation examples leave space for copying without horizontal scr
       )
     ).toBe(true);
   }
+
   await checkLayout(320);
   await checkLayout(390);
 });
@@ -340,8 +360,10 @@ test('the colour example renders and resets both material colours', async ({
   await page.goto('/components/color-field');
   const preview = page.locator('[data-preview=example]');
   const canvas = preview.locator('canvas');
+
   const pixels = () =>
     canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+
   await expect
     .poll(() =>
       canvas.evaluate(
@@ -351,6 +373,7 @@ test('the colour example renders and resets both material colours', async ({
     )
     .toBeGreaterThan(0);
   const initial = await pixels();
+
   async function changeAndReset(name: string, value: string) {
     const input = preview.getByRole('textbox', { name, exact: true });
     await input.fill(value);
@@ -362,6 +385,7 @@ test('the colour example renders and resets both material colours', async ({
       .click();
     await expect.poll(async () => (await pixels()) === initial).toBe(true);
   }
+
   await changeAndReset('Base color', '3252B3');
   await changeAndReset('Flecks', 'B9C2CE');
 });
@@ -372,11 +396,13 @@ test('registry and discovery endpoints are published', async ({ request }) => {
   const robotsResponse = await request.get('/robots.txt');
 
   expect(registryResponse.ok()).toBe(true);
+
   const notice = {
     path: 'registry/spark.LICENSE.txt',
     type: 'registry:file',
     target: '@components/spark.LICENSE.txt',
   };
+
   expect((await registryResponse.json()).items).toEqual(
     registry.items.map((item) => ({ ...item, files: [...item.files, notice] }))
   );
@@ -393,9 +419,11 @@ test('registry and discovery endpoints are published', async ({ request }) => {
         ...notice,
         content: expect.stringContaining('Copyright (c) 2026 Surge Studio'),
       });
+
       for (const file of result.files) {
         expect(file.content, file.path).toBeTruthy();
       }
+
       expect(sitemap).toContain(`/components/${item.name}</loc>`);
     })
   );
@@ -451,12 +479,15 @@ test('the catalogue sidebar keeps category links, counts and a compact layout on
   ).toEqual(390);
   await page.setViewportSize({ width: 1366, height: 768 });
   await expect(categories).toBeHidden();
+
   const sidebar = page.getByRole('complementary', {
     name: 'Component filters',
   });
+
   const leftEdge = await page
     .getByRole('heading', { name: 'Primitives' })
     .boundingBox();
+
   const filters = await sidebar.boundingBox();
   expect(filters!.x + filters!.width).toBeLessThan(leftEdge!.x);
   await page

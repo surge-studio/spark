@@ -29,6 +29,10 @@ export type DataTableProps<TData, TValue = unknown> = {
   getRowId?: TableOptions<TData>['getRowId'];
 } & Omit<React.ComponentProps<typeof Table>, 'children'>;
 
+function isTextHeader(header: unknown): header is string {
+  return typeof header === 'string';
+}
+
 function DataTable<TData, TValue = unknown>({
   data,
   columns,
@@ -45,6 +49,7 @@ function DataTable<TData, TValue = unknown>({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
+
   const rows = table.getRowModel().rows;
 
   return (
@@ -55,14 +60,18 @@ function DataTable<TData, TValue = unknown>({
             {group.headers.map((header) => {
               const { column } = header;
               const sorted = column.getIsSorted();
+
               const Icon = sorted
                 ? { asc: ArrowUpIcon, desc: ArrowDownIcon }[sorted]
                 : ArrowUpDownIcon;
+
               const label = column.columnDef.header;
+
               const sortable =
-                typeof label === 'string' &&
+                isTextHeader(label) &&
                 column.getCanSort() &&
                 !column.columns.length;
+
               return (
                 <TableHead
                   key={header.id}
