@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 const THEMES = { light: '', dark: '.dark' } as const;
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const;
+
 type TooltipNameType = number | string;
 
 export type ChartConfig = Record<
@@ -99,6 +100,7 @@ ${colorConfig
     const color =
       itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ??
       itemConfig.color;
+
     return color && !/[<>{};]/u.test(color)
       ? `  --color-${key}: ${color};`
       : null;
@@ -108,6 +110,7 @@ ${colorConfig
 `
     )
     .join('\n');
+
   return <style>{rules}</style>;
 };
 
@@ -151,6 +154,7 @@ function ChartTooltipContent({
     const [item] = payload;
     const key = `${labelKey ?? item?.dataKey ?? item?.name ?? 'value'}`;
     const itemConfig = getPayloadConfigFromPayload(config, item, key);
+
     const value =
       !labelKey && typeof label === 'string'
         ? (config[label]?.label ?? label)

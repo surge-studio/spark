@@ -14,6 +14,7 @@ import { useState } from 'react';
 
 export default function DrawerExample() {
   const [size, setSize] = useState('2K');
+
   return (
     <Drawer showSwipeHandle>
       <DrawerTrigger className="h-9 rounded-md border px-3 text-sm font-medium">

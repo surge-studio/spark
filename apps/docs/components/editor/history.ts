@@ -21,23 +21,30 @@ export function initialHistory(material: Material) {
 export function edit(history: ReturnType<typeof initialHistory>, action: Edit) {
   const { saved, past, future, original, live } = history;
   let next = original;
+
   switch (action.type) {
     case 'preview': {
       const preview = { ...live, ...action.values };
+
       return { ...history, live: identical(preview, saved) ? saved : preview };
     }
+
     case 'commit': {
       next = { ...live, ...action.values };
       break;
     }
+
     case 'reset': {
       break;
     }
+
     case 'undo': {
       const previous = past.at(-1);
+
       if (!previous) {
         return history;
       }
+
       return {
         original,
         saved: previous,
@@ -46,11 +53,14 @@ export function edit(history: ReturnType<typeof initialHistory>, action: Edit) {
         future: [saved, ...future],
       };
     }
+
     case 'redo': {
       const following = future[0];
+
       if (!following) {
         return history;
       }
+
       return {
         original,
         saved: following,
@@ -60,9 +70,11 @@ export function edit(history: ReturnType<typeof initialHistory>, action: Edit) {
       };
     }
   }
+
   if (identical(next, saved)) {
     return { ...history, live: saved };
   }
+
   return {
     original,
     saved: next,

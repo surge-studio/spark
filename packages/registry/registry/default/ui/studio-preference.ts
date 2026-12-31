@@ -13,14 +13,18 @@ export function useStudioPreference<T>(
     key,
     value: initial,
   });
+
   useEffect(() => {
     if (!key) {
       return;
     }
+
     try {
       const stored = localStorage.getItem(key);
+
       if (stored !== null) {
         const value: unknown = JSON.parse(stored);
+
         if (accept(value)) {
           setState({ key, value });
         }
@@ -32,6 +36,7 @@ export function useStudioPreference<T>(
 
   function save(value: T) {
     setState({ key, value });
+
     if (key) {
       try {
         localStorage.setItem(key, JSON.stringify(value));

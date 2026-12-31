@@ -11,12 +11,14 @@ test('flow renders a still frame for reduced motion and draws a pointer trail wh
 
   const base = await canvas.evaluateHandle((element: HTMLCanvasElement) => {
     const gl = element.getContext('webgl2')!;
+
     return {
       gl,
       program: gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram,
       texture: gl.getParameter(gl.TEXTURE_BINDING_2D) as WebGLTexture,
     };
   });
+
   const time = () =>
     base.evaluate(
       ({ gl, program }) =>
@@ -25,6 +27,7 @@ test('flow renders a still frame for reduced motion and draws a pointer trail wh
           gl.getUniformLocation(program, 'uTime')!
         ) as number
     );
+
   expect(await time()).toBe(0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect.poll(time).toBeGreaterThan(0);

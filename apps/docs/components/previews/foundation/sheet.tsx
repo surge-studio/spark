@@ -15,6 +15,7 @@ import { useState } from 'react';
 
 export default function SheetExample() {
   const [shadows, setShadows] = useState(true);
+
   return (
     <Sheet>
       <SheetTrigger render={<Button variant="outline" />}>

@@ -25,6 +25,7 @@ function searchText(value: string) {
 
 export function matchesSearch(query: string, ...terms: string[]) {
   const normalized = searchText(query);
+
   return terms.some((term) => searchText(term).includes(normalized));
 }
 
@@ -57,17 +58,21 @@ const entries = registryIndex.items.map(
     categories,
   })
 );
+
 export const componentGroups = sections.map(({ id, title, categories }) => {
   const items = entries.filter((item) =>
     categories.some((key) => item.categories.includes(key))
   );
+
   if (id !== 'studio') {
     items.sort((a, b) => a.title.localeCompare(b.title, 'en'));
   }
+
   return { id, title, items };
 });
 
 const grouped = componentGroups.flatMap((group) => group.items);
+
 if (
   grouped.length !== entries.length ||
   new Set(grouped).size !== entries.length

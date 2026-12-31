@@ -34,6 +34,7 @@ const bounds = {
 
 // @ts-expect-error A design tool must pass a number, not an array or a string.
 const invalid: SliderFieldProps = { label: 'Exposure', value: '0.55' };
+
 void invalid;
 
 function Consumer() {
@@ -41,6 +42,7 @@ function Consumer() {
   const [commits, setCommits] = useState<number[]>([]);
   const [color, setColor] = useState('#38968B');
   const [colors, setColors] = useState<string[]>([]);
+
   return (
     <div className="grid gap-6 p-6">
       <SliderField
@@ -134,10 +136,12 @@ const surfaces = [
 
 function Presets() {
   const [value, setValue] = useState('bronze');
+
   const shared = { value, options: surfaces } satisfies Pick<
     PresetPickerProps,
     'value' | 'options'
   >;
+
   return (
     <div className="grid gap-6 p-6">
       <PresetPicker
@@ -210,6 +214,7 @@ function Studio() {
   const [material, setMaterial] = useState('jade');
   const [angle, rotate] = useState(-30);
   const panel = useRef<HTMLDivElement>(null);
+
   return (
     <div data-testid="studio" data-theme={preference} className="h-screen">
       <div className="flex items-center justify-between border-b p-2">
@@ -297,6 +302,7 @@ const examples: Record<string, React.ReactNode> = {
     </div>
   ),
 };
+
 createRoot(document.querySelector('main')!).render(
   location.search === '?studio' ? (
     <Studio />

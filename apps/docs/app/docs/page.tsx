@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 
 export default function DocsPage() {
   const field = getComponentBySlug('slider-field')!;
+
   return (
     <div className="max-w-3xl space-y-10">
       <section className="space-y-4">

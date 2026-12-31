@@ -3,6 +3,7 @@ import type { CSSProperties, FC, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 type PixelLoaderVariant = 'wave' | 'pulse' | 'wipe' | 'orbit';
+
 type PixelLoaderSize = 'sm' | 'md' | 'lg' | number;
 
 interface PixelLoaderProps {
@@ -121,13 +122,16 @@ const getPixelLoaderStyle = (
   gridSize: number
 ): PixelLoaderStyle => {
   const frameSize = getNumericSize(size);
+
   const pixelSize = Math.max(
     1,
     Number(((frameSize / gridSize) * 0.42).toFixed(2))
   );
+
   const gapSize = Number(
     ((frameSize - pixelSize * gridSize) / (gridSize - 1)).toFixed(2)
   );
+
   const scanOffset = Number((pixelSize * 0.36).toFixed(2));
   const bloomSize = Math.max(4, Number((frameSize * 0.24).toFixed(2)));
   const bloomSoftSize = Math.max(2, Number((frameSize * 0.12).toFixed(2)));
@@ -243,6 +247,7 @@ const Wipe = ({ gridSize }: { readonly gridSize: number }) => (
 const Orbit = ({ gridSize }: { readonly gridSize: number }) => {
   const orbitPath = getOrbitPath(gridSize);
   const orbitStep = animationDurationMs / orbitPath.length;
+
   const orbitPathMap = new Map(
     orbitPath.map((cellIndex, pathIndex) => [cellIndex, pathIndex])
   );
@@ -351,4 +356,5 @@ const PixelLoader: FC<PixelLoaderProps> = ({
 };
 
 export { PixelLoader };
+
 export type { PixelLoaderProps, PixelLoaderSize, PixelLoaderVariant };

@@ -31,6 +31,7 @@ export function PreviewCompare({
 }: PreviewCompareProps) {
   const [own, setOwn] = useState(defaultValue);
   const percent = Math.max(0, Math.min(100, value ?? own));
+
   return (
     <div
       data-slot="preview-compare"
@@ -102,6 +103,7 @@ export function PreviewCompare({
               if (value === undefined) {
                 setOwn(next);
               }
+
               onValueChange?.(next);
             }}
           >

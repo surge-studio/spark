@@ -42,10 +42,13 @@ const assertComponentPreviewCoverage = () => {
   const componentSlugs = new Set(
     componentCatalog.map((component) => component.slug)
   );
+
   const previewSlugs = Object.keys(componentPreviewRegistry);
+
   const missingPreviewSlugs = [...componentSlugs].filter(
     (slug) => !componentPreviewRegistry[slug]
   );
+
   const extraPreviewSlugs = previewSlugs.filter(
     (slug) => !componentSlugs.has(slug)
   );

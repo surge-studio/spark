@@ -12,6 +12,7 @@ export async function touchInput(page: Page) {
       type,
       touchPoints: x === undefined || y === undefined ? [] : [{ x, y }],
     });
+
     if (type === 'touchMove') {
       await page.evaluate(() => new Promise(requestAnimationFrame));
     }

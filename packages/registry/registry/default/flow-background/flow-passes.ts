@@ -15,14 +15,18 @@ export function flowResources(gl: WebGL2RenderingContext) {
 
   function shader(kind: number, code: string) {
     const stage = gl.createShader(kind);
+
     if (!stage) {
       throw new Error('Flow shader allocation failed.');
     }
+
     gl.shaderSource(stage, code);
     gl.compileShader(stage);
+
     if (gl.getShaderParameter(stage, gl.COMPILE_STATUS)) {
       return stage;
     }
+
     const reason = gl.getShaderInfoLog(stage);
     gl.deleteShader(stage);
     throw new Error(reason || 'Invalid flow shader.');
@@ -32,9 +36,11 @@ export function flowResources(gl: WebGL2RenderingContext) {
 
   function pass(fragment: string) {
     const handle = gl.createProgram();
+
     if (!handle) {
       throw new Error('Flow pass allocation failed.');
     }
+
     programs.push(handle);
     const stage = shader(gl.FRAGMENT_SHADER, fragment);
     gl.attachShader(handle, vertex);
@@ -43,9 +49,11 @@ export function flowResources(gl: WebGL2RenderingContext) {
     gl.detachShader(handle, stage);
     gl.detachShader(handle, vertex);
     gl.deleteShader(stage);
+
     if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) {
       throw new Error(gl.getProgramInfoLog(handle) || 'Invalid flow pass.');
     }
+
     return {
       use: () => gl.useProgram(handle),
       location: (name: string) => gl.getUniformLocation(handle, name),
@@ -54,20 +62,27 @@ export function flowResources(gl: WebGL2RenderingContext) {
 
   function target(floating = false) {
     const framebuffer = gl.createFramebuffer();
+
     if (!framebuffer) {
       throw new Error('Flow buffer allocation failed.');
     }
+
     buffers.push(framebuffer);
     const texture = gl.createTexture();
+
     if (!texture) {
       throw new Error('Flow texture allocation failed.');
     }
+
     textures.push(texture);
     gl.bindTexture(gl.TEXTURE_2D, texture);
+
     for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) {
       gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
     }
+
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+
     return { framebuffer, texture, floating, width: 0, height: 0 };
   }
 
@@ -89,15 +104,19 @@ export function flowResources(gl: WebGL2RenderingContext) {
 
   function dispose() {
     gl.useProgram(null);
+
     for (const buffer of buffers) {
       gl.deleteFramebuffer(buffer);
     }
+
     for (const texture of textures) {
       gl.deleteTexture(texture);
     }
+
     for (const program of programs) {
       gl.deleteProgram(program);
     }
+
     gl.deleteShader(vertex);
   }
 

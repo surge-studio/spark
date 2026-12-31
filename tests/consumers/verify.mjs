@@ -21,18 +21,23 @@ import { exampleSource } from '../../packages/content/src/example-source.ts';
 
 const workspace = resolve(import.meta.dirname, '../..');
 const license = readFileSync(join(workspace, 'LICENSE'), 'utf8').trim();
+
 const manifest = JSON.parse(
   readFileSync(join(workspace, 'packages/ui/package.json'), 'utf8')
 );
+
 const registry = join(workspace, 'packages/registry/public/r');
+
 const tarball = join(
   workspace,
   'qa-artifacts',
   `surge-studio-spark-${manifest.version}.tgz`
 );
+
 const shadcn = join(workspace, 'packages/registry/node_modules/.bin/shadcn');
 const indexFile = join(registry, 'registry.json');
 const { items } = JSON.parse(readFileSync(indexFile, 'utf8'));
+
 const examples = [
   'slider-field',
   'color-field',
@@ -52,6 +57,7 @@ function componentFolder(name) {
     ? 'components/ui'
     : 'components';
 }
+
 const root = mkdtempSync(join(tmpdir(), 'spark-consumers-'));
 
 function run(cwd, executable, ...args) {
@@ -77,22 +83,27 @@ function addGuideExamples(dir, kind) {
   const previews = join(workspace, 'apps/docs/components/previews');
   const destination = join(dir, 'examples');
   mkdirSync(destination);
+
   const filenames = ['foundation', 'studio'].flatMap((folder) =>
     readdirSync(join(previews, folder))
       .filter((file) => file.endsWith('.tsx'))
       .map((filename) => ({ folder, filename }))
   );
+
   for (const { folder, filename } of filenames) {
     const example = readFileSync(join(previews, folder, filename), 'utf8');
     const source = exampleSource(example, kind === 'npm');
     assert.doesNotMatch(source, /@spark\//u);
+
     if (kind === 'registry') {
       // An example must work after adding only the item on its guide.
       const item = items.find(({ name }) => filename === `${name}.tsx`);
       assert.ok(item, filename);
+
       const files = new Set(
         item.files.map(({ path }) => basename(path, '.tsx'))
       );
+
       for (const [specifier] of source.matchAll(
         /@\/components\/ui\/[\w-]+/gu
       )) {
@@ -102,13 +113,16 @@ function addGuideExamples(dir, kind) {
         );
       }
     }
+
     writeFileSync(join(destination, filename), source);
   }
+
   console.log(`Checking ${filenames.length} copyable examples in ${kind}.`);
 }
 
 function verifyTreeShaking(dir) {
   const { buildSync } = createRequire(join(dir, 'package.json'))('esbuild');
+
   const app = buildSync({
     absWorkingDir: dir,
     stdin: {
@@ -122,21 +136,27 @@ function verifyTreeShaking(dir) {
     metafile: true,
     write: false,
   });
+
   const [output] = Object.values(app.metafile.outputs);
+
   const included = Object.entries(output.inputs)
     .filter(([, meta]) => meta.bytesInOutput > 0)
     .map(([file]) => file);
+
   const components = included
     .filter((file) => file.includes('/@surge-studio/spark/dist/'))
     .map((file) => basename(file))
     .toSorted();
+
   assert.deepEqual(components, ['button.js', 'utils.js']);
+
   for (const file of included) {
     assert.doesNotMatch(
       file,
       /\/(?:@radix-ui|cmdk|recharts|react-day-picker|@tanstack|embla-carousel-react|react-resizable-panels|input-otp)\//u
     );
   }
+
   console.log(
     'Root Button import includes only button.js and utils.js from Spark.'
   );
@@ -145,6 +165,7 @@ function verifyTreeShaking(dir) {
 function install(kind) {
   const dir = join(root, kind);
   cpSync(join(import.meta.dirname, 'fixture'), dir, { recursive: true });
+
   if (kind === 'npm') {
     run(dir, 'npm', 'install', '--ignore-scripts', tarball);
     modify(
@@ -155,9 +176,11 @@ function install(kind) {
     verifyTreeShaking(dir);
     addGuideExamples(dir, kind);
     const packageRoot = join(dir, 'node_modules/@surge-studio/spark');
+
     const installed = JSON.parse(
       readFileSync(join(packageRoot, 'package.json'), 'utf8')
     );
+
     assert.equal(installed.name, manifest.name);
     assert.equal(installed.version, manifest.version);
     assert.equal(installed.author, 'Surge Studio');
@@ -172,6 +195,7 @@ function install(kind) {
     assert.ok(existsSync(join(packageRoot, 'tailwind.css')));
     const dist = join(packageRoot, 'dist');
     const expected = new Set(['index.js', 'utils.js']);
+
     for (const item of items) {
       for (const file of item.files) {
         if (file.type !== 'registry:file') {
@@ -180,12 +204,15 @@ function install(kind) {
         }
       }
     }
+
     const scripts = readdirSync(dist).filter((file) => file.endsWith('.js'));
     assert.deepEqual(new Set(scripts), expected);
+
     for (const filename of scripts) {
       const code = readFileSync(join(dist, filename), 'utf8');
       assert.doesNotMatch(code, /from ['"](?:@spark\/|@\/|next\/|\.\.\/)/u);
     }
+
     run(
       dir,
       'node',
@@ -204,6 +231,7 @@ function install(kind) {
     run(dir, 'npm', 'install', '--ignore-scripts');
     const hostLicense = join(dir, 'LICENSE');
     writeFileSync(hostLicense, 'Host project licence\n');
+
     // Install the examples separately to catch missing dependencies.
     for (const name of examples) {
       if (name === 'preset-browser') {
@@ -215,6 +243,7 @@ function install(kind) {
           );
         }
       }
+
       const source = join(root, `${name}.json`);
       cpSync(join(registry, `${name}.json`), source);
       run(dir, shadcn, 'add', source, '--yes');
@@ -232,6 +261,7 @@ function install(kind) {
         `'@/${componentFolder(name)}/${name}'`
       );
     }
+
     // Installing the switcher alone should bring its matching provider.
     modify(
       join(dir, 'main.tsx'),
@@ -240,35 +270,39 @@ function install(kind) {
     );
     assert.ok(!existsSync(join(dir, 'node_modules/@surge-studio/spark')));
   }
+
   run(dir, 'npm', 'run', 'build');
+
   return pathToFileURL(join(dir, 'index.html')).href;
 }
 
 function publicTypes(path) {
-  return (
-    readFileSync(path, 'utf8')
-      .replaceAll('"', "'")
-      // The published ESM files include extensions on relative imports.
-      .replaceAll(/'(?<path>\.\/[\w-]+)\.js'/gu, "'$<path>'")
-      .replaceAll(/\s+/gu, ' ')
-  );
+  return readFileSync(path, 'utf8')
+    .replaceAll('"', "'")
+    // The published ESM files include extensions on relative imports.
+    .replaceAll(/'(?<path>\.\/[\w-]+)\.js'/gu, "'$<path>'")
+    .replaceAll(/\s+/gu, ' ');
 }
 
 // An all-items install can mask a missing sibling or npm dependency.
 function verifyIndividualItems() {
   const fromConsumer = createRequire(join(root, 'registry/package.json'));
   const { buildSync } = fromConsumer('esbuild');
+
   for (const { name } of items) {
     const payload = JSON.parse(
       readFileSync(join(registry, `${name}.json`), 'utf8')
     );
+
     const folder = join(root, 'individual', name);
     mkdirSync(folder, { recursive: true });
+
     for (const file of payload.files) {
       if (file.type !== 'registry:file') {
         writeFileSync(join(folder, basename(file.path)), file.content);
       }
     }
+
     buildSync({
       absWorkingDir: folder,
       entryPoints: [`${name}.tsx`],
@@ -278,6 +312,7 @@ function verifyIndividualItems() {
         '@/lib/utils',
         ...(payload.dependencies ?? []).map((specifier) => {
           const split = specifier.lastIndexOf('@');
+
           return split > 0 ? specifier.slice(0, split) : specifier;
         }),
       ],
@@ -286,19 +321,24 @@ function verifyIndividualItems() {
       write: false,
     });
   }
+
   console.log(`Bundled all ${items.length} registry items in isolation.`);
 }
 
 function installCatalog(kind) {
   const dir = join(root, kind);
+
   const sources = items
     .filter(({ name }) => !examples.includes(name))
     .map(({ name }) => {
       const source = join(root, `${name}.json`);
       cpSync(join(registry, `${name}.json`), source);
+
       return source;
     });
+
   run(dir, shadcn, 'add', ...sources, '--yes', '--overwrite');
+
   for (const { name } of items) {
     const folder = componentFolder(name);
     assert.ok(
@@ -306,6 +346,7 @@ function installCatalog(kind) {
       `Missing local source for ${name}`
     );
   }
+
   assert.ok(!existsSync(join(dir, 'node_modules/@surge-studio/spark')));
   addGuideExamples(dir, kind);
   run(dir, 'npm', 'run', 'build');
@@ -316,6 +357,7 @@ async function verifyComboboxHydration(browser, kind) {
   const dir = join(root, kind);
   const fromConsumer = createRequire(join(dir, 'package.json'));
   const { buildSync } = fromConsumer('esbuild');
+
   const bundle = (code, options) =>
     buildSync({
       absWorkingDir: dir,
@@ -333,15 +375,19 @@ async function verifyComboboxHydration(browser, kind) {
       bundle: true,
       ...options,
     });
+
   bundle(
     "import { renderToString } from 'react-dom/server'; module.exports = renderToString(fields);",
     { platform: 'node', outfile: 'combobox.cjs' }
   );
+
   const client = bundle(
     "import { hydrateRoot } from 'react-dom/client'; hydrateRoot(document.querySelector('main'), fields);",
     { write: false }
   );
+
   const page = await browser.newPage();
+
   try {
     await page.setContent(`<main>${fromConsumer('./combobox.cjs')}</main>`);
     // The open popup hides other inputs from the accessibility tree.
@@ -366,6 +412,7 @@ async function verifyComboboxHydration(browser, kind) {
 async function verifyFoundation(browser, kind) {
   const dir = join(root, kind);
   const { buildSync } = createRequire(join(dir, 'package.json'))('esbuild');
+
   const source = exampleSource(
     `
     import { createRoot } from 'react-dom/client';
@@ -397,6 +444,7 @@ async function verifyFoundation(browser, kind) {
   `,
     kind === 'npm'
   );
+
   const { outputFiles } = buildSync({
     absWorkingDir: dir,
     stdin: { contents: source, resolveDir: dir, loader: 'tsx' },
@@ -405,10 +453,12 @@ async function verifyFoundation(browser, kind) {
     bundle: true,
     write: false,
   });
+
   const page = await browser.newPage({
     reducedMotion: 'reduce',
     viewport: { width: 460, height: 940 },
   });
+
   try {
     await page.setContent('<main style="padding:20px"></main>');
     await page.addStyleTag({ path: join(dir, 'app.css') });
@@ -423,12 +473,15 @@ async function verifyFoundation(browser, kind) {
     await expect(
       page.locator('[data-slot="checkbox-indicator"] svg.lucide-minus')
     ).toBeVisible();
+
     async function snapshot(theme) {
       await page.evaluate((mode) => {
         document.documentElement.className = mode;
       }, theme);
+
       return page.screenshot({ animations: 'disabled' });
     }
+
     const snapshots = [await snapshot('light'), await snapshot('dark')];
     await page.getByRole('textbox', { name: 'Layer name' }).press('ArrowDown');
     await expect(previous).toBeDisabled();
@@ -442,6 +495,7 @@ async function verifyFoundation(browser, kind) {
     await expect(
       page.getByRole('status').filter({ hasText: 'Selected' })
     ).toHaveText('Selected Duplicate layer');
+
     return snapshots;
   } finally {
     await page.close();
@@ -451,10 +505,12 @@ async function verifyFoundation(browser, kind) {
 async function verifyMenu(browser, kind) {
   const dir = join(root, kind);
   const { buildSync } = createRequire(join(dir, 'package.json'))('esbuild');
+
   const entry =
     kind === 'npm'
       ? '@surge-studio/spark/surge-menu'
       : './components/surge-menu';
+
   const { outputFiles } = buildSync({
     stdin: {
       contents: `
@@ -479,7 +535,9 @@ async function verifyMenu(browser, kind) {
     bundle: true,
     write: false,
   });
+
   const page = await browser.newPage({ reducedMotion: 'reduce' });
+
   try {
     await page.setContent(
       '<main></main><button id="plain"></button><button id="symbol"></button>'
@@ -493,6 +551,7 @@ async function verifyMenu(browser, kind) {
     await expect(named.locator('svg.symbol')).toBeVisible();
     const triggers = named.filter({ has: page.locator('svg.lucide-grip') });
     await expect(triggers).toHaveCount(2);
+
     async function checkTrigger(trigger, current) {
       await expect(trigger.locator('[data-surge-trigger] circle')).toHaveCount(
         9
@@ -532,6 +591,7 @@ async function verifyMenu(browser, kind) {
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();
     }
+
     await checkTrigger(triggers.first(), 'Surge Studio');
     await checkTrigger(triggers.last(), 'Jellybeans');
     const custom = page.getByRole('button', { name: 'More from Surge' });
@@ -553,6 +613,7 @@ async function verifyInspector(page, { kind, url }, theme) {
   await expect(
     page.getByRole('button', { name: 'Surface', exact: true })
   ).toBeVisible();
+
   const controls = page.locator(
     [
       '[data-slot=input]',
@@ -565,48 +626,62 @@ async function verifyInspector(page, { kind, url }, theme) {
       '[data-layout=filled] [data-slot=slider-control]',
     ].join(',')
   );
+
   // Three Vega primitives, four value boxes, five resets and two slider bars.
   await expect(controls).toHaveCount(14);
+
   // A host changing its base text size should resize the full row in one frame.
   const sizes = await controls.evaluateAll((nodes) => {
     const html = document.documentElement;
+
     const heights = () => [
       ...new Set(nodes.map((node) => node.getBoundingClientRect().height)),
     ];
+
     const normal = heights();
     html.style.fontSize = '18px';
     const enlarged = heights();
     html.style.removeProperty('font-size');
+
     return { normal, enlarged };
   });
+
   assert.deepEqual(
     sizes,
     { normal: [36], enlarged: [40.5] },
     `${kind} control heights`
   );
+
   const actions = page.locator(
     '[data-slot=inspector-chevron], [data-slot=field-reset]'
   );
+
   await expect(actions).toHaveCount(7);
+
   const centers = await actions.evaluateAll((nodes) =>
     nodes.map((node) => {
       const rect = node.getBoundingClientRect();
+
       return rect.left + rect.width / 2;
     })
   );
+
   assert.ok(
     Math.max(...centers) - Math.min(...centers) < 1,
     `${kind} action alignment`
   );
+
   const view = await page.screenshot({
     animations: 'disabled',
     path: join(workspace, 'qa-artifacts', `${kind}-inspector-${theme}.png`),
   });
+
   await page.getByRole('button', { name: 'Pin surface' }).click();
   const surface = page.getByRole('button', { name: 'Surface', exact: true });
   await expect(surface).toHaveAttribute('aria-expanded', 'true');
   await surface.locator('[data-slot=inspector-chevron]').click();
   await expect(surface).toHaveAttribute('aria-expanded', 'false');
+
   return view;
 }
 
@@ -637,6 +712,7 @@ async function verifyStudio(page, { kind, url }, theme) {
   await page.evaluate(() => {
     const selected = document.querySelector('[data-testid=studio]').dataset
       .theme;
+
     document.documentElement.classList.toggle('dark', selected === 'dark');
   });
   await expect(page.locator('body')).toHaveCSS(
@@ -665,6 +741,7 @@ async function verifyStudio(page, { kind, url }, theme) {
   await page.getByRole('radio', { name: 'Bronze' }).click();
   await expect(page.getByTestId('canvas')).toContainText('bronze');
   await page.mouse.move(0, 0);
+
   return page.screenshot({
     animations: 'disabled',
     path: join(workspace, 'qa-artifacts', `${kind}-studio-${theme}.png`),
@@ -686,10 +763,12 @@ async function verifyTheme(page, { kind, url }, theme) {
   await expect(group).toHaveCSS('height', '36px');
   await expect(toggle).toHaveCSS('height', '36px');
   await page.mouse.move(0, 0);
+
   const view = await page.screenshot({
     animations: 'disabled',
     path: join(workspace, 'qa-artifacts', `${kind}-theme-${theme}.png`),
   });
+
   const other = theme === 'dark' ? 'light' : 'dark';
   await toggle.click();
   await expect(rootElement).toHaveClass(other);
@@ -700,6 +779,7 @@ async function verifyTheme(page, { kind, url }, theme) {
   await expect(rootElement).toHaveClass(other);
   await group.getByRole('radio', { name: 'System' }).click();
   await expect(rootElement).toHaveClass(theme);
+
   return view;
 }
 
@@ -709,8 +789,10 @@ async function exercise(browser, theme, { kind, url }) {
     colorScheme: theme,
     reducedMotion: 'reduce',
   });
+
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+
   try {
     await page.goto(url);
     const slider = page.getByRole('slider', { name: 'Exposure' });
@@ -726,22 +808,27 @@ async function exercise(browser, theme, { kind, url }) {
       page.getByRole('spinbutton', { name: 'Angle' })
     ).toBeDisabled();
     const range = page.locator('[data-slot=slider-range]').first();
+
     const css = await range.evaluate((el) => [
       getComputedStyle(el).backgroundColor,
       el.getBoundingClientRect().height,
     ]);
+
     assert.deepEqual(css, [
       theme === 'light' ? 'rgb(3, 108, 99)' : 'rgb(99, 223, 200)',
       6,
     ]);
     await expect(entry.locator('..')).toHaveCSS('height', '36px');
+
     const view = await page.screenshot({
       animations: 'disabled',
       path: join(workspace, 'qa-artifacts', `${kind}-${theme}.png`),
     });
+
     const localTheme = await page.addStyleTag({
       content: '[data-slot="slider-field"]:first-child { --primary: #8656d9; }',
     });
+
     await expect(range).toHaveCSS('background-color', 'rgb(134, 86, 217)');
     await expect(page.locator('[data-slot=slider-range]').nth(1)).toHaveCSS(
       'background-color',
@@ -772,15 +859,18 @@ async function exercise(browser, theme, { kind, url }) {
     await expect(
       page.getByRole('spinbutton', { name: 'Roughness' })
     ).toHaveValue('100');
+
     const scrub = async (name) => {
       const grip = page
         .locator('[data-slot=slider-label]')
         .filter({ hasText: name });
+
       const box = await grip.boundingBox();
       await page.mouse.move(box.x + 12, box.y + box.height / 2);
       await page.mouse.down();
       await page.mouse.move(box.x + 19, box.y + box.height / 2, { steps: 5 });
     };
+
     await scrub('Exposure');
     await expect(output).toHaveText(
       '{"value":1.25,"commits":[1.45,1.35,-0.45,0.55]}'
@@ -794,20 +884,24 @@ async function exercise(browser, theme, { kind, url }) {
     const size = page.getByRole('spinbutton', { name: 'Size' });
     const sizeSlider = page.getByRole('slider', { name: 'Size' });
     await expect(size).toHaveValue('70');
+
     // Both the numeric and native range inputs must reach the shorter last step.
     async function checkSizeKey(key, value) {
       await sizeSlider.press(key);
       await expect(size).toHaveValue(value);
       await expect(sizeSlider).toHaveValue(value);
     }
+
     await checkSizeKey('End', '100');
     await checkSizeKey('ArrowLeft', '98');
     await checkSizeKey('ArrowRight', '100');
     await checkSizeKey('PageDown', '35');
     await checkSizeKey('Home', '0');
+
     const lastTrack = page
       .getByRole('group', { name: 'Size', exact: true })
       .locator('[data-slot=slider-track]');
+
     const rect = await lastTrack.boundingBox();
     await page.mouse.click(rect.x + rect.width - 0.5, rect.y + rect.height / 2);
     await expect(sizeSlider).toHaveValue('100');
@@ -842,10 +936,12 @@ async function exercise(browser, theme, { kind, url }) {
         requestAnimationFrame(() => requestAnimationFrame(painted))
       );
     });
+
     const picker = await page.screenshot({
       animations: 'disabled',
       path: join(workspace, 'qa-artifacts', `${kind}-color-${theme}.png`),
     });
+
     const colors = page.getByTestId('colors');
     const plane = await area.boundingBox();
     assert.ok(plane.width > 300 && plane.height > 70);
@@ -917,14 +1013,17 @@ async function exercise(browser, theme, { kind, url }) {
     );
     await selected.press('ArrowLeft');
     await expect(bronze).toHaveAttribute('aria-current', 'true');
+
     const presets = await page.screenshot({
       animations: 'disabled',
       path: join(workspace, 'qa-artifacts', `${kind}-presets-${theme}.png`),
     });
+
     const inspector = await verifyInspector(page, { kind, url }, theme);
     const appearance = await verifyTheme(page, { kind, url }, theme);
     const studio = await verifyStudio(page, { kind, url }, theme);
     assert.deepEqual(errors, []);
+
     return { view, picker, presets, inspector, appearance, studio };
   } finally {
     await page.close();
@@ -932,6 +1031,7 @@ async function exercise(browser, theme, { kind, url }) {
 }
 
 console.log(`Installing clean consumers in ${root}`);
+
 try {
   for (const config of [
     'apps/docs/components.json',
@@ -941,11 +1041,13 @@ try {
     assert.equal(settings.style, 'base-vega', config);
     assert.equal(settings.tailwind.baseColor, 'neutral', config);
   }
+
   const npm = install('npm');
   const local = install('registry');
   // A partial raster can dither the same gradient differently across tiles.
   // Repaint whole tiles for a byte-for-byte comparison of both installs.
   const browser = await chromium.launch({ args: ['--disable-partial-raster'] });
+
   try {
     await Promise.all(
       ['dark', 'light'].map(async (theme) => {
@@ -985,24 +1087,28 @@ try {
     );
     verifyIndividualItems();
     installCatalog('registry');
+
     for (const { name } of items) {
       const libraryTypes = join(
         root,
         'npm/node_modules/@surge-studio/spark/dist',
         `${name}.d.ts`
       );
+
       const localTypes = join(
         root,
         'registry/types',
         componentFolder(name),
         `${name}.d.ts`
       );
+
       assert.equal(
         publicTypes(libraryTypes),
         publicTypes(localTypes),
         `${name} declarations differ between installs`
       );
     }
+
     console.log(
       `All ${items.length} component declarations match in npm and the Base UI Vega registry install.`
     );
@@ -1010,16 +1116,19 @@ try {
       verifyComboboxHydration(browser, 'npm'),
       verifyComboboxHydration(browser, 'registry'),
     ]);
+
     const [packaged, editable] = await Promise.all([
       verifyFoundation(browser, 'npm'),
       verifyFoundation(browser, 'registry'),
     ]);
+
     for (const [index, pixels] of packaged.entries()) {
       assert.ok(
         pixels.equals(editable[index]),
         'Foundation screenshots differ'
       );
     }
+
     console.log(
       'Foundation examples match pixel for pixel in both themes. Checked mixed selection, command search and vertical carousel keyboard handling in both installs.'
     );

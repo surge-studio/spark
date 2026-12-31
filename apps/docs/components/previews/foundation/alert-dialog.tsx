@@ -17,6 +17,7 @@ import { useState } from 'react';
 export default function AlertDialogExample() {
   const [open, setOpen] = useState(false);
   const [cleared, setCleared] = useState(false);
+
   if (cleared) {
     return (
       <Button variant="outline" onClick={() => setCleared(false)}>
@@ -24,6 +25,7 @@ export default function AlertDialogExample() {
       </Button>
     );
   }
+
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger render={<Button variant="outline" />}>

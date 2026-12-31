@@ -29,14 +29,17 @@ const CommandContext = React.createContext<{
 
 function useCommand() {
   const context = React.useContext(CommandContext);
+
   if (!context) {
     throw new Error('Wrap command parts in a Command.');
   }
+
   return context;
 }
 
 function includesText(value: string, search: string, keywords: string[] = []) {
   const text = [value, ...keywords].join(' ').toLocaleLowerCase();
+
   return Number(
     search
       .toLocaleLowerCase()
@@ -67,6 +70,7 @@ function Command({
   React.useImperativeHandle(ref, () => container.current!, []);
   React.useLayoutEffect(() => {
     const root = container.current!;
+
     // Compound items may be rendered by nested groups or asynchronously.
     // Keep Base UI's active descendant in sync with the visible options.
     function syncItems() {
@@ -74,6 +78,7 @@ function Command({
         root.querySelectorAll<HTMLElement>('[data-command-value]'),
         (item) => item.dataset.commandValue!
       );
+
       setItems((previous) =>
         previous.length === next.length &&
         next.every((value, index) => previous[index] === value)
@@ -81,6 +86,7 @@ function Command({
           : next
       );
     }
+
     syncItems();
     const observer = new MutationObserver(syncItems);
     observer.observe(root, {
@@ -88,6 +94,7 @@ function Command({
       subtree: true,
       attributeFilter: ['data-command-value'],
     });
+
     return () => observer.disconnect();
   }, []);
 
@@ -178,6 +185,7 @@ function CommandInput({
       setQuery(value);
     }
   }, [value, setQuery]);
+
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
       <InputGroup className="border-input/30 bg-input/30 h-8! rounded-lg! shadow-none! *:data-[slot=input-group-addon]:pl-2!">
@@ -187,9 +195,11 @@ function CommandInput({
           onChange={(event) => {
             onChange?.(event);
             const next = event.currentTarget.value;
+
             if (value === undefined) {
               setQuery(next);
             }
+
             onValueChange?.(next);
           }}
           className={cn(
@@ -225,16 +235,20 @@ function CommandList({
 }: React.ComponentProps<typeof CommandPrimitive.List>) {
   // Preserve the shadcn composition while keeping live text outside the listbox.
   let empty: React.ReactNode = null;
+
   const options =
     typeof children === 'function'
       ? children
       : React.Children.map(children, (child) => {
           if (React.isValidElement(child) && child.type === CommandEmpty) {
             empty = child;
+
             return null;
           }
+
           return child;
         });
+
   return (
     <>
       <CommandPrimitive.List
@@ -304,14 +318,18 @@ function CommandItem({
   onSelect?: (value: string) => void;
 }) {
   const { query, filter } = useCommand();
+
   const text = React.Children.toArray(children)
     .filter((child) => typeof child === 'string')
     .join(' ')
     .trim();
+
   const key = value ?? text;
+
   if (filter && query.trim() && filter(key, query.trim(), keywords) <= 0) {
     return null;
   }
+
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
@@ -319,6 +337,7 @@ function CommandItem({
       value={key}
       onClick={(event) => {
         onClick?.(event);
+
         if (!event.defaultPrevented) {
           onSelect?.(key);
         }

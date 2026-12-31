@@ -13,21 +13,26 @@ const swatches = [neutral, '#83DFCF', '#93C5FD', '#C4B5FD', '#FCA5A5'];
 function foreground(hex: string) {
   const [red, green, blue] = [1, 3, 5].map((start) => {
     const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
+
     return channel <= 0.04045
       ? channel / 12.92
       : ((channel + 0.055) / 1.055) ** 2.4;
   });
+
   const luminance = red * 0.2126 + green * 0.7152 + blue * 0.0722;
+
   return (luminance + 0.05) ** 2 > 1.05 * 0.05 ? '#000' : '#FFF';
 }
 
 export function ThemeExample() {
   const [primary, setPrimary] = useState(neutral);
+
   const vars = {
     '--primary': primary,
     '--primary-foreground': foreground(primary),
     '--ring': 'var(--primary)',
   };
+
   const css = Object.entries(vars)
     .map(([key, value]) => `  ${key}: ${value};`)
     .join('\n');

@@ -236,6 +236,7 @@ export const materials: Material[] = [
 ];
 
 export const shapes = ['Knot', 'Sphere', 'Torus', 'Tile'] as const;
+
 export type Shape = (typeof shapes)[number];
 
 export interface View {

@@ -14,6 +14,7 @@ const actions = ['Duplicate layer', 'Group selection', 'Flatten image'];
 
 export default function CommandExample() {
   const [last, setLast] = useState('');
+
   return (
     <Command className="h-auto w-full max-w-sm border">
       <CommandInput placeholder="Find an action…" aria-label="Find an action" />

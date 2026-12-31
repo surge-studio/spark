@@ -96,13 +96,16 @@ const SurgeLogo: FC<SurgeLogoProps> = ({
   if (variant === 'symbol') {
     return <Symbol className={className} title={title} />;
   }
+
   if (variant === 'wordmark') {
     return <Wordmark className={className} title={title} />;
   }
+
   return (
     <FullLogo orientation={orientation} className={className} title={title} />
   );
 };
 
 export { SurgeLogo };
+
 export type { SurgeLogoProps };

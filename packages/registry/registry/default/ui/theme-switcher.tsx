@@ -41,8 +41,10 @@ export type ThemeSwitcherProps = AppearanceProps &
   );
 
 const media = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
+
 function subscribe(listener: () => void) {
   media?.addEventListener('change', listener);
+
   return () => media?.removeEventListener('change', listener);
 }
 
@@ -50,6 +52,7 @@ export function ThemeSwitcher(props: ThemeSwitcherProps) {
   if (props.value !== undefined) {
     return <Appearance {...props} />;
   }
+
   return <ConnectedAppearance {...props} />;
 }
 
@@ -57,6 +60,7 @@ function ConnectedAppearance(props: AppearanceProps) {
   const { theme, forcedTheme, resolvedTheme, setTheme, themes } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
   return (
     <Appearance
       {...props}
@@ -88,12 +92,15 @@ function Appearance({
     () => media?.matches ?? false,
     () => false
   );
+
   const dark =
     selected === 'dark' ||
     (selected === 'system' &&
       (resolvedTheme ? resolvedTheme === 'dark' : systemDark));
+
   if (variant === 'toggle') {
     const Icon = dark ? Moon : Sun;
+
     return (
       <button
         type="button"

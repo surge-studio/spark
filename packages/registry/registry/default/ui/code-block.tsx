@@ -101,6 +101,7 @@ function CodeBlockCopyButton({
   const [status, setStatus] = React.useState<'idle' | 'copied' | 'manual'>(
     'idle'
   );
+
   const copied = status === 'copied';
 
   React.useEffect(() => {
@@ -109,6 +110,7 @@ function CodeBlockCopyButton({
     }
 
     const timeout = setTimeout(() => setStatus('idle'), 2000);
+
     return () => clearTimeout(timeout);
   }, [copied]);
 
@@ -123,9 +125,11 @@ function CodeBlockCopyButton({
         className={cn(className)}
         onClick={async (event) => {
           onClick?.(event);
+
           if (event.defaultPrevented) {
             return;
           }
+
           try {
             await navigator.clipboard.writeText(value);
             setStatus('copied');
@@ -174,7 +178,7 @@ function CodeBlockContent({
       tabIndex={0}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
       className={cn(
-        'scroll-fade-x scrollbar-thin data-wrap:scroll-fade-y min-h-0 min-w-0 overflow-auto px-4 py-4 text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-3 group-data-[size=sm]/code-block:py-3 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5 data-wrap:wrap-anywhere data-wrap:whitespace-pre-wrap',
+        'scroll-fade-x data-wrap:scroll-fade-y min-h-0 min-w-0 scrollbar-thin overflow-auto px-4 py-4 text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-3 group-data-[size=sm]/code-block:py-3 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5 data-wrap:wrap-anywhere data-wrap:whitespace-pre-wrap',
         className
       )}
       {...props}

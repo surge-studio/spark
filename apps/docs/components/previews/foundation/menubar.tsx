@@ -13,6 +13,7 @@ import { useState } from 'react';
 export default function MenubarExample() {
   const [zoom, setZoom] = useState(100);
   const [grid, setGrid] = useState(true);
+
   return (
     <div className="grid justify-items-center gap-3">
       <Menubar aria-label="View options">

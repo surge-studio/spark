@@ -112,6 +112,7 @@ export const verifyRegistry = ({
     registryPackageDirectoryPath,
     'registry.json'
   );
+
   const publicRegistryDir = join(registryPackageDirectoryPath, 'public', 'r');
   const publicRegistryPath = join(publicRegistryDir, 'registry.json');
   const sourceRegistry = readJson(sourceRegistryPath);
@@ -153,6 +154,7 @@ export const verifyRegistry = ({
       [...sourceItem.files, notice],
       `Registry file list mismatch for ${sourceItem.name}`
     );
+
     const publicItem = readJson(
       join(publicRegistryDir, `${sourceItem.name}.json`)
     );
@@ -182,6 +184,7 @@ export const verifyRegistry = ({
 };
 
 const scriptPath = process.argv[1];
+
 const isDirectRun =
   scriptPath && resolve(scriptPath) === fileURLToPath(import.meta.url);
 

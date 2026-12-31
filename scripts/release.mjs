@@ -7,20 +7,26 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const root = resolve(import.meta.dirname, '..');
 const manifest = 'packages/ui/package.json';
+
 const { name, version, publishConfig } = JSON.parse(
   readFileSync(join(root, manifest), 'utf8')
 );
+
 const registry = 'https://registry.npmjs.org';
 const versionUrl = `${registry}/${name.replace('/', '%2f')}/${version}`;
 const filename = `surge-studio-spark-${version}.tgz`;
 const output = join(root, 'qa-artifacts');
+
 const git = (...args) =>
   execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+
 const integrity = (bytes) =>
   `sha512-${createHash('sha512').update(bytes).digest('base64')}`;
 
 assert.equal(name, '@surge-studio/spark');
+
 assert.equal(publishConfig.access, 'public');
+
 assert.match(version, /^\d+\.\d+\.\d+$/u, 'Use a stable version for latest');
 
 export function needsRelease(before) {
@@ -59,11 +65,14 @@ export function checkArchive(directory, commit) {
   const report = JSON.parse(
     readFileSync(join(directory, 'verification.json'), 'utf8')
   );
+
   const expected = packageReport(
     readFileSync(join(directory, filename)),
     commit
   );
+
   assert.deepEqual(report, expected, 'Archive, package or commit mismatch');
+
   return expected.integrity;
 }
 
@@ -80,6 +89,7 @@ export async function checkDownload(metadata, expected, request = get) {
   const { dist } = metadata;
   const url = new URL(dist.tarball);
   assert.equal(url.origin, registry);
+
   if (expected) {
     assert.equal(
       dist.integrity,
@@ -87,42 +97,52 @@ export async function checkDownload(metadata, expected, request = get) {
       'npm has different bytes for this version'
     );
   }
+
   const response = await request(url);
+
   if (!response.ok) {
     return false;
   }
+
   const bytes = new Uint8Array(await response.arrayBuffer());
   assert.equal(
     integrity(bytes),
     dist.integrity,
     'npm download failed its integrity check'
   );
+
   return true;
 }
 
 async function waitForPackage(expected) {
   const deadline = Date.now() + 20 * 60_000;
   console.log(`Checking npm for ${name}@${version}`);
+
   // The Vercel build and the GitHub Actions workflow can start together.
   /* oxlint-disable no-await-in-loop */
   while (Date.now() < deadline) {
     try {
       const response = await get(versionUrl);
+
       if (
         response.ok &&
         (await checkDownload(await response.json(), expected))
       ) {
         console.log(`Verified the public download of ${name}@${version}.`);
+
         return;
       }
     } catch (error) {
       if (!(error instanceof TypeError || error.name === 'TimeoutError')) {
         throw error;
       }
+
       console.warn(error.message);
     }
+
     await delay(15_000);
   }
+
   /* oxlint-enable no-await-in-loop */
   throw new Error(`Timed out waiting for ${versionUrl}`);
 }
@@ -134,6 +154,7 @@ async function publish(directory) {
   assert.equal(process.env.GITHUB_REF, 'refs/heads/main');
   assert.equal(process.env.GITHUB_SHA, commit);
   const response = await get(versionUrl);
+
   if (!response.ok) {
     assert.equal(
       response.status,
@@ -156,6 +177,7 @@ async function publish(directory) {
       { cwd: directory, stdio: 'inherit' }
     );
   }
+
   await waitForPackage(expected);
 }
 
@@ -164,16 +186,21 @@ async function main(action, argument) {
     if (process.env.VERCEL_ENV === 'production') {
       await waitForPackage();
     }
+
     return;
   }
+
   if (action === 'detect') {
     assert.match(argument, /^[a-f0-9]{40}$/u);
     const before = JSON.parse(git('show', `${argument}:${manifest}`));
     console.log(`publish=${needsRelease(before)}`);
+
     return;
   }
+
   assert.equal(git('status', '--porcelain'), '', 'Verify a clean checkout');
   const directory = argument ? resolve(argument) : join(output, 'package');
+
   if (action === 'record') {
     record(directory);
   } else if (action === 'publish') {

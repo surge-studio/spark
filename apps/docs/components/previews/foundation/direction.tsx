@@ -7,6 +7,7 @@ import { useState } from 'react';
 export default function DirectionExample() {
   const [rtl, setRtl] = useState(false);
   const direction = rtl ? 'rtl' : 'ltr';
+
   return (
     <DirectionProvider direction={direction}>
       <button

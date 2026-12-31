@@ -14,6 +14,7 @@ import { useState } from 'react';
 
 export default function AttachmentExample() {
   const [attached, setAttached] = useState(true);
+
   if (!attached) {
     return (
       <button
@@ -25,6 +26,7 @@ export default function AttachmentExample() {
       </button>
     );
   }
+
   return (
     <Attachment>
       <AttachmentMedia>

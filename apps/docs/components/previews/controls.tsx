@@ -79,6 +79,7 @@ function Example({ children }: { children: ReactNode }) {
 function PresetPickerPreview() {
   const [layout, setLayout] = useState<'grid' | 'list'>('grid');
   const [value, setValue] = useState(materials[0].id);
+
   return (
     <Example>
       <div className="grid w-full max-w-md gap-4">
@@ -112,6 +113,7 @@ export function SliderFieldPreview() {
   const [value, setValue] = useState(45);
   const [saved, setSaved] = useState(value);
   const [inline, setInline] = useState(false);
+
   return (
     <Example>
       <div className="grid w-full max-w-sm gap-3">
@@ -147,6 +149,7 @@ export function SliderFieldPreview() {
 export function FilledSliderPreview() {
   const [balance, setBalance] = useState(-0.35);
   const [locked, setLocked] = useState(false);
+
   return (
     <section id="filled" className="scroll-mt-20 space-y-4">
       <h2 className="text-xl font-semibold tracking-tight">Filled sliders</h2>
@@ -235,6 +238,7 @@ function ColorFieldPreview() {
   const material = materials[0];
   const [color, setColor] = useState(material.finish.color);
   const [fleck, setFleck] = useState(material.fleck);
+
   return (
     <Example>
       <div className="grid w-full max-w-sm gap-3">
@@ -277,6 +281,7 @@ function InspectorPreview() {
   const [roughness, setRoughness] = useState(38);
   const [metallic, setMetallic] = useState(78);
   const [enabled, setEnabled] = useState(true);
+
   return (
     <InspectorSection
       data-preview="example"
@@ -326,6 +331,7 @@ function InspectorPreview() {
 
 function ButtonPreview() {
   const [saved, setSaved] = useState(false);
+
   return (
     <Example>
       <Button
@@ -350,6 +356,7 @@ function ButtonPreview() {
 
 function SliderPreview() {
   const [value, setValue] = useState(40);
+
   return (
     <Example>
       <Slider
@@ -386,6 +393,7 @@ function ThemePreview() {
 
 function MenuPreview() {
   const triggers = ['grid', 'symbol', 'dots', 'fold', 'wordmark'] as const;
+
   return (
     <Example>
       {triggers.map((trigger) => (
@@ -409,6 +417,7 @@ function MenuPreview() {
 
 function DropdownPreview() {
   const [mode, setMode] = useState('Perspective');
+
   return (
     <Example>
       <DropdownMenu>
@@ -622,5 +631,6 @@ export function isControlName(name: string): name is ControlName {
 
 export function ControlPreview({ name }: { name: keyof typeof controls }) {
   const { Preview } = controls[name];
+
   return <Preview />;
 }

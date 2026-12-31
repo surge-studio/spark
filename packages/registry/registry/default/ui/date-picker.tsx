@@ -39,10 +39,12 @@ function DatePicker(props: DatePickerProps) {
     formatDate,
     ...triggerProps
   } = props;
+
   const [local, setLocal] = React.useState(defaultValue);
   const [open, setOpen] = React.useState(false);
   const controlled = 'value' in props;
   const selected = controlled ? value : local;
+
   const label =
     selected &&
     (formatDate
@@ -81,6 +83,7 @@ function DatePicker(props: DatePickerProps) {
             if (!controlled) {
               setLocal(next);
             }
+
             onValueChange?.(next);
             setOpen(false);
           }}

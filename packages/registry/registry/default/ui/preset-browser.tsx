@@ -81,11 +81,13 @@ export function PresetLayoutSwitch({
 }
 
 const sizes = ['Small', 'Medium', 'Large'] as const;
+
 export interface PresetBrowserState extends PresetFilters {
   layout: Layout;
   thumbnailSize: 'small' | 'medium' | 'large';
   favoritesOnly: boolean;
 }
+
 export const initialPresetBrowserState: PresetBrowserState = {
   ...emptySearch,
   layout: 'grid',
@@ -137,37 +139,48 @@ function useRevealPreset(
   const results = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = results.current;
+
     if (!node) {
       return;
     }
+
     function reveal() {
       if (!node?.clientWidth) {
         return;
       }
+
       const active = node.querySelector<HTMLElement>(
         '[data-slot="preset-option"][aria-checked=true], [data-slot="preset-option"][aria-current=true]'
       );
+
       if (!active) {
         return;
       }
+
       const area =
         node.scrollHeight > node.clientHeight ? node : node.parentElement;
+
       if (!area) {
         return;
       }
+
       const rect = active.getBoundingClientRect();
       const panel = area.getBoundingClientRect();
+
       if (rect.top < panel.top) {
         area.scrollTop += rect.top - panel.top - 4;
       } else if (rect.bottom > panel.bottom) {
         area.scrollTop += rect.bottom - panel.bottom + 4;
       }
     }
+
     reveal();
     const observer = new ResizeObserver(reveal);
     observer.observe(node);
+
     return () => observer.disconnect();
   }, [value, layout, thumbnailSize]);
+
   return results;
 }
 
@@ -196,37 +209,46 @@ export function PresetBrowser({
   pickerClassName,
 }: PresetBrowserProps) {
   const { ref, width, height } = useStudioSize();
+
   const [own, setOwn] = useState<PresetBrowserState>({
     ...initialPresetBrowserState,
     ...defaultState,
   });
+
   const state = controlled ?? own;
   const { layout, thumbnailSize, favoritesOnly } = state;
+
   const [saved, save] = useStudioPreference<string[]>(
     favorites === undefined ? storageKey : undefined,
     [...defaultFavorites],
     validFavorites
   );
+
   const flagged = new Set(favorites ?? saved);
   const [localValue, setLocalValue] = useState(defaultValue);
   const selected = value ?? localValue;
   const full = variant === 'full';
   const grid = layout === 'grid';
+
   const categories = [
     ...new Set(
       options.flatMap((item) => (item.category ? [item.category] : []))
     ),
   ];
+
   const tags = [
     ...new Set(options.flatMap((item) => item.tags ?? [])),
   ].toSorted();
+
   const canFilter = Boolean(categories.length || tags.length);
   const inlineFilters = full && width >= 768 && canFilter;
   const input = useRef<HTMLInputElement>(null);
   const results = useRevealPreset(selected, layout, thumbnailSize);
+
   const eligible = favoritesOnly
     ? options.filter((item) => flagged.has(item.value))
     : options;
+
   const filtered = eligible.filter((item) => matches(item, state));
   const title = singular.charAt(0).toUpperCase() + singular.slice(1);
   const count = filtered.length;
@@ -238,43 +260,54 @@ export function PresetBrowser({
 
   function change(partial: Partial<PresetBrowserState>) {
     const next = { ...state, ...partial };
+
     if (!controlled) {
       setOwn(next);
     }
+
     onStateChange?.(next);
   }
+
   function select(next: string) {
     if (value === undefined) {
       setLocalValue(next);
     }
+
     if (onActivate) {
       onActivate(next);
     } else {
       onValueChange?.(next);
     }
   }
+
   function toggleFavorite(key: string) {
     const next = new Set(flagged);
+
     if (next.has(key)) {
       next.delete(key);
     } else {
       next.add(key);
     }
+
     if (favorites === undefined) {
       save([...next]);
     }
+
     onFavoritesChange?.([...next]);
   }
+
   useEffect(() => {
     if (results.current) {
       results.current.scrollTop = 0;
     }
   }, [state.query, state.category, state.tags, favoritesOnly, results]);
+
   const filters = {
     query: state.query,
     category: state.category,
     tags: state.tags,
   };
+
   const controls = {
     filters,
     onChange: change,
@@ -285,6 +318,7 @@ export function PresetBrowser({
     singular,
     plural,
   };
+
   const layoutSwitch = (
     <div className="flex shrink-0 items-center gap-1">
       <PresetLayoutSwitch
@@ -328,6 +362,7 @@ export function PresetBrowser({
       </Popover>
     </div>
   );
+
   const search = (
     <div
       className={cn(
@@ -348,6 +383,7 @@ export function PresetBrowser({
             if (event.nativeEvent.isComposing) {
               return;
             }
+
             if (
               event.key === 'Enter' &&
               filtered.length === 1 &&
@@ -356,6 +392,7 @@ export function PresetBrowser({
               event.preventDefault();
               select(filtered[0].value);
             }
+
             if (event.key === 'Escape' && state.query) {
               event.preventDefault();
               event.stopPropagation();
@@ -405,6 +442,7 @@ export function PresetBrowser({
       )}
     </div>
   );
+
   return (
     <div
       ref={ref}

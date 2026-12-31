@@ -11,6 +11,7 @@ import {
 test('hex entry accepts shorthand and rejects incomplete or transparent colours', () => {
   assert.equal(hex('  abC  '), '#AABBCC');
   assert.equal(hex('#38968b'), '#38968B');
+
   for (const input of ['', '##FFF', '#zzz', '1', '1234', '#112233FF']) {
     assert.equal(hex(input), undefined);
   }
@@ -26,6 +27,7 @@ test('the hue strip matches the area corners, including red at both ends', () =>
     '#FF00FF',
     '#FF0000',
   ];
+
   for (const [index, color] of hues.entries()) {
     const end = { hue: index * 60, saturation: 100, brightness: 100 };
     assert.equal(toHex(end), color);
@@ -43,6 +45,7 @@ test('grey preserves the last hue and black also preserves saturation', () => {
 
 test('opening and restoring an sRGB value leaves its bytes untouched', () => {
   const levels = [0, 1, 2, 17, 64, 127, 128, 178, 240, 253, 254, 255];
+
   for (const red of levels) {
     for (const green of levels) {
       for (const blue of levels) {

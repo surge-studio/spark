@@ -22,12 +22,15 @@ export function getPackageInstallCommands(
 ): PackageManagerCommands {
   // Strict package managers only expose dependencies declared by the host.
   const packages = [release];
+
   for (const [name, range] of Object.entries(manifest.dependencies)) {
     if (example.includes(`from '${name}'`)) {
       packages.push(`${name}@${range}`);
     }
   }
+
   const install = packages.join(' ');
+
   return {
     bun: `bun add ${install}`,
     npm: `npm install ${install}`,

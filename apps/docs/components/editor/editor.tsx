@@ -37,15 +37,19 @@ import { Viewport } from './viewport';
 export function Editor() {
   const [screen, setScreen] = useState<'start' | 'editor' | 'browse'>('start');
   const full = screen !== 'editor';
+
   const focusNext = useRef<
     'presets-title' | 'editor-title' | 'browse-presets' | null
   >(null);
+
   const [material, setMaterial] = useState<Material>(materials[0]);
+
   const [all, setAll] = useState<
     Record<string, ReturnType<typeof initialHistory>>
   >(() =>
     Object.fromEntries(materials.map((item) => [item.id, initialHistory(item)]))
   );
+
   const history = all[material.id];
   const [view, setView] = useState(defaultView);
   const [compare, setCompare] = useState(false);
@@ -53,16 +57,19 @@ export function Editor() {
   const panels = useMaterialPanels(full, expanded);
   const { tab, setTab } = panels;
   const [sliderStyle, setSliderStyle] = useState<SliderStyle>('Filled');
+
   function dispatch(action: Edit) {
     setAll((current) => ({
       ...current,
       [material.id]: edit(current[material.id], action),
     }));
   }
+
   function select(next: Material) {
     if (full || tab === 'sidebar') {
       focusNext.current = 'editor-title';
     }
+
     setMaterial(next);
     setTab('inspector');
     setScreen('editor');
@@ -75,9 +82,11 @@ export function Editor() {
 
   useEffect(() => {
     const next = focusNext.current;
+
     if (!next) {
       return;
     }
+
     focusNext.current = null;
     document.getElementById(next)?.focus({ preventScroll: true });
   }, [screen, tab]);
@@ -101,27 +110,35 @@ export function Editor() {
       ) {
         return;
       }
+
       if (full) {
         if (event.key === 'Escape' && screen === 'browse') {
           closeBrowser();
         }
+
         return;
       }
+
       if (event.key === 'Escape') {
         if (!expanded) {
           setCompare(false);
         }
       }
+
       if (!(event.metaKey || event.ctrlKey) || event.altKey) {
         return;
       }
+
       const key = event.key.toLowerCase();
+
       if (key === 'z' || key === 'y') {
         event.preventDefault();
         dispatch({ type: event.shiftKey || key === 'y' ? 'redo' : 'undo' });
       }
     }
+
     globalThis.addEventListener('keydown', shortcut);
+
     return () => globalThis.removeEventListener('keydown', shortcut);
   }, [material, expanded, full, screen]);
 

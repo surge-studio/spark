@@ -37,11 +37,13 @@ export function SurgeMenu({
   style,
 }: SurgeMenuProps) {
   const ref = render?.props.ref;
+
   const attach = useCallback(
     (button: HTMLButtonElement | null) => {
       if (!button) {
         return;
       }
+
       const menu = createSurgeMenu(button, {
         current,
         align,
@@ -50,12 +52,16 @@ export function SurgeMenu({
         chevron,
         panelClassName,
       });
+
       const cleanup = typeof ref === 'function' ? ref(button) : undefined;
+
       if (ref && typeof ref !== 'function') {
         ref.current = button;
       }
+
       return () => {
         menu.destroy();
+
         if (typeof cleanup === 'function') {
           cleanup();
         } else if (typeof ref === 'function') {
@@ -67,6 +73,7 @@ export function SurgeMenu({
     },
     [current, align, label, trigger, chevron, panelClassName, ref]
   );
+
   if (render) {
     return cloneElement(render, {
       ref: attach,
@@ -76,6 +83,7 @@ export function SurgeMenu({
       children: children ?? render.props.children,
     });
   }
+
   return (
     <button
       type="button"

@@ -11,6 +11,7 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' },
   minify: true,
 });
+
 const result = await postcss([tailwind()]).process(
   readFileSync('styles.css', 'utf8'),
   {
@@ -18,4 +19,5 @@ const result = await postcss([tailwind()]).process(
     to: 'app.css',
   }
 );
+
 writeFileSync('app.css', result.css);

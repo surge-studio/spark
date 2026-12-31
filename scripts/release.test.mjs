@@ -16,11 +16,13 @@ import {
 const bytes = Buffer.from('verified package');
 const report = packageReport(bytes, 'abc123');
 const { name, version, integrity, tarball } = report;
+
 const metadata = {
   name,
   version,
   dist: { integrity, tarball: `https://registry.npmjs.org/${tarball}` },
 };
+
 const respond = () => new Response(bytes);
 
 test('a public package name or version change triggers a release exactly once', () => {
@@ -52,10 +54,12 @@ test('the public tarball must come from npm and match both integrity values', as
     checkDownload(metadata, integrity, () => new Response('different')),
     /integrity check/u
   );
+
   const offsite = {
     ...metadata,
     dist: { integrity, tarball: 'https://example.com/other.tgz' },
   };
+
   await assert.rejects(
     checkDownload(offsite, integrity, respond),
     assert.AssertionError
@@ -74,9 +78,11 @@ test('the production docs cache tracks the public package and npm check', () => 
     ],
     { cwd: new URL('..', import.meta.url), encoding: 'utf8' }
   );
+
   const docs = JSON.parse(output).tasks.find(
     (task) => task.taskId === '@spark/docs#build'
   );
+
   assert.ok(docs.inputs['../../packages/ui/package.json']);
   assert.ok(docs.inputs['../../scripts/release.mjs']);
   assert.ok(docs.resolvedTaskDefinition.env.includes('VERCEL_ENV'));

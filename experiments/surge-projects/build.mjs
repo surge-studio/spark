@@ -8,11 +8,15 @@ import { artworkSource, font, symbol, glyph } from './artwork.mjs';
 const source = import.meta.dirname;
 const out = join(source, '../../qa-artifacts/surge-switcher');
 const dist = join(out, 'menu');
+
 mkdirSync(join(source, 'generated'), { recursive: true });
+
 writeFileSync(join(source, 'generated/artwork.ts'), artworkSource);
+
 execFileSync(join(source, '../../node_modules/.bin/tsc'), ['-p', source], {
   stdio: 'inherit',
 });
+
 writeFileSync(
   join(dist, 'package.json'),
   JSON.stringify(

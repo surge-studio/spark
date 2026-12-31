@@ -8,6 +8,7 @@ export function useFieldDrag<T>(
   onFinish: (data: T, cancelled: boolean) => void
 ) {
   const finish = useRef(onFinish);
+
   const active = useRef<{
     id: number;
     data: T;
@@ -21,22 +22,28 @@ export function useFieldDrag<T>(
 
   function begin(event: PointerEvent, data: T) {
     const target = event.currentTarget;
+
     if (disabled || active.current || !event.isPrimary || event.button !== 0) {
       event.preventDefault();
+
       return false;
     }
 
     const id = event.pointerId;
     const view = target.ownerDocument.defaultView!;
     const listeners = new view.AbortController();
+
     const end = (cancelled: boolean) => {
       active.current = null;
       listeners.abort();
+
       if (cancelled && target.hasPointerCapture(id)) {
         target.releasePointerCapture(id);
       }
+
       finish.current(data, cancelled);
     };
+
     active.current = { id, data, end };
     target.setPointerCapture(id);
     const { signal } = listeners;
@@ -52,6 +59,7 @@ export function useFieldDrag<T>(
       },
       { signal, capture: true }
     );
+
     return true;
   }
 
@@ -68,6 +76,7 @@ export function useFieldDrag<T>(
       onPointerDownCapture(event: PointerEvent) {
         // Accept a typed edit before a new gesture reads its starting value.
         const field = event.currentTarget.ownerDocument.activeElement;
+
         if (
           !disabled &&
           event.isPrimary &&

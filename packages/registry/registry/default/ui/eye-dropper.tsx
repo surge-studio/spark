@@ -25,10 +25,13 @@ export function EyeDropperButton({
   const [unavailable, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
+
   const NativeEyeDropper = (
     globalThis as typeof globalThis & { EyeDropper?: NativeDropper }
   ).EyeDropper;
+
   useEffect(() => () => active.current?.abort(), []);
+
   if (!sampler || (!NativeEyeDropper && typeof sampler !== 'function')) {
     return null;
   }
@@ -37,21 +40,26 @@ export function EyeDropperButton({
     if (active.current || disabled) {
       return;
     }
+
     const controller = new AbortController();
     active.current = controller;
     const { signal } = controller;
     setBusy(true);
     setError(false);
+
     try {
       const result =
         typeof sampler === 'function'
           ? await sampler(signal)
           : NativeEyeDropper &&
             (await new NativeEyeDropper().open({ signal })).sRGBHex;
+
       if (signal.aborted || !result) {
         return;
       }
+
       const color = hex(result);
+
       if (color) {
         onSample(color);
       } else {
@@ -66,6 +74,7 @@ export function EyeDropperButton({
       }
     } finally {
       active.current = null;
+
       if (!signal.aborted) {
         setBusy(false);
       }
