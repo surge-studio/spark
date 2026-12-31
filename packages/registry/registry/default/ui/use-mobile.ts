@@ -11,11 +11,14 @@ export function useIsMobile() {
     const mql = globalThis.matchMedia(
       `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
     );
+
     const onChange = () => {
       setIsMobile(mql.matches);
     };
+
     mql.addEventListener('change', onChange);
     setIsMobile(mql.matches);
+
     return () => mql.removeEventListener('change', onChange);
   }, []);
 

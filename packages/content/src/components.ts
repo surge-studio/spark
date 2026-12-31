@@ -3,8 +3,14 @@ import registryIndex from '@spark/registry/registry.json';
 import { controls } from './controls';
 import { foundation } from './foundation';
 
+function catalogNames<T extends object>(catalog: T) {
+  // SAFETY: Both source catalogs are static object literals with only string keys.
+  return Object.keys(catalog) as (keyof T & string)[];
+}
+
 export type FoundationName = keyof typeof foundation;
-export const foundationNames = Object.keys(foundation) as FoundationName[];
+
+export const foundationNames = catalogNames(foundation);
 
 export interface ComponentProp {
   readonly description: string;
@@ -16,10 +22,12 @@ export type PackageManager = 'bun' | 'npm' | 'pnpm' | 'yarn';
 
 export type PackageManagerCommands = Readonly<Record<PackageManager, string>>;
 
-export const controlNames = Object.keys(controls) as (keyof typeof controls)[];
+export const controlNames = catalogNames(controls);
+
 export type ControlName = keyof typeof controls;
 
 type RegistryItem = (typeof registryIndex.items)[number];
+
 type RegistryComponentName = RegistryItem['name'];
 
 export interface ComponentContent {
@@ -149,10 +157,13 @@ const assertComponentContentCoverage = () => {
   const registryItemNames = new Set(
     registryIndex.items.map((item) => item.name)
   );
+
   const contentSlugs = Object.keys(componentContentBySlug);
+
   const missingContentSlugs = [...registryItemNames].filter(
     (slug) => !componentContentBySlug[slug]
   );
+
   const extraContentSlugs = contentSlugs.filter(
     (slug) => !registryItemNames.has(slug)
   );

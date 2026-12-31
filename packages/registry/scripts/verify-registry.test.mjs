@@ -50,6 +50,7 @@ test('accepts registry artifacts that match their source', () => {
     const manifestPath = join(fixtureDirectoryPath, 'registry.json');
     const registry = JSON.parse(readFileSync(manifestPath, 'utf8'));
     const names = registry.items.map((item) => item.name);
+
     for (const name of [
       'surge-logo',
       'pixel-loader',
@@ -62,6 +63,7 @@ test('accepts registry artifacts that match their source', () => {
         `Missing existing registry URL for ${name}`
       );
     }
+
     assert.equal(
       verifyRegistry({ registryPackageDirectoryPath: fixtureDirectoryPath }),
       names.length
@@ -73,6 +75,7 @@ test('accepts registry artifacts that match their source', () => {
 
 test('rejects a registry install that lost the Spark licence', () => {
   const fixture = createRegistryFixture();
+
   try {
     const path = join(fixture, 'public/r/slider-field.json');
     const item = JSON.parse(readFileSync(path, 'utf8'));
@@ -91,6 +94,7 @@ test('rejects a registry install that lost the Spark licence', () => {
 
 test('rejects generated component payloads after their source becomes stale', () => {
   const fixtureDirectoryPath = createRegistryFixture();
+
   const sourceFilePath = join(
     fixtureDirectoryPath,
     'registry',
@@ -118,11 +122,13 @@ test('published component payloads type-check in a consumer fixture', () => {
   const fixtureDirectoryPath = mkdtempSync(
     join(registryPackageDirectoryPath, '.consumer-fixture-')
   );
+
   const publicRegistryDirectoryPath = join(
     registryPackageDirectoryPath,
     'public',
     'r'
   );
+
   const registry = JSON.parse(
     readFileSync(join(registryPackageDirectoryPath, 'registry.json'), 'utf8')
   );
@@ -147,6 +153,7 @@ test('published component payloads type-check in a consumer fixture', () => {
           fixtureDirectoryPath,
           file.target?.replace(/^@/u, '') ?? file.path
         );
+
         mkdirSync(dirname(destinationPath), { recursive: true });
         writeFileSync(destinationPath, file.content);
       }

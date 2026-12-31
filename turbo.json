@@ -1,6 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": ["LICENSE"],
+  "globalDependencies": ["LICENSE", "oxfmt.config.mts"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

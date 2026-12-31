@@ -1,5 +1,6 @@
 /* global screenshots, createSurgeMenu */
 const frame = document.querySelector('iframe');
+
 const triggers = {
   grid: 'Grid',
   symbol: 'Reveal',
@@ -9,14 +10,18 @@ const triggers = {
   wordmark: 'Wordmark',
   custom: 'Custom',
 };
+
 const sites = Object.fromEntries(
   Object.entries(screenshots).map(([id, item]) => [id, item.name])
 );
+
 const parameters = new URLSearchParams(location.search);
+
 const choice = {
   site: parameters.get('site') || 'temploid',
   trigger: parameters.get('trigger') || 'grid',
 };
+
 let menu = null;
 
 function pressed(key, value) {
@@ -50,6 +55,7 @@ function preview(
   // Only the preview intercepts links with local scenes.
   panel.addEventListener('click', (event) => {
     const link = event.target.closest('a[data-project]');
+
     if (
       !link ||
       event.defaultPrevented ||
@@ -60,6 +66,7 @@ function preview(
     ) {
       return;
     }
+
     if (Object.hasOwn(screenshots, link.dataset.project)) {
       event.preventDefault();
       choice.site = link.dataset.project;
@@ -67,10 +74,12 @@ function preview(
       button.focus({ preventScroll: true });
     }
   });
+
   for (const [key, value] of Object.entries(choice)) {
     pressed(key, value);
     document.querySelector(`select[name="${key}"]`).value = value;
   }
+
   if (show) {
     menu.open();
   }
@@ -88,15 +97,19 @@ function controls(key, items, container) {
   if (!Object.hasOwn(items, choice[key])) {
     choice[key] = Object.keys(items)[0];
   }
+
   const select = document.querySelector(`select[name="${key}"]`);
+
   const set = (value, control) => {
     choice[key] = value;
     // Keep the menu open or closed when comparing the same trigger across sites.
     preview(key === 'site' ? isOpen() : undefined);
+
     if (!isOpen()) {
       control.focus({ preventScroll: true });
     }
   };
+
   for (const [id, title] of Object.entries(items)) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -106,6 +119,7 @@ function controls(key, items, container) {
     document.querySelector(container).append(button);
     select.add(new Option(title, id));
   }
+
   select.addEventListener('change', () => set(select.value, select));
 }
 
@@ -114,6 +128,7 @@ frame.addEventListener(
   () => {
     controls('site', sites, '.sites');
     controls('trigger', triggers, '.variants');
+
     for (const button of document.querySelectorAll('[data-device]')) {
       button.addEventListener('click', () => {
         const { device } = button.dataset;
@@ -123,8 +138,10 @@ frame.addEventListener(
         requestAnimationFrame(() => preview(show));
       });
     }
+
     preview();
   },
   { once: true }
 );
+
 frame.srcdoc = `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SurgeMenu</title>${document.querySelector('#font').outerHTML}${document.querySelector('#scene').innerHTML}</html>`;

@@ -18,7 +18,9 @@ import type { Finish, Material } from './materials';
 import { Choices, MenuContent, Tool } from './tools';
 
 const sliderStyles = ['Standard', 'Filled', 'Compact'] as const;
+
 export type SliderStyle = (typeof sliderStyles)[number];
+
 const layouts = {
   Standard: 'stacked',
   Filled: 'filled',
@@ -35,6 +37,7 @@ const palette = [
 ];
 
 type Property = Exclude<keyof Finish, 'color'>;
+
 const properties = {
   roughness: { label: 'Roughness', unit: '%' },
   metallic: { label: 'Metallic', unit: '%' },
@@ -77,6 +80,7 @@ export function Inspector({
   className?: string;
 }) {
   const edited = !identical(finish, material.finish);
+
   function section(key: string, keys: (keyof Finish)[]) {
     return {
       storageKey: `spark.materials.sections.${key}`,
@@ -90,6 +94,7 @@ export function Inspector({
         }),
     };
   }
+
   const field = (name: Property) => (
     <SliderField
       {...properties[name]}
@@ -106,6 +111,7 @@ export function Inspector({
       }
     />
   );
+
   return (
     <aside
       aria-label="Inspector"

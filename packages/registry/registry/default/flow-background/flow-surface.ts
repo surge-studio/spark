@@ -20,19 +20,24 @@ export function mountFlow(
     lastFrame = 0;
     previous = null;
   };
+
   const paint = (now: number) => {
     if (!renderer) {
       return;
     }
+
     frame = requestAnimationFrame(paint);
+
     if (lastFrame && now - lastFrame < 1000 / 60 - 1) {
       return;
     }
+
     lastFrame = now;
     sceneFrame++;
     renderer.draw(sceneFrame, previous ?? pointer, pointer);
     previous = pointer;
   };
+
   const schedule = () => {
     if (document.hidden || !visible || !renderer || motion.matches) {
       stop();
@@ -40,12 +45,14 @@ export function mountFlow(
       frame = requestAnimationFrame(paint);
     }
   };
+
   const release = () => {
     stop();
     renderer?.dispose();
     renderer = null;
     setReady(false);
   };
+
   const configure = () => {
     stop();
     renderer?.dispose();
@@ -54,31 +61,39 @@ export function mountFlow(
     setReady(Boolean(renderer));
     schedule();
   };
+
   const onLoss = (event: Event) => {
     event.preventDefault();
     release();
   };
+
   const onPointer = (event: PointerEvent) => {
     if (!event.isPrimary || motion.matches || !renderer) {
       return;
     }
+
     const rect = canvas.getBoundingClientRect();
+
     if (!rect.width || !rect.height) {
       return;
     }
+
     pointer = [
       (event.clientX - rect.left) / rect.width,
       1 - (event.clientY - rect.top) / rect.height,
     ];
   };
+
   const onEnter = (event: PointerEvent) => {
     onPointer(event);
     previous = pointer;
   };
+
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     schedule();
   });
+
   const resize = new ResizeObserver(() => {
     try {
       renderer?.resize();
@@ -98,6 +113,7 @@ export function mountFlow(
   surface.addEventListener('pointerenter', onEnter);
   surface.addEventListener('pointermove', onPointer);
   surface.addEventListener('pointerdown', onEnter);
+
   return () => {
     stop();
     observer.disconnect();

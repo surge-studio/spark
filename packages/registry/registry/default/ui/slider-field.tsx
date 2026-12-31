@@ -55,6 +55,7 @@ export interface SliderFieldProps {
 
 function decimals(n: number) {
   const [coefficient, exponent = '0'] = String(n).split('e');
+
   return (coefficient.split('.')[1]?.length ?? 0) - Number(exponent);
 }
 
@@ -62,9 +63,11 @@ function decimals(n: number) {
 function range(min: number, max: number, step: number) {
   const factor =
     10 ** Math.max(0, decimals(min), decimals(max), decimals(step));
+
   const start = Math.round(min * factor);
   const end = Math.round(max * factor);
   const stride = Math.round(step * factor);
+
   if (
     ![start, end, end - start, stride].every(Number.isSafeInteger) ||
     end <= start ||
@@ -74,25 +77,33 @@ function range(min: number, max: number, step: number) {
       'SliderField requires a finite increasing range and a positive step within safe decimal precision.'
     );
   }
+
   const count = Math.ceil((end - start) / stride);
+
   const at = (tick: number) =>
     Math.min(end, start + Math.max(0, tick) * stride) / factor;
+
   const tick = (value: number) => {
     if (value >= max) {
       return count;
     }
+
     if (value <= min || !Number.isFinite(value)) {
       return 0;
     }
+
     // Include the endpoint even when the last interval is shorter than a step.
     const nearest = Math.round(
       (value * factor - start) / stride + Number.EPSILON * count
     );
+
     return value >= (at(count - 1) + max) / 2 ? count : nearest;
   };
+
   // Keep both endpoints representable in the native range input.
   // The field handles snapping when the last interval is shorter than a step.
   const trackStep = (end - start) % stride === 0 ? step : 1 / factor;
+
   return {
     at,
     tick,
@@ -104,6 +115,7 @@ function range(min: number, max: number, step: number) {
 
 function parse(text: string) {
   const decimal = text.trim().replace(',', '.');
+
   return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/u.test(decimal) &&
     Number.isFinite(Number(decimal))
     ? Number(decimal)
@@ -142,10 +154,12 @@ export function SliderField({
   onValueCommit,
 }: SliderFieldProps) {
   const [localLocked, setLocked] = React.useState(defaultLocked ?? false);
+
   const lockable =
     locked !== undefined ||
     defaultLocked !== undefined ||
     onLockedChange !== undefined;
+
   const isLocked = locked ?? localLocked;
   const disabled = unavailable || isLocked;
   const filled = layout === 'filled';
@@ -153,22 +167,27 @@ export function SliderField({
   const bar = filled || compact;
   const autoId = React.useId();
   const inputId = id ?? autoId;
+
   const integerWidth = Math.max(
     String(Math.trunc(min)).length,
     String(Math.trunc(max)).length
   );
+
   const precision =
     digits ?? Math.max(0, decimals(step), decimals(min), decimals(max));
+
   if (!Number.isInteger(precision) || precision < 0 || precision > 20) {
     throw new RangeError(
       'SliderField precision must be an integer between 0 and 20.'
     );
   }
+
   const characters = Math.max(
     layout === 'inline' ? 3 : 5,
     String(max).length,
     integerWidth + (precision ? 1 + precision : 0)
   );
+
   const labelId = `${inputId}-label`;
   const { at, tick, count, trackStep, snap } = range(min, max, step);
   const [ownValue, setOwnValue] = React.useState(defaultValue ?? min);
@@ -176,10 +195,13 @@ export function SliderField({
   const origin = bipolar ? Math.min(max, Math.max(min, 0)) : min;
   const negative = current < origin;
   const percent = (n: number) => `${(100 * (n - min)) / (max - min)}%`;
+
   const points = new Set(
     snapPoints.filter((n) => n >= min && n <= max).map(snap)
   );
+
   const endpointId = `${inputId}-endpoints`;
+
   const describedBy =
     [description, (minLabel || maxLabel) && endpointId]
       .filter(Boolean)
@@ -189,28 +211,36 @@ export function SliderField({
     if (next === min || next === max) {
       return next;
     }
+
     let nearest = next;
     let distance = Math.max(0, snapThreshold);
+
     for (const point of points) {
       const gap = Math.abs(next - point);
+
       if (gap <= distance + Number.EPSILON * Math.max(1, Math.abs(next))) {
         distance = gap;
         nearest = point;
       }
     }
+
     return nearest;
   }
+
   const preset = resetValue === undefined ? undefined : snap(resetValue);
   const [draft, setDraft] = React.useState<{ initial: number; text: string }>();
   const text = draft?.initial === current && !disabled ? draft.text : undefined;
   const numberInput = React.useRef<HTMLInputElement>(null);
   const scrubbed = React.useRef(false);
   const [scrubbing, setScrubbing] = React.useState(false);
+
   const drag = useFieldDrag<Gesture>(disabled, ({ start, last }, cancelled) => {
     setScrubbing(false);
+
     if (start === last) {
       return;
     }
+
     if (cancelled) {
       preview(start);
     } else {
@@ -220,22 +250,28 @@ export function SliderField({
 
   function preview(next: number) {
     setDraft(undefined);
+
     if (value === undefined) {
       setOwnValue(next);
     }
+
     onValueChange?.(next);
   }
 
   function change(next: number) {
     setDraft(undefined);
     const gesture = drag.active.current?.data;
+
     if (disabled || next === (gesture?.last ?? current)) {
       return;
     }
+
     if (gesture) {
       gesture.last = next;
     }
+
     preview(next);
+
     if (!gesture) {
       onValueCommit?.(next);
     }
@@ -245,6 +281,7 @@ export function SliderField({
     if (!event.isPrimary || event.button !== 0 || drag.active.current) {
       return;
     }
+
     scrubbed.current = false;
     numberInput.current?.blur();
     const start = current;
@@ -257,22 +294,28 @@ export function SliderField({
 
   function scrubLabel(event: React.PointerEvent<HTMLLabelElement>) {
     const session = drag.active.current;
+
     if (session?.id !== event.pointerId || !session.data.origin) {
       return;
     }
+
     const { origin: pointerStart, start } = session.data;
     const delta = event.clientX - pointerStart.x;
+
     if (!scrubbed.current) {
       const threshold = event.pointerType === 'touch' ? 7 : 3;
+
       if (
         Math.abs(delta) < threshold ||
         Math.abs(delta) < Math.abs(event.clientY - pointerStart.y)
       ) {
         return;
       }
+
       scrubbed.current = true;
       setScrubbing(true);
     }
+
     const next = at(tick(start) + Math.round(delta));
     change(magnet(next));
   }
@@ -281,52 +324,65 @@ export function SliderField({
     if (event.nativeEvent.isComposing) {
       return;
     }
+
     const index = tick(parse(text ?? '') ?? current);
     const stride = event.shiftKey ? 10 : 1;
+
     switch (event.key) {
       case 'ArrowUp': {
         change(at(index + stride));
         break;
       }
+
       case 'ArrowDown': {
         change(at(index - stride));
         break;
       }
+
       case 'PageUp': {
         change(at(index + 10));
         break;
       }
+
       case 'PageDown': {
         change(at(index - 10));
         break;
       }
+
       case 'Home': {
         change(min);
         break;
       }
+
       case 'End': {
         change(max);
         break;
       }
+
       case 'Escape': {
         setDraft(undefined);
         break;
       }
+
       case 'Enter': {
         event.currentTarget.blur();
         break;
       }
+
       default: {
         return;
       }
     }
+
     event.preventDefault();
   }
 
   const display = (n: number) =>
     digits === undefined ? String(n) : n.toFixed(precision);
+
   const valueText = (n: number) => display(n) + unit;
   const accessibleValue = getAriaValueText?.(current) ?? valueText(current);
+
   const lock = lockable && (
     <button
       type="button"
@@ -339,6 +395,7 @@ export function SliderField({
         if (locked === undefined) {
           setLocked(!isLocked);
         }
+
         onLockedChange?.(!isLocked);
       }}
       className={cn(
@@ -353,6 +410,7 @@ export function SliderField({
       )}
     </button>
   );
+
   const reset = preset !== undefined && (
     <FieldReset
       label={label}
@@ -362,8 +420,10 @@ export function SliderField({
       className={cn(filled && 'self-end', layout === 'stacked' && 'self-start')}
     />
   );
+
   // Keep large ranges bounded. Every visible mark is a real selectable value.
   const tickStride = Math.ceil(count / 48);
+
   const stops = new Set(
     ticks
       ? Array.from({ length: Math.ceil(count / tickStride) - 1 }, (_, i) =>
@@ -371,14 +431,17 @@ export function SliderField({
         )
       : []
   );
+
   for (const point of points) {
     if (point > min && point < max) {
       stops.add(point);
     }
   }
+
   const marks = Array.from(stops, (stop, i) => {
     const inside =
       stop > Math.min(origin, current) && stop < Math.max(origin, current);
+
     return (
       <span
         aria-hidden="true"
@@ -404,6 +467,7 @@ export function SliderField({
       />
     );
   });
+
   // Nest the filled thumb in the padded track so its centre matches the fill.
   // Extend the hit area over the inset grip to preserve the grab offset.
   const thumb = (
@@ -421,6 +485,7 @@ export function SliderField({
       )}
     />
   );
+
   const track = (
     <Slider.Root
       data-slot="slider"
@@ -441,16 +506,21 @@ export function SliderField({
           !drag.active.current
         ) {
           details.cancel();
+
           return;
         }
+
         if (trackStep !== step && details.reason === 'keyboard') {
           const { key, shiftKey } = details.event;
+
           if (key !== 'Home' && key !== 'End') {
             const jump = shiftKey || key.startsWith('Page') ? 10 : 1;
             change(at(tick(current) + Math.sign(next - current) * jump));
+
             return;
           }
         }
+
         change(drag.active.current ? magnet(snap(next)) : snap(next));
       }}
     >
@@ -538,6 +608,7 @@ export function SliderField({
       </Slider.Control>
     </Slider.Root>
   );
+
   return (
     <div
       data-slot="slider-field"
@@ -599,6 +670,7 @@ export function SliderField({
               if (scrubbed.current && event.detail !== 0) {
                 event.preventDefault();
               }
+
               scrubbed.current = false;
             }}
             className={cn(

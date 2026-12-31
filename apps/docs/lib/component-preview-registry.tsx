@@ -15,37 +15,37 @@ interface ComponentPreviewRegistryEntry {
   readonly Preview: ComponentType;
 }
 
-const componentPreviewRegistry: Record<string, ComponentPreviewRegistryEntry> =
-  {
-    ...Object.fromEntries(
-      controlNames.map((name) => [
-        name,
-        { Preview: () => <ControlPreview name={name} /> },
-      ])
-    ),
-    ...Object.fromEntries(
-      foundationNames.map((name) => [
-        name,
-        { Preview: () => <FoundationPreview name={name} /> },
-      ])
-    ),
-    'flow-background': { Preview: FlowBackgroundPreview },
-    'pixel-loader': {
-      Preview: PixelLoaderPreview,
-    },
-    'surge-logo': {
-      Preview: SurgeLogoPreview,
-    },
-  };
+const componentPreviewRegistry = new Map<string, ComponentPreviewRegistryEntry>(
+  [
+    ['flow-background', { Preview: FlowBackgroundPreview }],
+    ['pixel-loader', { Preview: PixelLoaderPreview }],
+    ['surge-logo', { Preview: SurgeLogoPreview }],
+  ]
+);
+
+for (const name of controlNames) {
+  componentPreviewRegistry.set(name, {
+    Preview: () => <ControlPreview name={name} />,
+  });
+}
+
+for (const name of foundationNames) {
+  componentPreviewRegistry.set(name, {
+    Preview: () => <FoundationPreview name={name} />,
+  });
+}
 
 const assertComponentPreviewCoverage = () => {
   const componentSlugs = new Set(
     componentCatalog.map((component) => component.slug)
   );
-  const previewSlugs = Object.keys(componentPreviewRegistry);
+
+  const previewSlugs = [...componentPreviewRegistry.keys()];
+
   const missingPreviewSlugs = [...componentSlugs].filter(
-    (slug) => !componentPreviewRegistry[slug]
+    (slug) => !componentPreviewRegistry.has(slug)
   );
+
   const extraPreviewSlugs = previewSlugs.filter(
     (slug) => !componentSlugs.has(slug)
   );
@@ -70,7 +70,7 @@ const assertComponentPreviewCoverage = () => {
 assertComponentPreviewCoverage();
 
 export const getComponentPreviewBySlug = (slug: string) => {
-  const previewEntry = componentPreviewRegistry[slug];
+  const previewEntry = componentPreviewRegistry.get(slug);
 
   if (!previewEntry) {
     throw new Error(`Missing preview registry entry for "${slug}".`);

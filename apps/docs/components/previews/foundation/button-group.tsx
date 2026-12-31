@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 export default function ButtonGroupExample() {
   const [zoom, setZoom] = useState(100);
+
   return (
     <ButtonGroup aria-label="Preview zoom">
       <Button

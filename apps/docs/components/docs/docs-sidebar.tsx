@@ -27,46 +27,57 @@ const groups = [
 function GuideNavigation({ path }: { path: string }) {
   const [query, setQuery] = useState('');
   const list = useRef<HTMLDivElement>(null);
-  const results = groups
-    .map((group) => ({
-      title: group.title,
-      links: group.links.filter((item) =>
-        matchesSearch(query, item.title, group.title)
-      ),
-    }))
-    .filter((group) => group.links.length > 0);
+
+  const results = groups.flatMap(({ title, links }) => {
+    const matches = links.filter((item) =>
+      matchesSearch(query, item.title, title)
+    );
+
+    return matches.length ? [{ title, links: matches }] : [];
+  });
 
   useEffect(() => {
     const container = list.current;
+
     if (!container) {
       return;
     }
+
     // Scroll only the navigation. Page position belongs to the router.
     function revealCurrent() {
       if (!container) {
         return;
       }
+
       const link = container.querySelector<HTMLElement>(
         '[aria-current="page"]'
       );
+
       if (!link || query) {
         container.scrollTop = 0;
+
         return;
       }
+
       const item = link.getBoundingClientRect();
       const box = container.getBoundingClientRect();
+
       if (item.top < box.top || item.bottom > box.bottom) {
         const section = link.parentElement?.getBoundingClientRect();
+
         const top =
           section && item.bottom - section.top < box.height
             ? section.top
             : item.top - item.height;
+
         container.scrollTop += top - box.top;
       }
     }
+
     const observer = new ResizeObserver(revealCurrent);
     observer.observe(container);
     revealCurrent();
+
     return () => observer.disconnect();
   }, [path, query]);
 
@@ -89,6 +100,7 @@ function GuideNavigation({ path }: { path: string }) {
             if (event.key === 'Escape') {
               setQuery('');
             }
+
             if (
               event.key === 'Enter' &&
               !event.nativeEvent.isComposing &&
@@ -136,6 +148,7 @@ function GuideNavigation({ path }: { path: string }) {
 
 export function DocsSidebar() {
   const pathname = usePathname();
+
   return (
     <>
       <details

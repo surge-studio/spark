@@ -89,7 +89,13 @@ export function Choices<T extends string>({
   return (
     <DropdownMenuRadioGroup
       value={value}
-      onValueChange={(next) => onChoose(next as T)}
+      onValueChange={(next) => {
+        const option = options.find((item) => item === next);
+
+        if (option !== undefined) {
+          onChoose(option);
+        }
+      }}
     >
       {options.map((option) => (
         <DropdownMenuRadioItem closeOnClick key={option} value={option}>

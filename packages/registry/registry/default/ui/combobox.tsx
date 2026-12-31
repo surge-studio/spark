@@ -58,13 +58,17 @@ function useComboboxInputRef(ref: React.Ref<HTMLInputElement> | undefined) {
   React.useImperativeHandle(ref, () => inputRef.current!, []);
   React.useLayoutEffect(() => {
     const input = inputRef.current;
+
     if (!input || input.disabled || input.readOnly) {
       return;
     }
+
     const { value, defaultValue } = input;
+
     if (value === defaultValue) {
       return;
     }
+
     const {
       selectionStart: start,
       selectionEnd: end,
@@ -78,13 +82,16 @@ function useComboboxInputRef(ref: React.Ref<HTMLInputElement> | undefined) {
       if (inputRef.current !== input || input.value !== defaultValue) {
         return;
       }
+
       const focused = input.matches(':focus');
       // Use the native setter so React sees the edit on the input event.
       // WebKit's setRangeText would steal focus from a different field.
       Reflect.set(HTMLInputElement.prototype, 'value', value, input);
+
       if (focused && start !== null && end !== null) {
         input.setSelectionRange(start, end, direction ?? 'none');
       }
+
       // Base UI treats replacement text like autofill, without opening the list.
       input.dispatchEvent(
         new InputEvent('input', {
@@ -94,6 +101,7 @@ function useComboboxInputRef(ref: React.Ref<HTMLInputElement> | undefined) {
       );
     });
   }, []);
+
   return inputRef;
 }
 
@@ -114,6 +122,7 @@ function ComboboxInput({
   clearLabel?: string;
 }) {
   const inputRef = useComboboxInputRef(ref);
+
   return (
     <InputGroup className={cn('w-auto', className)}>
       <ComboboxPrimitive.Input
@@ -327,6 +336,7 @@ function ComboboxChipsInput({
   ...props
 }: ComboboxPrimitive.Input.Props) {
   const inputRef = useComboboxInputRef(ref);
+
   return (
     <ComboboxPrimitive.Input
       ref={inputRef}

@@ -20,6 +20,7 @@ interface Gesture {
 }
 
 const fraction = (n: number) => Math.max(0, Math.min(1, n));
+
 const thumb =
   'absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_1px_4px_#0009,inset_0_0_0_1px_#0003] outline-1 outline-black/40 sm:size-4.5';
 
@@ -39,6 +40,7 @@ function Channel({
 }) {
   const number = Math.round(value);
   const text = `${number}${max === 360 ? '°' : '%'}`;
+
   return (
     <span className="pointer-events-none">
       <input
@@ -86,28 +88,36 @@ export function ColorSpectrum({
 
   function move(event: PointerEvent) {
     const session = drag.active.current;
+
     if (session?.id !== event.pointerId) {
       return;
     }
+
     const { rect, part, start } = session.data;
     const x = fraction((event.clientX - rect.left) / rect.width);
     const y = fraction((event.clientY - rect.top) / rect.height);
+
     const next =
       part === 'hue'
         ? { ...start, hue: 360 * x }
         : { ...start, saturation: 100 * x, brightness: 100 * (1 - y) };
+
     session.data.last = next;
     onChange(next);
   }
 
   function beginDrag(event: PointerEvent, part: Gesture['part']) {
     const rect = event.currentTarget.getBoundingClientRect();
+
     if (drag.begin(event, { rect, part, start: value, last: value })) {
       event.preventDefault();
       event.currentTarget
         .querySelector('input')
         ?.focus({ preventScroll: true });
-      if (!(event.target as Element).hasAttribute('data-color-thumb')) {
+
+      if (
+        event.target !== event.currentTarget.querySelector('[data-color-thumb]')
+      ) {
         move(event);
       }
     }
@@ -117,13 +127,16 @@ export function ColorSpectrum({
     if (disabled || drag.active.current) {
       return;
     }
+
     onChange(next);
+
     if (toHex(value) !== toHex(next)) {
       onCommit(toHex(next));
     }
   }
 
   const hue = `hsl(${value.hue} 100% 50%)`;
+
   return (
     <div
       dir="ltr"

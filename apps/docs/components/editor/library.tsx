@@ -26,11 +26,14 @@ export const Swatch = memo(
     const ref = useRef<HTMLCanvasElement>(null);
     useEffect(() => {
       const el = ref.current;
+
       if (!el) {
         return;
       }
+
       return scheduleThumbnail(el, material, finish);
     }, [material, finish, size]);
+
     return (
       <canvas
         ref={ref}
@@ -70,15 +73,19 @@ export function Library({
 }: LibraryProps) {
   const [state, setState] = useState(initialPresetBrowserState);
   const grid = state.layout === 'grid';
+
   function select(id: string) {
     const next = materials.find((item) => item.id === id);
+
     if (next) {
       onSelect(next);
     }
   }
+
   const options = materials.map((item) => {
     const finish = getFinish(item.id);
     const edited = !identical(finish, item.finish);
+
     return {
       value: item.id,
       category: item.family,

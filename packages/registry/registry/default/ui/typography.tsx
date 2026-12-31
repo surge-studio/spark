@@ -48,6 +48,7 @@ function Typography({
   ...props
 }: TypographyProps) {
   const Tag = as ?? tags[variant ?? 'p'];
+
   return (
     <Tag
       data-slot="typography"

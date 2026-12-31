@@ -5,17 +5,23 @@ import { touchInput } from './touch';
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
+
 const number = (page: Page, name: string) =>
   page.getByRole('spinbutton', { name, exact: true });
+
 const label = (page: Page, name: string) =>
   page
     .getByRole('group', { name, exact: true })
     .locator('[data-slot="slider-label"]');
+
 const color = (page: Page) =>
   page.getByRole('textbox', { name: 'Base color', exact: true });
+
 const picker = (page: Page) => page.getByRole('dialog', { name: 'Base color' });
+
 const hex = (page: Page) =>
   picker(page).getByRole('textbox', { name: 'Hex color' });
+
 const open = (page: Page) => button(page, 'Choose Base color');
 const close = (page: Page) => button(page, 'Close color picker');
 
@@ -25,9 +31,11 @@ const center = (rect: { y: number; height: number }) =>
 async function bounds(element: Locator) {
   await element.scrollIntoViewIfNeeded();
   const rect = await element.boundingBox();
+
   if (!rect) {
     throw new Error('Control is missing');
   }
+
   return rect;
 }
 
@@ -93,9 +101,11 @@ test('Escape, lost pointer capture and returning to the start discard the label 
     node.addEventListener(
       'pointerdown',
       (event) => {
-        (node as HTMLElement).dataset.pointer = String(
-          (event as PointerEvent).pointerId
-        );
+        if (!(event instanceof PointerEvent)) {
+          throw new Error('Expected a pointerdown event on the label');
+        }
+
+        node.dataset.pointer = String(event.pointerId);
       },
       { once: true }
     )
@@ -103,7 +113,7 @@ test('Escape, lost pointer capture and returning to the start discard the label 
   await dragLabel(page, 'Roughness', -60);
   await expect(roughness).toHaveValue('0');
   await grip.evaluate((node) =>
-    node.releasePointerCapture(Number((node as HTMLElement).dataset.pointer))
+    node.releasePointerCapture(Number(node.dataset.pointer))
   );
   const rect = await bounds(grip);
   await page.mouse.move(rect.x + 17, rect.y + 10);
@@ -262,6 +272,7 @@ test('the picker follows the hex field and preserves a colour when resizing to a
     .poll(async () => {
       const box = await dialog.boundingBox();
       const row = await field.boundingBox();
+
       return Math.abs(box!.x + box!.width - row!.x - row!.width);
     })
     .toBeLessThan(1);
@@ -288,9 +299,11 @@ test('the open colour dialog exposes named channels without automated accessibil
   await open(page).click();
   await picker(page).getByText('RGB channels').click();
   await expect(picker(page).getByRole('slider')).toHaveCount(6);
+
   const result = await new AxeBuilder({ page })
     .include('[data-slot=color-picker]')
     .analyze();
+
   expect(result.violations).toEqual([]);
 });
 
@@ -338,34 +351,44 @@ test('inspector resets and chevrons stay aligned as controls change size and sta
   const resets = inspector.locator('[data-slot=field-reset]');
   const resetColor = button(page, 'Reset Base color to #38968B');
   const resetRoughness = button(page, 'Reset Roughness to 38%');
+
   const checkAlignment = async () => {
     await expect(resets).toHaveCount(7);
+
     const layout = await inspector.evaluate((panel) => {
       const actions = panel.querySelectorAll(
         '[data-slot=inspector-chevron], [aria-label="Reset all properties"], [data-slot=field-reset]'
       );
+
       const centers = Array.from(actions, (node) => {
         const { x, width } = node.getBoundingClientRect();
+
         return x + width / 2;
       });
+
       const fields = panel.querySelectorAll(
         '[data-slot=slider-field], [data-slot=color-field]'
       );
+
       const offsets = Array.from(fields, (field) => {
         const control = field.matches(
           '[data-layout=filled], [data-layout=compact]'
         )
           ? '[data-slot=slider-control]'
           : '[data-slot=slider-input], [data-slot=color-input]';
+
         const input = field.querySelector(control)!;
         const reset = field.querySelector('[data-slot=field-reset]')!;
+
         return Math.abs(
           input.getBoundingClientRect().y - reset.getBoundingClientRect().y
         );
       });
+
       const inputs = panel.querySelectorAll(
         '[data-slot=slider-input], [data-slot=color-input], [data-slot=field-reset], [data-layout=filled] [data-slot=slider-control], [data-layout=compact] [data-slot=slider-control]'
       );
+
       return {
         actionCount: actions.length,
         horizontal: Math.max(...centers) - Math.min(...centers),
@@ -378,6 +401,7 @@ test('inspector resets and chevrons stay aligned as controls change size and sta
         overflow: panel.scrollWidth - panel.clientWidth,
       };
     });
+
     expect(layout).toEqual({
       actionCount: 11,
       horizontal: 0,
@@ -386,6 +410,7 @@ test('inspector resets and chevrons stay aligned as controls change size and sta
       overflow: 0,
     });
   };
+
   await expect(resetColor).toBeDisabled();
   await expect(resetRoughness).toBeDisabled();
   await checkAlignment();
@@ -527,8 +552,10 @@ test.describe('touch input', () => {
     const inspector = page.getByRole('complementary', { name: 'Inspector' });
     const before = await inspector.evaluate((node) => node.scrollTop);
     await expect(grip).toHaveCSS('touch-action', 'pan-y');
+
     const moveFinger = (dx: number, dy: number) =>
       touch('touchMove', x + dx, y - dy);
+
     await touch('touchStart', x, y);
     await moveFinger(2, 16);
     await moveFinger(4, 38);
@@ -551,6 +578,7 @@ test.describe('touch input', () => {
       await open(page).tap();
       const control = picker(page).locator(`[data-slot="${slot}"]`);
       const { x, y, width, height } = await bounds(control);
+
       const begin = async () => {
         await touch('touchStart', x + width * 0.2, y + height / 2);
         await touch('touchMove', x + width * 0.4, y + height / 2);
@@ -564,6 +592,7 @@ test.describe('touch input', () => {
         ).toHaveValue(area ? '70' : '252');
         await expect(hex(page)).not.toHaveValue('#38968B');
       };
+
       await begin();
       await touch('touchCancel');
       await expect(hex(page)).toHaveValue('#38968B');
@@ -633,6 +662,7 @@ test.describe('touch input', () => {
     await open(page).tap();
     await panel.getByText('RGB channels').tap();
     await expect(number(page, 'Blue')).toHaveValue('139');
+
     async function checkFit() {
       const preview = await page.locator('.model').boundingBox();
       const rect = await panel.boundingBox();
@@ -649,6 +679,7 @@ test.describe('touch input', () => {
       expect(Math.abs(center(grip) - center(green))).toBeLessThan(1);
       expect(Math.abs(center(track) - center(green))).toBeLessThan(1);
     }
+
     await checkFit();
     await page.setViewportSize({ width: 320, height: 568 });
     await expect(panel.locator('[data-slot=color-area]')).toBeHidden();
@@ -658,6 +689,7 @@ test.describe('touch input', () => {
       .poll(async () => {
         const preview = await page.locator('.model').boundingBox();
         const sheet = await panel.boundingBox();
+
         return sheet!.x - (preview!.x + preview!.width);
       })
       .toBeGreaterThan(0);

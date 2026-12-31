@@ -12,9 +12,11 @@ test('the project directory links only live apps and returns to the existing edi
 }) => {
   const ids = Object.values(groups).flat();
   expect(ids.toSorted()).toEqual(Object.keys(projects).toSorted());
+
   for (const id of ids) {
     expect(new URL(projects[id].url).protocol).toBe('https:');
   }
+
   await page.goto('/editor');
   await page.getByRole('button', { name: 'Open editor', exact: true }).click();
   const roughness = page.getByRole('spinbutton', { name: 'Roughness' });
@@ -31,15 +33,21 @@ test('the project directory links only live apps and returns to the existing edi
   await expect(
     directory.locator('.project:not(a, button[aria-current])')
   ).toHaveCount(0);
+
   const links = await dialog.getByRole('link').evaluateAll((anchors) =>
-    anchors.map((node) => {
-      const link = node as HTMLAnchorElement;
+    anchors.map((link) => {
+      if (!(link instanceof HTMLAnchorElement)) {
+        throw new Error('Expected a native link for each external project');
+      }
+
       return [link.href, link.target, link.relList.contains('noopener')];
     })
   );
+
   const urls = ids
     .filter((key) => key !== 'spark')
     .map((key) => projects[key].url);
+
   expect(links).toEqual(
     [...urls, studio.url].map((url) => [url, '_blank', true])
   );
@@ -87,6 +95,7 @@ for (const [width, height] of [
     const dialog = page.getByRole('dialog', { name: 'Surge projects' });
     await expect(dialog).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
+
     const metrics = await dialog.getByRole('navigation').evaluate((nav) => ({
       x: nav.scrollWidth - nav.clientWidth,
       y: nav.scrollHeight - nav.clientHeight,
@@ -97,6 +106,7 @@ for (const [width, height] of [
         (link) => link.getBoundingClientRect().height
       ),
     }));
+
     expect(metrics.x).toBe(0);
     expect(metrics.y).toBe(0);
     expect(metrics.clipped).toBe(false);

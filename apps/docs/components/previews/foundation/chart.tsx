@@ -6,6 +6,7 @@ import {
   ChartTooltipContent,
 } from '@spark/registry/chart';
 import { Bar, BarChart, XAxis } from 'recharts';
+
 const frames = [
   { name: 'A', time: 24 },
   { name: 'B', time: 38 },
@@ -14,6 +15,7 @@ const frames = [
   { name: 'E', time: 34 },
   { name: 'F', time: 27 },
 ];
+
 const config = { time: { label: 'Render time (ms)', color: 'var(--primary)' } };
 
 export default function ChartExample() {

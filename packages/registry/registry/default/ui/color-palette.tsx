@@ -8,7 +8,10 @@ import { useStudioPreference } from './studio-preference';
 function validColors(value: unknown): value is string[] {
   return (
     Array.isArray(value) &&
-    value.every((color) => typeof color === 'string' && hex(color) === color)
+    value.every(
+      (color): color is string =>
+        typeof color === 'string' && hex(color) === color
+    )
   );
 }
 
@@ -18,7 +21,9 @@ function useRecents(limit: number, storageKey?: string) {
     [],
     validColors
   );
+
   const capacity = Math.max(0, Math.floor(limit));
+
   return {
     recent: colors.slice(0, capacity),
     remember(next: string) {
@@ -52,6 +57,7 @@ export function ColorPaletteProvider({
   storageKey,
 }: ColorPaletteProviderProps) {
   const recents = useRecents(recentLimit, storageKey);
+
   return (
     <Palette.Provider value={{ palette, ...recents }}>
       {children}
@@ -63,6 +69,7 @@ export function usePalette(limit?: number) {
   const group = useContext(Palette);
   const local = useRecents(limit ?? 0);
   const { recent, remember } = group ?? local;
+
   return {
     palette: group?.palette ?? [],
     recent: limit === undefined ? recent : recent.slice(0, Math.max(0, limit)),

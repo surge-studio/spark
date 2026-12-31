@@ -11,8 +11,11 @@ import { cn } from '@/lib/utils';
 import { Button } from './button';
 
 type CarouselApi = UseEmblaCarouselType[1];
+
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
+
 type CarouselOptions = UseCarouselParameters[0];
+
 type CarouselPlugin = UseCarouselParameters[1];
 
 interface CarouselProps {
@@ -60,6 +63,7 @@ function Carousel({
     },
     plugins
   );
+
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
   const [canScrollNext, setCanScrollNext] = React.useState(false);
 
@@ -67,6 +71,7 @@ function Carousel({
     if (!instance) {
       return;
     }
+
     setCanScrollPrev(instance.canScrollPrev());
     setCanScrollNext(instance.canScrollNext());
   }, []);
@@ -81,6 +86,10 @@ function Carousel({
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
+
+    const TargetElement =
+      event.currentTarget.ownerDocument.defaultView?.Element ?? Element;
+
     // Leave arrow keys to embedded controls and text selection.
     if (
       event.defaultPrevented ||
@@ -88,18 +97,22 @@ function Carousel({
       event.metaKey ||
       event.ctrlKey ||
       event.shiftKey ||
-      (event.target as Element).closest(
+      !(event.target instanceof TargetElement) ||
+      event.target.closest(
         'input, textarea, select, [contenteditable], [role="slider"], [role="spinbutton"]'
       )
     ) {
       return;
     }
+
     const vertical = orientation === 'vertical';
     const previousKey = vertical ? 'ArrowUp' : 'ArrowLeft';
     const nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
+
     if (event.key === previousKey || event.key === nextKey) {
       event.preventDefault();
       const reverse = !vertical && opts?.direction === 'rtl';
+
       if ((event.key === previousKey) !== reverse) {
         scrollPrev();
       } else {
@@ -112,6 +125,7 @@ function Carousel({
     if (!api || !setApi) {
       return;
     }
+
     setApi(api);
   }, [api, setApi]);
 
@@ -119,6 +133,7 @@ function Carousel({
     if (!api) {
       return;
     }
+
     onSelect(api);
     api.on('reInit', onSelect);
     api.on('select', onSelect);

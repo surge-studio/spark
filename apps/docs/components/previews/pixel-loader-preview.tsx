@@ -24,11 +24,11 @@ export function PixelLoaderPreview() {
   const [bloom, setBloom] = useState(false);
 
   const updateVariant = ([nextVariant]: string[]) => {
-    if (!nextVariant) {
-      return;
-    }
+    const next = variants.find((item) => item === nextVariant);
 
-    setVariant(nextVariant as PixelLoaderVariant);
+    if (next) {
+      setVariant(next);
+    }
   };
 
   return (

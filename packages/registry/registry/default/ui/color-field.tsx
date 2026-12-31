@@ -19,6 +19,7 @@ export {
   ColorPaletteProvider,
   type ColorPaletteProviderProps,
 } from './color-palette';
+
 export type { ColorSampler } from './eye-dropper';
 
 export interface ColorFieldProps {
@@ -48,6 +49,7 @@ const compact = globalThis.matchMedia?.(
 
 function subscribe(listener: () => void) {
   compact?.addEventListener('change', listener);
+
   return () => compact?.removeEventListener('change', listener);
 }
 
@@ -64,8 +66,10 @@ function HexInput({
   'aria-label'?: string;
 }) {
   const [draft, setDraft] = useState<{ start: string; text: string }>();
+
   const text =
     draft?.start === color && !props.disabled ? draft.text : undefined;
+
   return (
     <input
       {...props}
@@ -81,10 +85,12 @@ function HexInput({
         if (event.nativeEvent.isComposing) {
           return;
         }
+
         if (event.key === 'Enter') {
           event.preventDefault();
           event.currentTarget.blur();
         }
+
         if (event.key === 'Escape' && text !== undefined) {
           event.preventDefault();
           setDraft(undefined);
@@ -93,6 +99,7 @@ function HexInput({
       onBlur={() => {
         setDraft(undefined);
         const next = text === undefined ? undefined : hex(text);
+
         if (next && next !== color) {
           onAccept(next);
         }
@@ -131,21 +138,26 @@ export function ColorField({
   const color = hex(value ?? own) ?? '#000000';
   const preset = resetValue && hex(resetValue);
   const [open, setOpen] = useState(false);
+
   const sheet = useSyncExternalStore(
     subscribe,
     () => compact?.matches ?? false,
     () => false
   );
+
   // Preserve the exact point when multiple positions encode the same hex.
   // External updates (undo, presets) always take precedence.
   const [selection, setSelection] = useState(() => toHsb(color));
+
   const point =
     toHex(selection) === color ? selection : toHsb(color, selection);
+
   const swatches = [
     ...new Set(
       (palette ?? sharedPalette).map(hex).filter((item) => item !== undefined)
     ),
   ];
+
   const showRecent = recent.length > 0 && (viewRecent || swatches.length === 0);
   const visible = showRecent ? recent : swatches;
   const rgb = channels(color);
@@ -159,14 +171,19 @@ export function ColorField({
     if (disabled) {
       return;
     }
+
     setSelection(position ?? toHsb(next, point));
+
     if (next === color) {
       return;
     }
+
     if (value === undefined) {
       setOwn(next);
     }
+
     onValueChange?.(next);
+
     if (commit) {
       commitColor(next);
     }
@@ -177,6 +194,7 @@ export function ColorField({
   const Trigger = sheet ? Dialog.Trigger : Popover.Trigger;
   const Close = sheet ? Dialog.Close : Popover.Close;
   const Title = sheet ? Dialog.Title : 'h2';
+
   const entry = (
     <div
       ref={anchorRef}
@@ -223,6 +241,7 @@ export function ColorField({
       )}
     </div>
   );
+
   const content = (
     <>
       <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:landscape:-mx-1.5 max-sm:landscape:gap-1">
@@ -326,6 +345,7 @@ export function ColorField({
               rgbHex(
                 rgb.map((channelValue, i) => (i === index ? n : channelValue))
               );
+
             return (
               <SliderField
                 key={channel}
@@ -350,12 +370,15 @@ export function ColorField({
     initialFocus: popupRef,
     'data-slot': 'color-picker',
   };
+
   const shared =
     'bg-popover text-popover-foreground border-border @container/picker z-50 flex flex-col gap-3 overflow-y-auto overscroll-contain border px-5 pt-4 shadow-xl outline-none sm:px-4 sm:pt-3';
+
   // Re-enabling a field should never reopen a dismissed picker.
   if (disabled && open) {
     setOpen(false);
   }
+
   const root = {
     open,
     onOpenChange(
@@ -363,6 +386,7 @@ export function ColorField({
       details: Dialog.Root.ChangeEventDetails | Popover.Root.ChangeEventDetails
     ) {
       const target = details.event.target;
+
       if (
         !next &&
         details.reason === 'escape-key' &&
@@ -370,11 +394,14 @@ export function ColorField({
         target.hasAttribute('data-field-draft')
       ) {
         details.cancel();
+
         return;
       }
+
       setOpen(next);
     },
   };
+
   const presentation = sheet ? 'sheet' : 'popover';
 
   return (

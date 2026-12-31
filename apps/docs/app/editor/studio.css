@@ -122,13 +122,13 @@
 }
 @media (max-width: 63.99rem) {
   .model {
-    width: calc(min(76cqw, 65cqh)*var(--zoom));
+    width: calc(min(76cqw, 65cqh) * var(--zoom));
   }
   .model.tile {
-    width: calc(min(70cqw, 58cqh)*var(--zoom));
+    width: calc(min(70cqw, 58cqh) * var(--zoom));
   }
   .ground {
-    top: calc(50% + min(30cqw, 25cqh)*var(--zoom));
+    top: calc(50% + min(30cqw, 25cqh) * var(--zoom));
   }
 }
 

@@ -67,6 +67,7 @@ function Item({
   ...props
 }: useRender.ComponentProps<'div'> & VariantProps<typeof itemVariants>) {
   const classes = cn(itemVariants({ variant, size, className }));
+
   return useRender({
     defaultTagName: 'div',
     props: mergeProps<'div'>(

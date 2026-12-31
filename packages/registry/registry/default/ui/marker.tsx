@@ -28,6 +28,7 @@ function Marker({
   ...props
 }: useRender.ComponentProps<'div'> & VariantProps<typeof markerVariants>) {
   const classes = cn(markerVariants({ variant, className }));
+
   return useRender({
     defaultTagName: 'div',
     props: mergeProps<'div'>(

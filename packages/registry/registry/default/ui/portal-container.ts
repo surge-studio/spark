@@ -9,5 +9,6 @@ export const PortalContainerContext = createContext<PortalContainer>(undefined);
 
 export function usePortalContainer(container?: PortalContainer) {
   const inherited = useContext(PortalContainerContext);
+
   return container === undefined ? inherited : container;
 }

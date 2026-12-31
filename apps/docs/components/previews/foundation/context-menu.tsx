@@ -10,6 +10,7 @@ import { useState } from 'react';
 
 export default function ContextMenuExample() {
   const [locked, setLocked] = useState(false);
+
   return (
     <ContextMenu>
       <ContextMenuTrigger

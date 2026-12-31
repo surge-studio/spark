@@ -12,6 +12,7 @@ async function rgb(element: Locator) {
     const context = canvas.getContext('2d')!;
     context.fillStyle = getComputedStyle(node).backgroundColor;
     context.fillRect(0, 0, 1, 1);
+
     return [...context.getImageData(0, 0, 1, 1).data];
   });
 }
@@ -26,8 +27,10 @@ test('the neutral workspace honours scoped shadcn tokens without changing the ar
     .getByRole('button', { name: 'Open editor', exact: true })
     .press('Enter');
   const preview = page.locator('[data-slot=preview-after] canvas');
+
   const pixels = () =>
     preview.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+
   await expect
     .poll(() => preview.evaluate((canvas: HTMLCanvasElement) => canvas.width))
     .toBeGreaterThan(300);
@@ -54,6 +57,7 @@ test('the neutral workspace honours scoped shadcn tokens without changing the ar
     }
   `,
   });
+
   const exportButton = page.getByRole('button', { name: 'Export' });
   await expect(exportButton).toHaveCSS(
     'background-color',
@@ -73,6 +77,7 @@ test('the neutral workspace honours scoped shadcn tokens without changing the ar
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
   };
+
   await checkPanel(swatch, page.getByRole('dialog', { name: 'Base color' }));
   await checkPanel(exportButton, page.getByRole('menu'));
   await checkPanel(

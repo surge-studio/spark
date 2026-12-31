@@ -65,6 +65,7 @@ export function isFoundationName(name: string): name is FoundationName {
 
 export function FoundationPreview({ name }: { name: FoundationName }) {
   const Example = examples[name];
+
   return (
     <div
       data-preview={name}

@@ -7,12 +7,16 @@ import { touchInput } from './touch';
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
+
 const field = (page: Page, name: string) =>
   page.getByRole('spinbutton', { name, exact: true });
+
 const slider = (page: Page, name: string) =>
   page.getByRole('slider', { name, exact: true });
+
 const radio = (page: Page, name: string) =>
   page.getByRole('radio', { name, exact: true });
+
 const preview = (page: Page) =>
   page.locator('[data-slot=preview-after] canvas');
 
@@ -22,9 +26,11 @@ async function pixels(canvas: Locator) {
     const ctx = element.getContext('2d')!;
     const image = ctx.getImageData(0, 0, width, height).data;
     let sum = 0;
+
     for (let i = 0; i < image.length; i += 97) {
       sum = (sum * 33 + image[i]) >>> 0;
     }
+
     return sum;
   });
 }
@@ -37,9 +43,11 @@ async function ready(page: Page) {
 
 async function bounds(locator: Locator) {
   const box = await locator.boundingBox();
+
   if (!box) {
     throw new Error('Expected a visible control');
   }
+
   return box;
 }
 
@@ -61,9 +69,11 @@ test('material changes live during a drag and a single undo restores the rendere
   await expect(image).toHaveAccessibleName('Cobalt knot preview');
   await expect.poll(() => pixels(image)).not.toBe(previous);
   const first = await pixels(image);
+
   const track = page
     .getByRole('group', { name: 'Roughness', exact: true })
     .locator('[data-slot=slider-track]');
+
   const { x, y, width, height } = await bounds(track);
   const line = y + height / 2;
   await page.mouse.move(x + width * 0.17, line);
@@ -84,9 +94,11 @@ test('material changes live during a drag and a single undo restores the rendere
   const divider = slider(page, 'Comparison divider');
   await expect(divider).toBeVisible();
   const split = await bounds(divider);
+
   const stage = await bounds(
     page.getByRole('region', { name: 'Material preview' })
   );
+
   await page.mouse.move(split.x + split.width / 2, split.y + split.height / 2);
   await page.mouse.down();
   await page.mouse.move(
@@ -211,9 +223,11 @@ test('shape, orbit, zoom, focus and both local exports work', async ({
   await button(page, 'Preview shape, Knot').click();
   await page.getByRole('menuitemradio', { name: 'Sphere' }).click();
   await expect(page.getByRole('menu')).toBeHidden();
+
   const orbit = page.getByRole('group', {
     name: 'Rotate preview with arrow keys or drag',
   });
+
   const first = await pixels(preview(page));
   await orbit.press('ArrowLeft');
   await expect.poll(() => pixels(preview(page))).not.toBe(first);
@@ -228,18 +242,23 @@ test('shape, orbit, zoom, focus and both local exports work', async ({
   await expect(button(page, 'Reset zoom, 100%')).toBeVisible();
   await expect.poll(() => pixels(preview(page))).toBe(first);
   await enter(field(page, 'Roughness'), '62');
+
   async function exportFile(name: string) {
     await button(page, 'Export').click();
     const pending = page.waitForEvent('download');
     await page.getByRole('menuitem', { name }).click();
     const file = await pending;
+
     return readFile(await file.path());
   }
+
   const json = await exportFile('Settings JSON');
-  expect(JSON.parse(json.toString())).toMatchObject({
+  const settings = JSON.parse(json.toString());
+  expect(settings).toHaveProperty('view.shape', 'Sphere');
+  expect(settings).toMatchObject({
     preset: 'patina',
     finish: { roughness: 62 },
-    view: { shape: 'Sphere', zoom: 100 },
+    view: { zoom: 100 },
   });
   const png = await exportFile('Preview PNG');
   expect(png.toString('ascii', 1, 4)).toBe('PNG');
@@ -251,17 +270,26 @@ test('vertical orbit follows the pointer and arrow keys without changing horizon
   page,
 }) => {
   await ready(page);
+
   const orbit = page.getByRole('group', {
     name: 'Rotate preview with arrow keys or drag',
   });
+
   const { x, y, width, height } = await bounds(orbit);
+
   const view = async () => {
     await button(page, 'Export').click();
     const pending = page.waitForEvent('download');
     await page.getByRole('menuitem', { name: 'Settings JSON' }).click();
     const json = await readFile(await (await pending).path(), 'utf8');
-    return JSON.parse(json).view as { pitch: number; yaw: number };
+
+    const { pitch, yaw } = JSON.parse(json).view;
+    expect(Number.isFinite(pitch)).toBe(true);
+    expect(Number.isFinite(yaw)).toBe(true);
+
+    return { pitch, yaw };
   };
+
   const start = await view();
   await page.mouse.move(x + width / 2, y + height / 2);
   await page.mouse.down();
@@ -332,6 +360,7 @@ test('closing a menu or dialog preserves Compare and the underlying edit history
   await enter(field(page, 'Roughness'), '61');
   const compare = button(page, 'Compare');
   await compare.click();
+
   async function dismissOverlay(name: string) {
     const trigger = button(page, name);
     await trigger.click();
@@ -342,6 +371,7 @@ test('closing a menu or dialog preserves Compare and the underlying edit history
     await expect(compare).toHaveAttribute('aria-pressed', 'true');
     await expect(field(page, 'Roughness')).toHaveValue('61');
   }
+
   await dismissOverlay('Surge projects');
   await dismissOverlay('Shortcuts');
   await page.keyboard.press('Escape');
@@ -369,13 +399,17 @@ test('dialogs use the editor theme when the host is light and restore focus on d
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
   await expect(dialog).toBeVisible();
+
   const foreground = await page
     .locator('.studio-theme > header')
     .evaluate((el) => getComputedStyle(el).color);
+
   await expect(dialog.getByRole('heading')).toHaveCSS('color', foreground);
+
   const scan = await new AxeBuilder({ page })
     .include('[role=dialog]')
     .analyze();
+
   expect(scan.violations).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
@@ -396,6 +430,7 @@ test('a touch gesture commits once and cancellation restores the starting value'
     hasTouch: true,
     viewport: { width: 390, height: 844 },
   });
+
   try {
     const page = await context.newPage();
     await ready(page);
@@ -403,11 +438,13 @@ test('a touch gesture commits once and cancellation restores the starting value'
     const roughness = field(page, 'Roughness');
     const control = slider(page, 'Roughness');
     const box = await bounds(control);
+
     const track = await bounds(
       page
         .getByRole('group', { name: 'Roughness', exact: true })
         .locator('[data-slot=slider-track]')
     );
+
     const y = box.y + box.height / 2;
     const start = box.x + box.width / 2;
     await touch('touchStart', start, y);

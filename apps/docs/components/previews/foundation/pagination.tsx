@@ -10,6 +10,7 @@ import { useState } from 'react';
 
 export default function PaginationExample() {
   const [current, setCurrent] = useState(1);
+
   return (
     <Pagination aria-label="Preview pages">
       <PaginationContent>

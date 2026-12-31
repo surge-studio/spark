@@ -14,6 +14,7 @@ import { useState } from 'react';
 
 export default function QuestionnaireExample() {
   const [answer, setAnswer] = useState('');
+
   if (answer) {
     return (
       <div className="grid justify-items-center gap-3 text-sm">
@@ -28,6 +29,7 @@ export default function QuestionnaireExample() {
       </div>
     );
   }
+
   return (
     <Questionnaire
       className="max-w-72 gap-3"

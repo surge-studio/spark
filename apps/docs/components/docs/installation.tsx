@@ -21,15 +21,20 @@ function example(
   if (source) {
     return exampleSource(source, packaged);
   }
+
   const from = packaged ? '@surge-studio/spark' : component.importPath;
   const code = component.usage?.code ?? '';
+
   if (code.includes(component.importPath)) {
     return code.replace(component.importPath, from);
   }
+
   const tags = Array.from(code.matchAll(/<[A-Z]\w*/gu), (match) =>
     match[0].slice(1)
   );
+
   const names = [...new Set(tags)].join(', ');
+
   return `import { ${names} } from '${from}';\n\n${code}`;
 }
 
@@ -64,6 +69,7 @@ export function Installation({
     Boolean(source) &&
     component.categories.includes('studio') &&
     packageVersion.startsWith('1.1.');
+
   return (
     <Tabs defaultValue="registry">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -85,6 +91,7 @@ export function Installation({
       </div>
       {['registry', 'package'].map((method) => {
         const packaged = method === 'package';
+
         return (
           <TabsContent key={method} value={method} className="mt-4 space-y-10">
             {packaged && upcoming ? (
