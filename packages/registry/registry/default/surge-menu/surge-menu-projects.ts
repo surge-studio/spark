@@ -7,60 +7,112 @@ export const studio = {
 interface Project {
   name: string;
   summary: string;
+  showSummary?: boolean;
   icon: string;
   url: `https://${string}`;
 }
 
-// List only launched products. A reachable preview URL does not count as a launch.
+// Use canonical destinations here so every host shares the same directory.
 export const projects = {
-  temploid: {
-    name: 'Temploid',
-    summary: 'Solo & party games',
-    icon: 'Gamepad2',
-    url: 'https://temploid.com/',
-  },
-  assets: {
-    name: 'Free Game Assets',
-    summary: 'Art, audio and game tools',
-    icon: 'Box',
-    url: 'https://www.freegameassets.com/',
-  },
-  spark: {
-    name: 'Spark',
-    summary: 'UI for creative tools',
-    icon: 'Zap',
-    url: 'https://spark.surge.studio/',
-  },
-  ev: {
-    name: 'EV Native',
-    summary: 'Compare EVs',
-    icon: 'Car',
-    url: 'https://www.evnative.com/',
-  },
-  radio: {
-    name: 'Radio',
-    summary: 'Live radio stations',
-    icon: 'AudioLines',
-    url: 'https://radio.surge.studio/',
-  },
-  jellybeans: {
-    name: 'Jellybeans',
-    summary: 'Design 3D characters',
-    icon: 'Smile',
-    url: 'https://jellybeans.surge.studio/',
-  },
   skies: {
     name: 'Skies',
     summary: 'Clouds, weather and light',
     icon: 'Cloud',
     url: 'https://skies.surge.studio/',
   },
+  water: {
+    name: 'Water',
+    summary: 'Oceans and waterfalls',
+    icon: 'Waves',
+    url: 'https://water.surge.studio/',
+  },
+  trees: {
+    name: 'Trees',
+    summary: 'Seasonal forests',
+    icon: 'Trees',
+    url: 'https://trees.surge.studio/',
+  },
+  grass: {
+    name: 'Grass',
+    summary: 'Windblown meadows',
+    icon: 'Sprout',
+    url: 'https://grass.surge.studio/',
+  },
+  rocks: {
+    name: 'Rocks',
+    summary: 'Stones and boulders',
+    icon: 'Mountain',
+    url: 'https://rocks.surge.studio/',
+  },
+  textures: {
+    name: 'Textures',
+    summary: 'Tileable PBR materials',
+    icon: 'Layers',
+    url: 'https://textures.surge.studio/',
+  },
+  jellybeans: {
+    name: 'Jellybeans',
+    summary: 'Playful 3D characters',
+    icon: 'Smile',
+    url: 'https://jellybeans.surge.studio/',
+  },
+  weapons: {
+    name: 'Weapons',
+    summary: 'Swords, axes and maces',
+    icon: 'Swords',
+    url: 'https://weapons.surge.studio/',
+  },
+  buildings: {
+    name: 'Buildings',
+    summary: 'Architecture and interiors',
+    icon: 'Building2',
+    url: 'https://buildings.surge.studio/',
+  },
+  spark: {
+    name: 'Spark',
+    summary: 'UI for creative tools',
+    showSummary: true,
+    icon: 'Zap',
+    url: 'https://spark.surge.studio/',
+  },
+  assets: {
+    name: 'Free Game Assets',
+    summary: 'Art, audio and tools',
+    showSummary: true,
+    icon: 'Box',
+    url: 'https://www.freegameassets.com/',
+  },
+  temploid: {
+    name: 'Temploid',
+    summary: 'Solo & party games',
+    showSummary: true,
+    icon: 'Gamepad2',
+    url: 'https://temploid.com/',
+  },
+  ev: {
+    name: 'EV Native',
+    summary: 'Compare EVs',
+    showSummary: true,
+    icon: 'Car',
+    url: 'https://www.evnative.com/',
+  },
 } as const satisfies Record<string, Project>;
 
-export type ProjectId = keyof typeof projects | typeof studio.id;
+// Existing Radio hosts can still pass their ID without adding a directory link.
+export type ProjectId = keyof typeof projects | typeof studio.id | 'radio';
 
 export const groups = {
-  Create: ['jellybeans', 'skies'],
-  Resources: ['spark', 'assets'],
-  Explore: ['temploid', 'ev', 'radio'],
+  Play: ['temploid'],
+  Create: [
+    'skies',
+    'water',
+    'trees',
+    'grass',
+    'rocks',
+    'textures',
+    'weapons',
+    'buildings',
+    'jellybeans',
+  ],
+  Discover: ['assets', 'spark', 'ev'],
 } as const satisfies Record<string, readonly (keyof typeof projects)[]>;

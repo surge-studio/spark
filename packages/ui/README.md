@@ -75,9 +75,19 @@ npx shadcn@latest add https://spark.surge.studio/r/slider-field.json
 
 Spark’s Tailwind import registers its sources without changing your palette. Use the same shadcn CSS variables as your app. For example, set `--primary`, `--primary-foreground` and `--ring` in `:root`, `.dark` or on a workspace class. Give floating panels the same class using `className` on the content, `popoverClassName` on ColorField or `panelClassName` on SurgeMenu.
 
-Use `<SurgeMenu current="spark" />` for the default nine-dot switcher. The directory contains published projects only. Omit `current` when your tool is not listed. Place the project's own home link beside it. Set `trigger="symbol"` for the original Surge symbol or `trigger="wordmark"` for the full studio name.
+Use `<SurgeMenu />` for a 24 px dot grid in a 40 × 40 px button. Browse Play, Create and Discover with the arrow keys or Tab. Place the project’s home link beside it. SurgeMenu recognises the current project by its exact hostname. Pass a project ID such as `current="weapons"` to override the match or support a preview URL. Choosing the current project keeps the open edit. Other links open in new tabs.
 
-For an existing DOM button, import `createSurgeMenu` from `@surge-studio/spark/surge-menu-controller` and call `destroy()` on the returned controller during teardown. This subpath has no React runtime imports.
+Pass your own logo or text as children to replace the grid. SurgeMenu supplies the button. Keep links and other controls outside it.
+
+```tsx
+import { SurgeLogo, SurgeMenu } from '@surge-studio/spark';
+
+<SurgeMenu label="Surge projects">
+  <SurgeLogo variant="symbol" className="w-5" />
+</SurgeMenu>;
+```
+
+For a DOM button, leave it empty for the grid or keep your own content inside. Import `createSurgeMenu` from `@surge-studio/spark/surge-menu-controller` and call `destroy()` on the returned controller during teardown. This subpath has no React runtime imports.
 
 ## Licence
 

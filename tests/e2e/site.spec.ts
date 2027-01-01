@@ -258,7 +258,7 @@ test('phone installation examples leave space for copying without horizontal scr
         })
       );
 
-    expect(results).toEqual([true, true, true]);
+    expect(results).toEqual([true, true, true, true]);
 
     const pkg = panel
       .locator('code span')

@@ -17,7 +17,14 @@ import { pathToFileURL } from 'node:url';
 
 import { chromium, expect } from '@playwright/test';
 
-import { exampleSource } from '../../packages/content/src/example-source.ts';
+import {
+  exampleSource,
+  menuLogoExample,
+} from '../../packages/content/src/example-source.ts';
+import {
+  groups,
+  projects,
+} from '../../packages/registry/registry/default/surge-menu/surge-menu-projects.ts';
 
 const workspace = resolve(import.meta.dirname, '../..');
 const license = readFileSync(join(workspace, 'LICENSE'), 'utf8').trim();
@@ -117,7 +124,11 @@ function addGuideExamples(dir, kind) {
     writeFileSync(join(destination, filename), source);
   }
 
-  console.log(`Checking ${filenames.length} copyable examples in ${kind}.`);
+  writeFileSync(
+    join(destination, 'surge-menu.tsx'),
+    menuLogoExample(kind === 'npm')
+  );
+  console.log(`Checking ${filenames.length + 1} copyable examples in ${kind}.`);
 }
 
 function verifyTreeShaking(dir) {
@@ -506,26 +517,42 @@ async function verifyMenu(browser, kind) {
   const dir = join(root, kind);
   const { buildSync } = createRequire(join(dir, 'package.json'))('esbuild');
 
-  const entry =
-    kind === 'npm'
-      ? '@surge-studio/spark/surge-menu'
-      : './components/surge-menu';
+  const from = kind === 'npm' ? '@surge-studio/spark' : './components';
 
   const { outputFiles } = buildSync({
     stdin: {
       contents: `
         import { createRoot } from 'react-dom/client';
-        import { SurgeMenu, createSurgeMenu } from '${entry}';
-        createSurgeMenu(document.querySelector('#plain'), { current: 'jellybeans' });
-        createSurgeMenu(document.querySelector('#symbol'), { trigger: 'symbol' });
+        import { StrictMode, useState } from 'react';
+        import { SurgeLogo } from '${from}/surge-logo';
+        import { SurgeMenu, createSurgeMenu } from '${from}/surge-menu';
+        const plain = createSurgeMenu(document.querySelector('#plain'), { current: 'jellybeans' });
+        const original = createSurgeMenu(document.querySelector('#original'));
+        document.querySelector('#destroy').onclick = () => {
+          plain.destroy();
+          original.destroy();
+        };
+        function Brand({ step }) {
+          if (step === 0) return null;
+          return step === 1 ? <SurgeLogo variant="symbol" /> : <strong>More from Surge</strong>;
+        }
+        function CustomMenu() {
+          const [step, setStep] = useState(0);
+          return (
+            <>
+              <button onClick={() => setStep(step + 1)}>Change content</button>
+              <SurgeMenu current="spark" className="custom"><Brand step={step} /></SurgeMenu>
+            </>
+          );
+        }
         createRoot(document.querySelector('main')).render(
-          <>
+          <StrictMode>
             <SurgeMenu current="surge" />
-            <SurgeMenu trigger="symbol" label="Original" />
-            <SurgeMenu current="spark" render={<button className="custom" />}>
-              More from Surge
+            <SurgeMenu label="Show projects">
+              <SurgeLogo variant="symbol" className="w-5" />
             </SurgeMenu>
-          </>
+            <CustomMenu />
+          </StrictMode>
         );
       `,
       resolveDir: dir,
@@ -539,42 +566,56 @@ async function verifyMenu(browser, kind) {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
 
   try {
-    await page.setContent(
-      '<main></main><button id="plain"></button><button id="symbol"></button>'
+    // Exercise host detection without making a request to a launch domain.
+    await page.route('https://weapons.surge.studio/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<main></main><button id="plain"></button>
+          <footer style="position:fixed;bottom:8px">
+            <button id="original"><span>Studio projects</span></button>
+            <button id="destroy">Detach</button>
+          </footer>`,
+      })
     );
+    await page.goto('https://weapons.surge.studio/editor');
     await page.addScriptTag({ content: outputFiles[0].text });
-    await expect(
-      page.getByRole('button', { name: 'Original' }).locator('.symbol')
-    ).toBeVisible();
-    const named = page.getByRole('button', { name: 'Surge projects' });
-    await expect(named).toHaveCount(3);
-    await expect(named.locator('svg.symbol')).toBeVisible();
-    const triggers = named.filter({ has: page.locator('svg.lucide-grip') });
+    const logo = page.getByRole('button', { name: 'Show projects' });
+    await expect(logo.locator('svg')).toHaveAttribute(
+      'viewBox',
+      '0 0 93.2 116.6'
+    );
+    const original = page.getByRole('button', { name: 'Studio projects' });
+    await expect(original.locator('span')).toHaveText('Studio projects');
+    await expect(original.locator('svg')).toHaveCount(0);
+
+    const triggers = page
+      .getByRole('button', {
+        name: 'Surge projects',
+        exact: true,
+      })
+      .filter({ has: page.locator('svg.lucide-grip') });
+
     await expect(triggers).toHaveCount(2);
+    await expect(triggers.first()).toHaveCSS('width', '40px');
+    await expect(triggers.first()).toHaveCSS('height', '40px');
 
     async function checkTrigger(trigger, current) {
-      await expect(trigger.locator('[data-surge-trigger] circle')).toHaveCount(
-        9
-      );
-      await expect(trigger.locator('[data-surge-caret]')).toHaveCount(0);
+      const grid = trigger.locator('svg');
+      await expect(grid.locator('circle')).toHaveCount(9);
+      await expect(grid).toHaveCSS('width', '24px');
+      await expect(grid).toHaveCSS('height', '24px');
       await trigger.click();
       const menu = page.getByRole('dialog');
       await expect(menu).toBeVisible();
-      await expect(menu.getByRole('heading')).toHaveText([
-        'Create',
-        'Resources',
-        'Explore',
-      ]);
-      await expect(menu.getByRole('link')).toHaveCount(7);
-      await expect(menu.locator('.project .name')).toHaveText([
-        'Jellybeans',
-        'Skies',
-        'Spark',
-        'Free Game Assets',
-        'Temploid',
-        'EV Native',
-        'Radio',
-      ]);
+      const ids = Object.values(groups).flat();
+      await expect(menu.getByRole('heading')).toHaveText(Object.keys(groups));
+      await expect(menu.getByRole('link')).toHaveCount(ids.length);
+      await expect(menu.locator('.project .name')).toHaveText(
+        ids.map((id) => projects[id].name)
+      );
+      await expect(
+        menu.locator('.project:has(.detail:visible) .name')
+      ).toHaveText(['Temploid', 'Free Game Assets', 'Spark', 'EV Native']);
       await expect(
         menu.locator('.project:not(a, button[aria-current])')
       ).toHaveCount(0);
@@ -594,13 +635,51 @@ async function verifyMenu(browser, kind) {
 
     await checkTrigger(triggers.first(), 'Surge Studio');
     await checkTrigger(triggers.last(), 'Jellybeans');
-    const custom = page.getByRole('button', { name: 'More from Surge' });
-    await expect(custom).toHaveClass('custom');
+
+    async function checkHostDetection(trigger, height) {
+      await trigger.click();
+      const menu = page.getByRole('dialog');
+      await expect(menu.locator('[aria-current]')).toHaveAttribute(
+        'data-project',
+        'weapons'
+      );
+      await expect(menu.getByRole('searchbox')).toHaveCount(0);
+      await expect(
+        menu.getByRole('link', { name: 'Spark', exact: true })
+      ).toHaveAttribute('href', 'https://spark.surge.studio/');
+      await page.setViewportSize({ width: 1080, height });
+      await expect(menu).toBeInViewport({ ratio: 1 });
+      await menu
+        .getByRole('button', { name: 'Return to Weapons' })
+        .press('Enter');
+      await expect(trigger).toBeFocused();
+    }
+
+    await checkHostDetection(original, 640);
+    await checkHostDetection(logo, 800);
+
+    // A child that mounts later must never have an extra grid beside it.
+    const change = page.getByRole('button', { name: 'Change content' });
+    const custom = page.locator('button.custom');
+    await change.click();
+    await expect(custom.locator('svg')).toHaveAttribute(
+      'viewBox',
+      '0 0 93.2 116.6'
+    );
+    await expect(custom).toHaveAccessibleName('Surge projects');
+    await change.click();
+    await expect(custom).toHaveAccessibleName('More from Surge');
+    await expect(custom.locator('svg')).toHaveCount(0);
     await custom.click();
     await page.getByRole('button', { name: 'Return to Spark' }).click();
     await expect(custom).toBeFocused();
+    await page.getByRole('button', { name: 'Detach' }).click();
+    await expect(page.locator('#plain')).toBeEmpty();
+    await expect(original.locator('span')).toHaveText('Studio projects');
+    await expect(original).not.toHaveAttribute('aria-haspopup');
+    await expect(page.locator('[data-surge-menu]')).toHaveCount(3);
     console.log(
-      `${kind} React and DOM grid defaults, current projects, dismissal and symbol override passed.`
+      `${kind} React and DOM project directory, host detection, grid and custom content passed.`
     );
   } finally {
     await page.close();

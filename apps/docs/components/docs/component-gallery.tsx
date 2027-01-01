@@ -9,7 +9,6 @@ import { FlowBackground } from '@spark/registry/flow-background';
 import { Input } from '@spark/registry/input';
 import { PixelLoader } from '@spark/registry/pixel-loader';
 import { SurgeLogo } from '@spark/registry/surge-logo';
-import { SurgeMenu } from '@spark/registry/surge-menu';
 import {
   ArrowUpRight,
   BookOpen,
@@ -40,19 +39,6 @@ function Sample({ slug }: { slug: string }) {
   switch (slug) {
     case 'surge-logo': {
       return <SurgeLogo />;
-    }
-
-    case 'surge-menu': {
-      return (
-        <div className="flex items-center gap-6">
-          <SurgeMenu current="spark" label="Surge projects, grid" />
-          <SurgeMenu
-            trigger="wordmark"
-            current="spark"
-            label="Surge projects, wordmark"
-          />
-        </div>
-      );
     }
 
     case 'pixel-loader': {

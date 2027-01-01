@@ -233,8 +233,8 @@
           font: inherit;
           display: inline-flex;
           gap: 8px;
-          min-width: 44px;
-          min-height: 44px;
+          min-width: 40px;
+          min-height: 40px;
           align-items: center;
           justify-content: center;
           border-radius: 8px;
@@ -270,14 +270,6 @@
           margin-left: 1.05vw;
           background: currentColor;
           opacity: 0.18;
-        }
-        .header button {
-          width: 3.25vw;
-          min-width: 0;
-        }
-        .header button [data-surge-trigger] {
-          scale: var(--symbol-scale, 1);
-          flex: none;
         }
         .header.assets .slot {
           left: 1.03%;
@@ -326,16 +318,6 @@
         .footer.jellybeans .slot {
           bottom: 36px;
         }
-        .footer button[data-kind='custom'] {
-          padding: 0 14px;
-          border: 1px solid #848ba341;
-          border-radius: 22px;
-        }
-        @media (max-width: 1150px) and (min-width: 580px) {
-          button span {
-            --symbol-scale: 0.82;
-          }
-        }
         @media (max-width: 579px) {
           img {
             aspect-ratio: 390/844;
@@ -357,15 +339,9 @@
             top: 7.7vw;
             left: 3.3%;
           }
-          .header button {
-            width: 11vw;
-          }
           .header .slot::after {
             height: 5.4vw;
             margin-left: 1.25vw;
-          }
-          .header button [data-surge-trigger] {
-            --symbol-scale: 0.83;
           }
           .footer .slot {
             bottom: 12vw;
@@ -385,6 +361,7 @@
           }
         }
       </style>
+      <template id="logo"><!-- icon:Surge --></template>
       <div class="scene">
         <picture>
           <source media="(max-width:579px)" />

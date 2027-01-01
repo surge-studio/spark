@@ -46,7 +46,7 @@ for (const id of ['temploid', 'assets', 'jellybeans', 'spark', 'surge', 'ev']) {
 }
 
 const code = text(join(dist, 'surge-menu-controller.js')).replace(
-  /\.\/surge-menu-(?:artwork|bolt)\.js/g,
+  './surge-menu-artwork.js',
   (path) =>
     `data:text/javascript;base64,${readFileSync(join(dist, path)).toString('base64')}`
 );

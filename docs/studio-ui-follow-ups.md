@@ -4,7 +4,7 @@
 
 - [x] **Use one foundation.** Spark uses Base UI with shadcn/ui’s Vega style, Lucide icons and Neutral tokens in the editor, package and registry.
 
-- [x] **Refresh SurgeMenu content.** The [shared directory](../packages/registry/registry/default/surge-menu/surge-menu-projects.ts) groups seven launched projects by task. The React component and DOM controller show only published projects. Each entry requires its live HTTPS URL.
+- [x] **Refresh SurgeMenu content.** The [shared directory](../packages/registry/registry/default/surge-menu/surge-menu-projects.ts) groups 10 creative tools and three websites under Play, Create and Discover. Spark and the websites show subtitles. The React component and DOM controller share keyboard navigation and current project detection.
 - [x] **Refine existing controls first.** [SliderField and ColorField](studio-control-review.md) now support label dragging and visual colour editing in the editor and both installation paths. Add further specialist controls when an editor needs them.
 - [x] **Cover the shadcn/ui basics.** Both installs provide all 59 general-purpose Base UI Vega items and four shared compositions. Check for changes with `pnpm registry:compare`. Keep AI and chat components outside this catalogue.
 - [x] **Share editor workflows.** The [material editor](../apps/docs/components/editor/editor.tsx) now uses PresetBrowser and ViewportToolbar. The [panel arrangement](../apps/docs/components/editor/panels.tsx) stays in the demo so each tool can choose its own layout. The [standalone examples](../apps/docs/components/previews/studio) use different data from the editor and compile for both installation paths.
