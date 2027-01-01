@@ -41,9 +41,6 @@ test('the project directory links every launch and returns to the existing edit'
     'Rocks',
     'Grass',
     'Water',
-    'Vehicles',
-    'Armour',
-    'HUD',
   ];
 
   expect(
@@ -73,16 +70,17 @@ test('the project directory links every launch and returns to the existing edit'
   const sections = directory.getByRole('list');
   await expect(sections).toHaveCount(3);
   await expect(sections.first().locator('.name')).toHaveText(['Temploid']);
-  await expect(sections.nth(1).getByRole('listitem')).toHaveCount(11);
+  await expect(sections.nth(1).getByRole('listitem')).toHaveCount(9);
   await expect(sections.last().locator('.name')).toHaveText([
     'Free Game Assets',
-    'HUD',
     'Spark',
     'EV Native',
   ]);
   await expect(
-    directory.getByRole('link', { name: 'HUD', exact: true }).locator('.detail')
-  ).toHaveText('UI for games');
+    directory
+      .getByRole('link', { name: 'Free Game Assets', exact: true })
+      .locator('.detail')
+  ).toHaveText('Art, audio and tools');
   await expect(directory.locator('.project .name')).toHaveText(
     ids.map((key) => projects[key].name)
   );
@@ -160,8 +158,8 @@ test('the arrow keys follow the desktop layout and Escape closes the menu', asyn
   await move('ArrowLeft', 'Trees');
   await move('ArrowRight', 'Grass');
   await move('ArrowDown', 'Textures');
-  await move('ArrowDown', 'Weapons');
-  await move('ArrowDown', 'Vehicles');
+  await move('ArrowDown', 'Buildings');
+  await move('ArrowLeft', 'Weapons');
   await move('ArrowDown', 'Jellybeans');
   await move('Home', 'Temploid');
   await move('ArrowRight', 'Skies');
@@ -170,7 +168,6 @@ test('the arrow keys follow the desktop layout and Escape closes the menu', asyn
   await move('End', 'EV Native');
   await move('Home', 'Temploid');
   await move('ArrowDown', 'Free Game Assets');
-  await move('ArrowDown', 'HUD');
   await page.keyboard.press('ArrowDown');
   await expect(
     directory.getByRole('button', { name: 'Return to Spark' })
@@ -265,20 +262,30 @@ for (const [width, height] of [
     expect(metrics.x).toBe(0);
     expect(metrics.y).toBe(0);
     expect(metrics.clipped).toEqual([]);
-    expect(metrics.subtitles).toEqual([
-      'temploid',
-      'assets',
-      'hud',
-      'spark',
-      'ev',
-    ]);
-    expect(metrics.heights).toHaveLength(16);
+    expect(metrics.subtitles).toEqual(['temploid', 'assets', 'spark', 'ev']);
+    expect(metrics.heights).toHaveLength(13);
     expect(Math.min(...metrics.heights)).toBeGreaterThanOrEqual(44);
     const create = dialog.locator('[data-group="Create"] ul');
     const last = create.locator('.project').last();
     expect((await last.boundingBox())?.width).toBeCloseTo(
       (await create.boundingBox())!.width
     );
+
+    if (width < 580) {
+      const discover = dialog.locator('[data-group="Discover"] ul');
+
+      const [assets, spark, ev] = await discover
+        .getByRole('listitem')
+        .evaluateAll((items) =>
+          items.map((item) => item.getBoundingClientRect().toJSON())
+        );
+
+      expect(assets.width).toBeCloseTo((await discover.boundingBox())!.width);
+      expect(assets.bottom).toBeLessThanOrEqual(spark.top);
+      expect(spark.top).toBe(ev.top);
+      expect(spark.right).toBeLessThanOrEqual(ev.left);
+    }
+
     await (width < 580
       ? dialog.getByRole('button', { name: 'Close projects' }).click()
       : page.keyboard.press('Escape'));

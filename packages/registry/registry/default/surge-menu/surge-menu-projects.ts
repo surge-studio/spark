@@ -56,12 +56,6 @@ export const projects = {
     icon: 'Smile',
     url: 'https://jellybeans.surge.studio/',
   },
-  armour: {
-    name: 'Armour',
-    summary: 'Modular suits of armour',
-    icon: 'ShieldHalf',
-    url: 'https://armour.surge.studio/',
-  },
   weapons: {
     name: 'Weapons',
     summary: 'Swords, axes and maces',
@@ -73,19 +67,6 @@ export const projects = {
     summary: 'Architecture and interiors',
     icon: 'Building2',
     url: 'https://buildings.surge.studio/',
-  },
-  vehicles: {
-    name: 'Vehicles',
-    summary: 'Cars, bikes and trucks',
-    icon: 'CarFront',
-    url: 'https://vehicles.surge.studio/',
-  },
-  hud: {
-    name: 'HUD',
-    summary: 'UI for games',
-    showSummary: true,
-    icon: 'PanelsTopLeft',
-    url: 'https://hud.surge.studio/',
   },
   spark: {
     name: 'Spark',
@@ -129,11 +110,9 @@ export const groups = {
     'grass',
     'rocks',
     'textures',
-    'armour',
     'weapons',
     'buildings',
-    'vehicles',
     'jellybeans',
   ],
-  Discover: ['assets', 'hud', 'spark', 'ev'],
+  Discover: ['assets', 'spark', 'ev'],
 } as const satisfies Record<string, readonly (keyof typeof projects)[]>;

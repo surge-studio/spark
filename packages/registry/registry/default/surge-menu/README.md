@@ -6,14 +6,14 @@ Use [the component guide](https://spark.surge.studio/components/surge-menu) to t
 
 - **Temploid and Free Game Assets** — The optional symbol and chevron can sit before the product logo. Leave the product logo as the home link. On Temploid, keep it in the lobby and out of active games.
 - **Jellybeans and Spark** — Use the default grid before a separate project home link. Spark uses a filled Lucide `Zap` beside its name. A studio mark in the footer also suits a tools page.
-- **EV Native** — Use a wordmark or “More from Surge” in the footer so the header stays focused on vehicles.
+- **EV Native** — Use a wordmark or “More from Surge” in the footer to keep the header focused on the car comparison.
 - **Surge Studio** — Keep the full directory on the homepage. The shared project list can supply it as well as the menu.
 
 ## Directory and theme
 
-**Play** opens Temploid. **Create** lists 11 asset tools in two columns. **Discover** links to Free Game Assets, HUD, Spark and EV Native. The studio wordmark opens the studio homepage.
+**Play** opens Temploid. **Create** lists nine asset tools in two columns. **Discover** links to Free Game Assets, Spark and EV Native. The studio wordmark opens the studio homepage.
 
-HUD, Spark and the three websites show subtitles. In [surge-menu-projects.ts](surge-menu-projects.ts), set `showSummary` to display a project’s description. Screen readers can access descriptions on all project links.
+Spark and the three websites show subtitles. In [surge-menu-projects.ts](surge-menu-projects.ts), set `showSummary` to display a project’s description. Screen readers can access descriptions on all project links.
 
 Use the arrow keys to move through the visible rows and columns. Home and End focus the first and last projects. Tab follows the section order and reaches the studio link. Press Enter to open a project or Escape to close the menu. On phones the studio link and close button stay above the list as you scroll.
 

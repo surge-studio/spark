@@ -544,13 +544,13 @@ async function verifyMenu(browser, kind) {
 
   try {
     // Exercise host detection without making a request to a launch domain.
-    await page.route('https://vehicles.surge.studio/**', (route) =>
+    await page.route('https://weapons.surge.studio/**', (route) =>
       route.fulfill({
         contentType: 'text/html',
         body: '<main></main><button id="plain"></button><footer style="position:fixed;bottom:8px"><button id="symbol"></button></footer>',
       })
     );
-    await page.goto('https://vehicles.surge.studio/editor');
+    await page.goto('https://weapons.surge.studio/editor');
     await page.addScriptTag({ content: outputFiles[0].text });
     await expect(
       page.getByRole('button', { name: 'Original' }).locator('.symbol')
@@ -577,13 +577,7 @@ async function verifyMenu(browser, kind) {
       );
       await expect(
         menu.locator('.project:has(.detail:visible) .name')
-      ).toHaveText([
-        'Temploid',
-        'Free Game Assets',
-        'HUD',
-        'Spark',
-        'EV Native',
-      ]);
+      ).toHaveText(['Temploid', 'Free Game Assets', 'Spark', 'EV Native']);
       await expect(
         menu.locator('.project:not(a, button[aria-current])')
       ).toHaveCount(0);
@@ -609,16 +603,16 @@ async function verifyMenu(browser, kind) {
       const menu = page.getByRole('dialog');
       await expect(menu.locator('[aria-current]')).toHaveAttribute(
         'data-project',
-        'vehicles'
+        'weapons'
       );
       await expect(menu.getByRole('searchbox')).toHaveCount(0);
       await expect(
-        menu.getByRole('link', { name: 'HUD', exact: true })
-      ).toHaveAttribute('href', 'https://hud.surge.studio/');
+        menu.getByRole('link', { name: 'Spark', exact: true })
+      ).toHaveAttribute('href', 'https://spark.surge.studio/');
       await page.setViewportSize({ width: 1080, height });
       await expect(menu).toBeInViewport({ ratio: 1 });
       await menu
-        .getByRole('button', { name: 'Return to Vehicles' })
+        .getByRole('button', { name: 'Return to Weapons' })
         .press('Enter');
       await expect(trigger).toBeFocused();
     }
