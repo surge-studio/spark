@@ -4,7 +4,7 @@ import {
   groups,
   projects,
   studio,
-} from '../../experiments/surge-projects/projects';
+} from '../../packages/registry/registry/default/surge-menu/surge-menu-projects';
 
 test('the project directory links only live apps and returns to the existing edit', async ({
   page,

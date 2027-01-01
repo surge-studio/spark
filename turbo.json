@@ -18,25 +18,13 @@
     },
     "@spark/registry#typecheck": {
       "dependsOn": ["^typecheck"],
-      "outputs": ["registry/default/surge-menu/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/experiments/surge-projects/**",
-        "!$TURBO_ROOT$/experiments/surge-projects/generated/**"
-      ]
+      "outputs": ["registry/default/surge-menu/surge-menu-artwork.ts"]
     },
     "@spark/registry#build": {
       "dependsOn": ["^build"],
       "outputs": [
-        ".next/**",
         "public/r/**",
-        "dist/**",
-        "registry/default/surge-menu/**"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/experiments/surge-projects/**",
-        "!$TURBO_ROOT$/experiments/surge-projects/generated/**"
+        "registry/default/surge-menu/surge-menu-artwork.ts"
       ]
     }
   }

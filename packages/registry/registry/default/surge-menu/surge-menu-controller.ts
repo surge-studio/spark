@@ -1,8 +1,8 @@
-import { mountFold } from './bolt.js';
-import { artwork, font, panelMarkup } from './generated/artwork.js';
-import type { ProjectId } from './projects.js';
+import { artwork, font, panelMarkup } from './surge-menu-artwork';
+import { mountFold } from './surge-menu-bolt';
+import type { ProjectId } from './surge-menu-projects';
 
-export type { ProjectId } from './projects.js';
+export type { ProjectId } from './surge-menu-projects';
 
 export interface SurgeMenuOptions {
   current?: ProjectId;
