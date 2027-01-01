@@ -2,7 +2,7 @@
 
 import type { ComponentEntry } from '@spark/content/components';
 import { getPackageInstallCommands, packageVersion } from '@spark/content/docs';
-import { exampleSource } from '@spark/content/example-source';
+import { exampleSource, menuLogoExample } from '@spark/content/example-source';
 import {
   CodeBlock,
   CodeBlockContent,
@@ -155,6 +155,34 @@ export function Installation({
                 <p className="text-muted-foreground max-w-3xl text-sm leading-6">
                   {component.usage.note}
                 </p>
+              </section>
+            )}
+            {component.slug === 'surge-menu' && (
+              <section className="space-y-4">
+                <h2 className="text-xl font-semibold tracking-tight">
+                  Custom content
+                </h2>
+                <p className="text-muted-foreground max-w-3xl text-sm leading-6">
+                  Wrap a logo, icon or text. SurgeMenu supplies the button, so
+                  keep links and other controls outside it.
+                  {!packaged && (
+                    <>
+                      {' '}
+                      For this example, add{' '}
+                      <Link
+                        className="text-foreground underline underline-offset-4"
+                        href="/components/surge-logo"
+                      >
+                        Surge Logo
+                      </Link>{' '}
+                      separately.
+                    </>
+                  )}
+                </p>
+                <ExampleCode
+                  label="Copy logo example"
+                  code={menuLogoExample(packaged)}
+                />
               </section>
             )}
           </TabsContent>

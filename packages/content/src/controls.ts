@@ -147,38 +147,32 @@ export const controls = {
     ]
   ),
   'surge-menu': control(
-    `<SurgeMenu current="spark" align="start" />`,
-    'Open the nine-dot grid to browse Play, Create and Discover. Use the arrow keys to move between projects, Enter to open one and Escape to close the menu. Choosing the current project keeps the open edit. Other destinations open in new tabs. For a plain DOM button, import createSurgeMenu from @surge-studio/spark/surge-menu-controller, call createSurgeMenu(button, options) and destroy the controller on unmount.',
+    '<SurgeMenu />',
+    'Place the grid beside your home link. Arrow keys move between projects, Enter opens a project and Escape closes the menu. Choosing the current project keeps your edit.',
+    [
+      'children',
+      'ReactNode',
+      'Replace the grid with a logo, text or other non-interactive content. SurgeMenu supplies the button.',
+    ],
+    [
+      'label',
+      'string',
+      'Name an icon-only button for screen readers. The grid defaults to “Surge projects”.',
+    ],
     [
       'current',
       'ProjectId',
       'Override the exact hostname match with a project ID such as “skies” or “weapons”. Useful on localhost and preview domains.',
     ],
     [
-      'trigger',
-      "'grid' | 'symbol' | 'dots' | 'fold' | 'wordmark'",
-      'Defaults to the nine-dot grid. The dots preset pairs the Surge symbol with an ellipsis.',
-    ],
-    [
-      'chevron',
-      'boolean',
-      'Show the menu indicator on compatible presets. Hidden by default in footers.',
-    ],
-    [
       'align',
       "'start' | 'center' | 'end'",
       'Anchor the menu to the trigger. Automatic by default.',
     ],
-    ['label', 'string', 'Name the trigger for assistive technology.'],
-    [
-      'children, render',
-      'ReactNode, ReactElement',
-      'Provide custom content or pass a button element through render. Custom components must forward their ref to a native button.',
-    ],
     [
       'className, style',
       'string, CSSProperties',
-      'Customize the default trigger.',
+      'Style the button. Its minimum width and height default to 40 px.',
     ],
     [
       'panelClassName',

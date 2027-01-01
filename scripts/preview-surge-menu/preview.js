@@ -1,15 +1,7 @@
 /* global screenshots, createSurgeMenu */
 const frame = document.querySelector('iframe');
 
-const triggers = {
-  grid: 'Grid',
-  symbol: 'Reveal',
-  dots: 'Dots',
-  fold: 'Fold',
-  footer: 'Footer symbol',
-  wordmark: 'Wordmark',
-  custom: 'Custom',
-};
+const triggers = { grid: 'Header grid', logo: 'Footer logo' };
 
 const sites = Object.fromEntries(
   Object.entries(screenshots).map(([id, item]) => [id, item.name])
@@ -30,27 +22,24 @@ function pressed(key, value) {
   }
 }
 
-function preview(
-  show = !['grid', 'symbol', 'dots', 'fold'].includes(choice.trigger)
-) {
+function preview(show = false) {
   const view = frame.contentDocument;
   const { site, trigger } = choice;
   const item = screenshots[site];
   menu?.destroy();
-  const footer = ['footer', 'wordmark', 'custom'].includes(trigger);
+  const footer = trigger === 'logo';
   view.body.className = `${site} ${footer ? 'footer' : 'header'}`;
   const [desktop, mobile] = footer && item.footer ? item.footer : item.header;
   view.querySelector('source').srcset = mobile;
   view.querySelector('img').src = desktop;
   const button = view.querySelector('button');
-  button.dataset.kind = trigger;
-  button.textContent = trigger === 'custom' ? 'More from Surge' : '';
-  const preset = ['footer', 'custom'].includes(trigger) ? 'symbol' : trigger;
-  menu = createSurgeMenu(button, {
-    current: site,
-    trigger: preset,
-    chevron: !footer,
-  });
+  button.replaceChildren();
+
+  if (footer) {
+    button.append(view.querySelector('#logo').content.cloneNode(true));
+  }
+
+  menu = createSurgeMenu(button, { current: site });
   const panel = view.querySelector('[data-surge-menu]').shadowRoot;
   // Only the preview intercepts links with local scenes.
   panel.addEventListener('click', (event) => {
@@ -102,8 +91,8 @@ function controls(key, items, container) {
 
   const set = (value, control) => {
     choice[key] = value;
-    // Keep the menu open or closed when comparing the same trigger across sites.
-    preview(key === 'site' ? isOpen() : undefined);
+    // Keep the menu open or closed when comparing examples.
+    preview(isOpen());
 
     if (!isOpen()) {
       control.focus({ preventScroll: true });

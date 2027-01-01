@@ -1,5 +1,4 @@
-import { artwork, font, panelMarkup } from './surge-menu-artwork';
-import { mountFold } from './surge-menu-bolt';
+import { font, grid, panelMarkup } from './surge-menu-artwork';
 import type { ProjectId } from './surge-menu-projects';
 
 export type { ProjectId } from './surge-menu-projects';
@@ -7,10 +6,6 @@ export type { ProjectId } from './surge-menu-projects';
 export interface SurgeMenuOptions {
   /** Override the project inferred from the page's exact hostname. */
   current?: ProjectId;
-  /** Defaults to the nine-dot grid. `dots` adds an ellipsis to the studio symbol. */
-  trigger?: 'grid' | 'symbol' | 'dots' | 'fold' | 'wordmark';
-  /** Logo presets omit the chevron in a footer by default. */
-  chevron?: boolean;
   align?: 'start' | 'center' | 'end';
   label?: string;
   /** Apply a scoped theme to the panel mounted under document.body. */
@@ -21,25 +16,6 @@ export interface SurgeMenuController {
   open: () => void;
   close: () => void;
   destroy: () => void;
-}
-
-export function triggerArtwork(
-  trigger: SurgeMenuOptions['trigger'] = 'grid',
-  chevron = true
-) {
-  const preset = trigger === 'fold' || trigger === 'dots' ? 'symbol' : trigger;
-
-  const indicators = {
-    symbol: artwork.reveal,
-    wordmark: artwork.caret,
-    dots: artwork.dots,
-    fold: '',
-    grid: '',
-  };
-
-  const indicator = chevron ? indicators[trigger] : '';
-
-  return `<span data-surge-trigger aria-hidden="true" style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle">${indicator ? artwork.triggerStyles : ''}${artwork[preset]}${indicator}</span>`;
 }
 
 function position(
@@ -179,44 +155,42 @@ export function createSurgeMenu(
   const empty = !button.childElementCount && !button.textContent?.trim();
   const contents = empty ? [...button.childNodes] : null;
 
-  const chevron =
-    options.chevron ?? !button.closest('footer, [role="contentinfo"]');
+  // An unlabelled button can switch between visible text and an icon.
+  let observer: MutationObserver | undefined = undefined;
 
-  // Check for an existing label before injecting the presets' inline styles.
-  if (
-    options.label ||
-    !(
-      button.hasAttribute('aria-label') ||
-      button.hasAttribute('aria-labelledby') ||
-      button.textContent?.trim()
-    )
+  if (options.label) {
+    button.setAttribute('aria-label', options.label);
+  } else if (
+    !button.hasAttribute('aria-label') &&
+    !button.hasAttribute('aria-labelledby')
   ) {
-    button.setAttribute('aria-label', options.label || 'Surge projects');
+    const syncName = () => {
+      if (button.textContent?.trim()) {
+        button.removeAttribute('aria-label');
+      } else {
+        button.setAttribute('aria-label', 'Surge projects');
+      }
+    };
+
+    syncName();
+
+    if (!empty) {
+      observer = new view.MutationObserver(syncName);
+      observer.observe(button, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
   }
 
   if (empty) {
-    button.innerHTML = triggerArtwork(options.trigger, chevron);
+    button.innerHTML = grid;
   }
 
   button.type = 'button';
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-expanded', 'false');
-
-  const caret = button.querySelector<HTMLElement>(
-    '[data-surge-trigger] > [data-surge-caret]'
-  );
-
-  const symbol = button.querySelector<SVGSVGElement>(
-    '[data-surge-trigger] > svg.symbol'
-  );
-
-  const fold =
-    symbol && chevron && options.trigger === 'fold' ? mountFold(symbol) : null;
-
-  // React may have rendered the logo before the footer was available.
-  if (caret && !chevron) {
-    caret.hidden = true;
-  }
 
   // The top layer avoids clipping in sticky headers and overflow containers.
   const host = doc.createElement('div');
@@ -276,7 +250,6 @@ export function createSurgeMenu(
 
     active?.abort();
     button.setAttribute('aria-expanded', 'false');
-    fold?.setOpen(false);
   }
 
   function close() {
@@ -311,7 +284,6 @@ export function createSurgeMenu(
     panel.showModal();
     nav.scrollTop = 0;
     button.setAttribute('aria-expanded', 'true');
-    fold?.setOpen(true);
     active?.abort();
     active = new view.AbortController();
     const { signal } = active;
@@ -332,13 +304,9 @@ export function createSurgeMenu(
 
     close();
     disposed = true;
-    fold?.destroy();
+    observer?.disconnect();
     button.removeEventListener('click', open);
     host.remove();
-
-    if (caret && !chevron) {
-      caret.hidden = false;
-    }
 
     if (contents) {
       button.replaceChildren(...contents);

@@ -28,27 +28,14 @@ function logo(variant) {
 
 const symbol = logo('Symbol');
 const wordmark = logo('Wordmark');
-const caret = glyph('ChevronDown', { size: 18, strokeWidth: 1.65 });
 
-const dots = glyph('Ellipsis', {
-  size: 18,
-  strokeWidth: 1.35,
+const grid = glyph('Grip', {
+  size: 24,
+  'aria-hidden': true,
+  'data-surge-trigger': '',
   fill: 'currentColor',
+  strokeWidth: 1.6,
 });
-
-function indicator(mode) {
-  return `<span data-surge-caret="${mode}">${mode === 'dots' ? dots : ''}${caret}</span>`;
-}
-
-const artwork = {
-  symbol,
-  wordmark,
-  triggerStyles: `<style>${file('trigger.css')}</style>`,
-  reveal: indicator('reveal'),
-  dots: indicator('dots'),
-  caret: indicator('wordmark'),
-  grid: glyph('Grip', { fill: 'currentColor', strokeWidth: 1.6 }),
-};
 
 function escapeHtml(text) {
   return text
@@ -98,10 +85,9 @@ const license = `/*!\n${file('art/LICENSE-Lucide.txt')}\n${file('art/OFL-Inter.t
 
 // Group the assets so TypeScript infers strings and keeps the data out of .d.ts files.
 export const artworkSource = `${license}
-export const artwork: Record<'symbol' | 'wordmark' | 'grid' | 'triggerStyles' | 'reveal' | 'dots' | 'caret', string> = ${JSON.stringify(artwork)};
+const embedded = ${JSON.stringify({ grid, font, panelMarkup })};
 
-const embedded = ${JSON.stringify({ font, panelMarkup })};
-
+export const grid = embedded.grid;
 export const font = embedded.font;
 export const panelMarkup = embedded.panelMarkup;
 `;

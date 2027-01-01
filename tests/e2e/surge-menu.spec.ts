@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import {
   groups,
@@ -22,6 +22,58 @@ async function openDirectory(page: Page) {
 
   return { trigger, dialog };
 }
+
+test('the guide shows only the default grid and a wrapped logo', async ({
+  page,
+}) => {
+  await page.goto('/components/surge-menu');
+  const preview = page.locator('[data-preview="example"]');
+
+  const grid = preview.getByRole('button', {
+    name: 'Surge projects, dot grid',
+  });
+
+  const logo = preview.getByRole('button', { name: 'Surge projects, logo' });
+  await expect(preview.getByRole('button')).toHaveCount(2);
+  await expect(grid.locator('circle')).toHaveCount(9);
+  await expect(grid.locator('svg')).toHaveCSS('width', '24px');
+  await expect(grid.locator('svg')).toHaveCSS('height', '24px');
+  await expect(logo.locator('svg')).toHaveCSS('width', '20px');
+  const dialog = page.getByRole('dialog', { name: 'Surge projects' });
+
+  async function checkTrigger(trigger: Locator) {
+    await expect(trigger).toHaveCSS('width', '40px');
+    await expect(trigger).toHaveCSS('height', '40px');
+    const artwork = trigger.locator('svg');
+    await expect(artwork).toHaveCount(1);
+    const initial = await artwork.evaluate((svg) => svg.outerHTML);
+    await trigger.hover();
+    await trigger.press('Enter');
+    await expect(dialog).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(await artwork.evaluate((svg) => svg.outerHTML)).toBe(initial);
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  }
+
+  await checkTrigger(grid);
+  await checkTrigger(logo);
+
+  const props = page.getByRole('table', { name: 'Surge Menu properties' });
+  await expect(props.locator('tbody td:first-child')).toHaveText([
+    'children',
+    'label',
+    'current',
+    'align',
+    'className, style',
+    'panelClassName',
+  ]);
+  const code = page.getByRole('tabpanel').locator('pre');
+  await expect(code.last()).toContainText("from '@/components/surge-logo'");
+  await page.getByRole('tab', { name: 'npm package' }).click();
+  await expect(code.last()).toContainText("from '@surge-studio/spark'");
+  await expect(code.last()).toContainText('<SurgeLogo variant="symbol"');
+});
 
 test('the project directory links every launch and returns to the existing edit', async ({
   page,

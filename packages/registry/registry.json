@@ -457,7 +457,7 @@
     {
       "name": "surge-menu",
       "title": "Surge Menu",
-      "description": "Switch between Surge Studio projects in a desktop panel or phone sheet. Supports React and plain DOM buttons.",
+      "description": "Switch between Surge Studio projects. Use the default 24 px dot grid in a 40 × 40 px button or wrap your own content.",
       "type": "registry:component",
       "categories": ["surge"],
       "files": [
@@ -468,10 +468,6 @@
         {
           "type": "registry:component",
           "path": "registry/default/surge-menu/surge-menu-controller.ts"
-        },
-        {
-          "type": "registry:component",
-          "path": "registry/default/surge-menu/surge-menu-bolt.ts"
         },
         {
           "type": "registry:component",

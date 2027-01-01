@@ -1,103 +1,50 @@
 'use client';
 
-import {
-  cloneElement,
-  useCallback,
-  type CSSProperties,
-  type ReactNode,
-  type ComponentPropsWithRef,
-  type ReactElement,
-  type Ref,
-} from 'react';
+import { useCallback, type CSSProperties, type ReactNode } from 'react';
 
+import { grid } from './surge-menu-artwork';
 import {
   createSurgeMenu,
-  triggerArtwork,
   type SurgeMenuOptions,
 } from './surge-menu-controller';
 
 export type SurgeMenuProps = SurgeMenuOptions & {
+  /** Replace the 24 px grid with a logo, text or other non-interactive content. */
   children?: ReactNode;
   className?: string;
   style?: CSSProperties;
-  /** Supply a native button or a component forwarding its ref to one. */
-  render?: ReactElement<ComponentPropsWithRef<'button'>>;
 };
-
-function isRefCleanup(result: unknown): result is () => void {
-  return typeof result === 'function';
-}
-
-// React 19 callback refs can supply their own cleanup in place of a null update.
-function attachButton(
-  ref: Ref<HTMLButtonElement> | undefined,
-  button: HTMLButtonElement
-) {
-  if (!ref) {
-    return;
-  }
-
-  if ('current' in ref) {
-    ref.current = button;
-
-    return () => {
-      ref.current = null;
-    };
-  }
-
-  const cleanup = ref(button);
-
-  return isRefCleanup(cleanup) ? cleanup : () => ref(null);
-}
 
 export function SurgeMenu({
   current,
   align,
   label,
-  trigger,
-  chevron,
   panelClassName,
   children,
-  render,
   className,
   style,
 }: SurgeMenuProps) {
-  const ref = render?.props.ref;
+  const showGrid =
+    children == null ||
+    children === false ||
+    children === true ||
+    children === '';
+
+  const buttonLabel = label ?? (showGrid ? 'Surge projects' : undefined);
 
   const attach = useCallback(
     (button: HTMLButtonElement | null) => {
-      if (!button) {
-        return;
+      if (button) {
+        return createSurgeMenu(button, {
+          current,
+          align,
+          label: buttonLabel,
+          panelClassName,
+        }).destroy;
       }
-
-      const menu = createSurgeMenu(button, {
-        current,
-        align,
-        label,
-        trigger,
-        chevron,
-        panelClassName,
-      });
-
-      const detach = attachButton(ref, button);
-
-      return () => {
-        menu.destroy();
-        detach?.();
-      };
     },
-    [current, align, label, trigger, chevron, panelClassName, ref]
+    [current, align, buttonLabel, panelClassName]
   );
-
-  if (render) {
-    return cloneElement(render, {
-      ref: attach,
-      type: render.props.type ?? 'button',
-      className: [render.props.className, className].filter(Boolean).join(' '),
-      style: { ...render.props.style, ...style },
-      children: children ?? render.props.children,
-    });
-  }
 
   return (
     <button
@@ -118,15 +65,18 @@ export function SurgeMenu({
         font: 'inherit',
         ...style,
       }}
-      aria-label={label ?? (children == null ? 'Surge projects' : undefined)}
+      aria-label={buttonLabel}
       aria-haspopup="dialog"
     >
-      {children ?? (
+      {showGrid ? (
         <span
           aria-hidden="true"
           style={{ display: 'inline-flex' }}
-          dangerouslySetInnerHTML={{ __html: triggerArtwork(trigger, chevron) }}
+          dangerouslySetInnerHTML={{ __html: grid }}
         />
+      ) : (
+        // Keep a React-owned node even when a custom component initially renders null.
+        <span style={{ display: 'contents' }}>{children}</span>
       )}
     </button>
   );

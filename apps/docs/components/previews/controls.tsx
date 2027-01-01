@@ -392,25 +392,31 @@ function ThemePreview() {
 }
 
 function MenuPreview() {
-  const triggers = ['grid', 'symbol', 'dots', 'fold', 'wordmark'] as const;
+  const button =
+    'hover:bg-accent! aria-expanded:bg-accent! focus-visible:outline-ring rounded-md';
 
   return (
     <Example>
-      {triggers.map((trigger) => (
-        <div
-          key={trigger}
-          className="flex min-w-16 flex-col items-center gap-2 text-sm"
-        >
+      <div className="[&_figcaption]:text-muted-foreground grid grid-cols-2 gap-6 text-center text-sm sm:gap-12">
+        <figure className="grid justify-items-center gap-2">
           <SurgeMenu
-            trigger={trigger === 'grid' ? undefined : trigger}
             current="spark"
-            label={`Surge projects, ${trigger}`}
+            className={button}
+            label="Surge projects, dot grid"
           />
-          <span className="text-muted-foreground first-letter:uppercase">
-            {trigger === 'grid' ? 'Grid (default)' : trigger}
-          </span>
-        </div>
-      ))}
+          <figcaption>Default grid</figcaption>
+        </figure>
+        <figure className="grid justify-items-center gap-2">
+          <SurgeMenu
+            current="spark"
+            className={button}
+            label="Surge projects, logo"
+          >
+            <SurgeLogo variant="symbol" className="w-5" />
+          </SurgeMenu>
+          <figcaption>With a logo</figcaption>
+        </figure>
+      </div>
     </Example>
   );
 }

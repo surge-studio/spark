@@ -161,7 +161,15 @@ Panels mounted under `document.body` inherit the document theme. To match a scop
 
 SurgeMenu matches the page’s exact hostname against the [directory](packages/registry/registry/default/surge-menu/surge-menu-projects.ts). Pass `current` to override that match, including on localhost, preview URLs and custom domains. Choosing the current project returns to the open edit. Other destinations open in new tabs.
 
-The original animated studio symbol remains available with `trigger="symbol"` or `trigger="fold"`. The `dots` option is the studio symbol with an ellipsis. The standard trigger is the dot grid.
+The [default button](https://spark.surge.studio/components/surge-menu) centres a 24 px grid in a 40 × 40 px target. To replace the grid, pass text or a logo as children. Keep links and other controls outside the button.
+
+```tsx
+import { SurgeLogo, SurgeMenu } from '@surge-studio/spark';
+
+<SurgeMenu label="Surge projects">
+  <SurgeLogo variant="symbol" className="w-5" />
+</SurgeMenu>;
+```
 
 ### Selecting and opening presets
 
